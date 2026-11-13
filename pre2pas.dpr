@@ -4,7 +4,9 @@ program pre2pas;
 
 uses
   util in 'util.pas',
-  basetypes in 'basetypes.pas';
+  basetypes in 'basetypes.pas',
+  resources in 'resources.pas',
+  io in 'io.pas';
 
 begin
 end.
