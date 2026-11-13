@@ -1,12 +1,24 @@
 unit util;
 
-{$mode objfpc}{$H+}
+interface
 
 uses
   SysUtils, Classes;
 
+const
+  DBG_GAME = 1;
+  DBG_FILEIO = 1 shl 1;
+  DBG_RESOURCE = 1 shl 2;
+  DBG_MIXER = 1 shl 3;
+  DBG_SYSTEM = 1 shl 4;
+  DBG_UNPACK = 1 shl 5;
+  DBG_SCREEN = 1 shl 6;
+  DBG_SOUND = 1 shl 7;
+
 var
   g_debug_mask: Integer = 0;
+
+implementation
 
 // Placeholder for the g_sys.print_log callback from the original C code.
 // Replace with the actual logging implementation.
@@ -115,5 +127,4 @@ begin
   Result := Word(lo or (hi shl 8));
 end;
 
-begin
 end.
