@@ -1,0 +1,119 @@
+unit util;
+
+{$mode objfpc}{$H+}
+
+uses
+  SysUtils, Classes;
+
+var
+  g_debug_mask: Integer = 0;
+
+// Placeholder for the g_sys.print_log callback from the original C code.
+// Replace with the actual logging implementation.
+procedure g_sys_print_log(var F: Text; const Msg: string);
+begin
+  // Intentionally empty: original logging hook not provided.
+end;
+
+// Equivalent of string_lower: converts ASCII 'A'..'Z' to lowercase
+function string_lower(const S: string): string;
+begin
+  Result := LowerCase(S);
+end;
+
+// Equivalent of string_upper: converts ASCII 'a'..'z' to uppercase
+function string_upper(const S: string): string;
+begin
+  Result := UpperCase(S);
+end;
+
+{$IFNDEF NDEBUG}
+procedure print_debug(debug_channel: Integer; const msg: string;
+  const args: array of const);
+var
+  buf: string;
+begin
+  if (g_debug_mask and debug_channel) <> 0 then
+  begin
+    buf := Format(msg, args);
+    WriteLn(Output, buf);
+    g_sys_print_log(Output, buf);
+  end;
+end;
+{$ENDIF}
+
+procedure print_warning(const msg: string; const args: array of const);
+var
+  buf: string;
+begin
+  buf := Format(msg, args);
+  WriteLn(ErrOutput, 'WARNING: ', buf);
+  g_sys_print_log(ErrOutput, buf);
+end;
+
+procedure print_error(const msg: string; const args: array of const);
+var
+  buf: string;
+begin
+  buf := Format(msg, args);
+  WriteLn(ErrOutput, 'ERROR: ', buf, '!');
+  g_sys_print_log(ErrOutput, buf);
+  Halt(255);
+end;
+
+procedure print_info(const msg: string; const args: array of const);
+var
+  buf: string;
+begin
+  buf := Format(msg, args);
+  WriteLn(Output, buf);
+  g_sys_print_log(Output, buf);
+end;
+
+// Opens a file in a case-insensitive manner.
+// Returns nil if the file could not be opened.
+function fopen_nocase(const path, filename: string): TFileStream;
+var
+  fullPath, candidate: string;
+  transforms: array[0..1] of function(const S: string): string;
+  i: Integer;
+begin
+  Result := nil;
+  fullPath := path + '/' + filename;
+
+  if FileExists(fullPath) then
+  begin
+    Result := TFileStream.Create(fullPath, fmOpenRead or fmShareDenyNone);
+    Exit;
+  end;
+
+  transforms[0] := @string_upper;
+  transforms[1] := @string_lower;
+
+  for i := 0 to High(transforms) do
+  begin
+    candidate := transforms[i](filename);
+    if candidate <> filename then
+    begin
+      fullPath := path + '/' + candidate;
+      if FileExists(fullPath) then
+      begin
+        Result := TFileStream.Create(fullPath, fmOpenRead or fmShareDenyNone);
+        Exit;
+      end;
+    end;
+  end;
+end;
+
+// Reads a 16-bit little-endian value from the stream.
+function fread_le16(fp: TStream): Word;
+var
+  lo, hi: Byte;
+begin
+  fp.ReadBuffer(lo, 1);
+  fp.ReadBuffer(hi, 1);
+  Result := Word(lo or (hi shl 8));
+end;
+
+begin
+end.
