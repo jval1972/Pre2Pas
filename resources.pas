@@ -294,24 +294,6 @@ var
   debugEnabled: Boolean = False;
   datapath: string = '';
 
-{ ---- Support routines (from util.h / unpack.h in the original project) ---- }
-
-procedure printDebug(const msg: string);
-begin
-  if debugEnabled then
-    WriteLn(_std_debug, msg);
-end;
-
-procedure printError(const msg: string);
-begin
-  WriteLn(_std_err, 'Error: ', msg);
-end;
-
-procedure printWarning(const msg: string);
-begin
-  WriteLn(_std_err, 'Warning: ', msg);
-end;
-
 { Case-insensitive file lookup inside a directory. Returns the resolved path
   (not an open handle). }
 function fopenNocase(const dir, name: string; out resolved: string): Boolean;

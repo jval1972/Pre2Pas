@@ -10,7 +10,32 @@ const
   s_err = 'stderr.txt';
   s_debug = 'stddebug.txt';
 
+procedure printDebug(const msg: string);
+
+procedure printError(const msg: string);
+
+procedure printWarning(const msg: string);
+
+var
+  debugEnabled: Boolean = False;
+
 implementation
+
+procedure printDebug(const msg: string);
+begin
+  if debugEnabled then
+    WriteLn(_std_debug, msg);
+end;
+
+procedure printError(const msg: string);
+begin
+  WriteLn(_std_err, 'Error: ', msg);
+end;
+
+procedure printWarning(const msg: string);
+begin
+  WriteLn(_std_err, 'Warning: ', msg);
+end;
 
 initialization
 
@@ -20,6 +45,10 @@ initialization
   Rewrite(_std_err);
   AssignFile(_std_debug, s_debug);
   Rewrite(_std_debug);
+
+  {$IFDEF DEBUG}
+  debugEnabled := True;
+  {$ENDIF}
 
 finalization
   Closefile(_std_out);
