@@ -18,6 +18,9 @@ const
 var
   g_debug_mask: Integer = 0;
 
+function minI(a: Integer; b: Integer): Integer;
+function maxI(a: Integer; b: Integer): Integer;
+
 implementation
 
 // Placeholder for the g_sys.print_log callback from the original C code.
@@ -125,6 +128,16 @@ begin
   fp.ReadBuffer(lo, 1);
   fp.ReadBuffer(hi, 1);
   Result := Word(lo or (hi shl 8));
+end;
+
+function minI(a: Integer; b: Integer): Integer;
+begin
+  if a < b then Result := a else Result := b;
+end;
+
+function maxI(a: Integer; b: Integer): Integer;
+begin
+  if a > b then Result := a else Result := b;
 end;
 
 end.
