@@ -51,6 +51,7 @@ type
     { 'p2' only options }
     hybridColor: Boolean;
   end;
+  options_p = ^options_t;
 
   { struct game_t }
   game_t = packed record
@@ -61,6 +62,7 @@ type
     sndFini: procedure;
     run: procedure;
   end;
+  game_p = ^game_t;
 
   { struct club_anim_t }
   club_anim_t = packed record
@@ -69,6 +71,7 @@ type
     power: Byte; { damage }
     c: Byte;
   end;
+  club_anim_p = ^club_anim_t;
 
   { struct player_t }
   player_t = packed record
@@ -78,12 +81,14 @@ type
     yVelocity: SmallInt;
     specialAnimNum: Byte;    { idle, exhausted }
   end;
+  player_p = ^player_t;
 
   { struct club_projectile_t }
   club_projectile_t = packed record
     anim: PByte;
     yVelocity: SmallInt;
   end;
+  club_projectile_p = ^club_projectile_t;
 
   { struct monster_t }
   monster_t = packed record
@@ -96,6 +101,7 @@ type
     energy: ShortInt;
     hitJumpCounter: Byte;
   end;
+  monster_p = ^monster_t;
 
   { struct thing_t }
   thing_t = packed record
@@ -103,8 +109,9 @@ type
     counter: SmallInt;
     yVelocity: SmallInt;
   end;
+  thing_p = ^thing_t;
 
-  objectPtr = ^object_t;
+  object_p = ^object_t;
 
   object_data_t = packed record
     case Integer of
@@ -113,6 +120,7 @@ type
       2: (m: monster_t);         { objects[11..22] }
       3: (t: thing_t);           { objects[23..74] }
   end;
+  object_data_p = ^object_data_t;
 
   { struct object_t }
   object_t = packed record
@@ -124,6 +132,7 @@ type
     data: object_data_t;
     hitCounter: Byte;
   end;
+  object_p = ^object_t;
 
   { struct boss_level5_leaf_t }
   boss_level5_leaf_t = packed record
@@ -134,6 +143,7 @@ type
     xDelta: SmallInt;
     dir: ShortInt;
   end;
+  boss_level5_leaf_p = ^boss_level5_leaf_t;
 
   { struct orb_t }
   orb_t = packed record
@@ -142,7 +152,8 @@ type
     indexTbl: Byte; { cos_/sin_tbl }
     radius: Byte;
   end;
-
+  orb_p = ^orb_t;
+  
   { struct fly_t }
   fly_t = packed record
     xPos: Word;
@@ -152,10 +163,11 @@ type
     unk6: Byte;
     unk7: Byte;
   end;
+  fly_p = ^fly_t;
 
   { struct sys_t (g_sys, defined in sys.h which is not provided; modelled with
     procedural fields so the call sites keep the same shape) }
-  sysInputT = packed record
+  sysinput_t = packed record
     direction: Integer;
     space: Boolean;
     jump: Boolean;
@@ -163,9 +175,10 @@ type
     digit1: Boolean;
     digit2: Boolean;
   end;
+  sysinput_p = ^sysinput_t;
 
   sys_t = packed record
-    input: sysInputT;
+    input: sysinput_t;
     processEvents: procedure;
     getTimestamp: function: LongWord;
     sleep: procedure(ms: Integer);
@@ -176,6 +189,7 @@ type
     fadeOutPalette: procedure;
     renderSetSpritesClippingRect: procedure(x, y, w, h: Integer);
   end;
+  sys_p = ^sys_t;
 
   { struct res_t (g_res, defined elsewhere; fields used by this file) }
   res_t = packed record
@@ -185,6 +199,7 @@ type
     unionlen: Integer;
     dosDemo: Boolean;
   end;
+  res_p = ^res_t;
 
   vars_input_t = packed record
     keyLeft, keyRight, keyDown, keyUp, keySpace, keyJump: Byte;
@@ -192,6 +207,7 @@ type
     demoOffset: Word;
     demoMask, demoCounter: Byte;
   end;
+  vars_input_p = ^vars_input_t;
 
   { struct vars_t }
   vars_t = packed record
@@ -260,7 +276,7 @@ type
 
     flyTbl: array[0..19] of fly_t;
     orbTbl: array[0..19] of orb_t; { spider webs }
-    currentHitObject: objectPtr;
+    currentHitObject: object_p;
     objectsTbl: array[0..OBJECTS_COUNT - 1] of object_t;
 
     levelXscrollCenterFlag: Byte;
@@ -292,7 +308,7 @@ type
       size: Word; { tilemap size h*256 }
     end;
     monster: record
-      currentObject: objectPtr;
+      currentObject: object_p;
       type10Dist: Byte;
       hitMask: Byte;
       collideYDist: SmallInt;
@@ -315,9 +331,9 @@ type
         yPos: SmallInt;
         sprNum: Word;
       end;
-      obj1: objectPtr;
-      obj2: objectPtr;
-      obj3: objectPtr;
+      obj1: object_p;
+      obj2: object_p;
+      obj3: object_p;
     end;
     bossLevel5: record { tree }
       unk1: Byte;
@@ -361,6 +377,7 @@ type
       bonusLettersMask: Byte;
     end;
   end;
+  vars_p = ^vars_t;
 
 var
   { extern struct options_t g_options; (defined outside this file) }
@@ -413,32 +430,39 @@ const
     $18,$38,$30,$20,$38,$30,$28,$38,$30,$30,$38,$38,$38,$00,$00,$00
   );
 
+function GAME_SCREEN_W: Integer;
+
+function GAME_SCREEN_H: Integer;
+
+function TILEMAP_SCREEN_W: Integer;
+
+function TILEMAP_SCREEN_H: Integer;
+
 implementation
 
 uses
   util;
 
-
 { C macro: GAME_SCREEN_W / GAME_SCREEN_H }
-function game_screen_w: Integer;
+function GAME_SCREEN_W: Integer;
 begin
   Result := gOptions.screenW;
 end;
 
-function game_screen_h: Integer;
+function GAME_SCREEN_H: Integer;
 begin
   Result := gOptions.screenH;
 end;
 
 { C macro: TILEMAP_SCREEN_W / TILEMAP_SCREEN_H }
-function tilemap_screen_w: Integer;
+function TILEMAP_SCREEN_W: Integer;
 begin
-  Result := game_screen_w;
+  Result := GAME_SCREEN_W;
 end;
 
-function tilemap_screen_h: Integer;
+function TILEMAP_SCREEN_H: Integer;
 begin
-  Result := game_screen_h - PANEL_H;
+  Result := GAME_SCREEN_H - PANEL_H;
 end;
 
 { ---------- game.c ---------- }
@@ -666,7 +690,7 @@ begin
     video_copy_img(data);
     video_copy_background;
     gSys.setScreenPalette(ptrAdd(data, 32000), 0, 16, 6);
-    gSys.copyBitmap(gRes.vga, game_screen_w, game_screen_h);
+    gSys.copyBitmap(gRes.vga, game_screen_w, GAME_SCREEN_H);
     gSys.fadeInPalette;
     do_demo_animation;
     gSys.fadeOutPalette;
