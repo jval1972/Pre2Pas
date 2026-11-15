@@ -1,0 +1,374 @@
+
+(* screen drawing *)
+
+#include 'game.h'
+#include 'resource.h'
+#include 'sys.h'
+#include 'util.h'
+
+#define MAX_SPRITES 480
+#define MAX_SPRITESHEET_W 2048
+#define MAX_SPRITESHEET_H 1024
+#define MAX_FRONT_TILES 168
+
+static int _spr_pos_flags;
+
+static int _offset_x_center, _offset_y_center;
+
+procedure video_init;
+begin
+  _offset_x_center := (GAME_SCREEN_W > 320) ? (GAME_SCREEN_W - 320) / 2 : 0;
+  _offset_y_center := (GAME_SCREEN_H > 200) ? (GAME_SCREEN_H - 200) / 2 : 0;
+end;
+
+procedure decode_planar(const uint8_t *src, uint8_t *dst, int dst_pitch, int w, int h, uint8_t transparent_color);
+begin
+  const int plane_size := h * w / 8;
+  for y := 0 to h - 1 do
+  begin
+    for x := 0 to (w div 8) - 1 do
+    begin
+      for i := 0 to 7 {8 - 1} do
+      begin
+        const uint8_t mask := 1 shl (7 - i);
+        uint8_t color := 0;
+        for b := 0 to 3 {4 - 1} do
+        begin
+          if (src[b * plane_size]) and (mask) then
+          begin
+            color := color or (1 shl b);
+          end;
+        end;
+        if color <> transparent_color then
+        begin
+          dst[x * 8 + i] := color;
+        end;
+      end;
+      Inc(src); 
+    end;
+    dst := dst + dst_pitch;
+  end;
+end;
+
+procedure convert_planar_tile_4bpp(const uint8_t *src, uint8_t *dst, int dst_pitch);
+begin
+  static const int tile_h := 16;
+  static const int tile_w := 16;
+  static const int plane_size := 16 * (16 / 8);
+  for y := 0 to tile_h - 1 do
+  begin
+    for x := 0 to (tile_w div 8) - 1 do
+    begin
+      for i := 0 to 7 {8 - 1} do
+      begin
+        const uint8_t mask := 1 shl (7 - i);
+        uint8_t color := 0;
+        for b := 0 to 3 {4 - 1} do
+        begin
+          if (src[b * plane_size]) and (mask) then
+          begin
+            color := color or (1 shl b);
+          end;
+        end;
+        if (i) and (1) then
+        begin
+          dst[x * 4 + (i shr 1)] |:= color;
+        end;
+  else
+  begin
+    dst[x * 4 + (i shr 1)] := color shl 4;
+  end;
+end;
+      Inc(src); 
+    end;
+    dst := dst + dst_pitch;
+  end;
+end;
+
+procedure video_draw_string(int offset, int hspace, const char *s);
+begin
+  offset := offset + hspace;
+  uint8_t *dst := g_res.vga + offset * 8;
+  while *s do
+  begin
+    uint8_t code := *s++;
+    if code <> $20 then
+    begin
+      code := code - $30;
+      if code > 9 then
+      begin
+        code := code - 2;
+      end;
+      decode_planar(g_res.allfonts + code * 48, dst, 320, 8, 12, 0);
+    end;
+    dst := dst + 8;
+  end;
+end;
+
+procedure video_draw_panel_number(int offset, int num);
+begin
+  const uint8_t *fnt := g_res.allfonts + 48 * 41 + 160 * 23;
+  const int y := (offset * 8) / 320 + (GAME_SCREEN_H - 200);
+  const int x := (offset * 8)  mod  320 + (GAME_SCREEN_W - 320) / 2;
+  decode_planar(fnt + num * 96, g_res.vga + y * GAME_SCREEN_W + x, GAME_SCREEN_W, 16, 12, 0);
+end;
+
+procedure video_draw_number(int offset, int num);
+begin
+  const uint8_t *fnt := g_res.allfonts + $1C70;
+  const int y := (offset * 8) / 320;
+  const int x := (offset * 8)  mod  320;
+  decode_planar(fnt + num * 88, g_res.vga + y * GAME_SCREEN_W + x, GAME_SCREEN_W, 16, 11, 0);
+end;
+
+procedure video_draw_character_spr(int offset, uint8_t chr);
+begin
+  const int y := (offset * 8) / 320;
+  const int x := (offset * 8)  mod  320;
+  video_draw_sprite(241 + chr, x, y, 0);
+end;
+
+procedure video_draw_string2(int offset, const char *s);
+begin
+  while *s do
+  begin
+    const uint8_t chr := *s++;
+    if chr <> ' ' then
+    begin
+      video_draw_character_spr(offset, chr - $41);
+    end;
+    offset := offset + 2;
+  end;
+end;
+
+procedure video_clear;
+begin
+  memset(g_res.vga, 0, GAME_SCREEN_W * GAME_SCREEN_H);
+end;
+
+procedure video_copy_img(const uint8_t *src);
+begin
+  decode_planar(src, g_res.background, 320, 320, 200, $FF);
+end;
+
+procedure video_copy_background;
+begin
+  if GAME_SCREEN_W * GAME_SCREEN_H = 64000 then
+  begin
+    memcpy(g_res.vga, g_res.background, 320 * 200);
+  end;
+  else
+  begin
+    memset(g_res.vga, 0, GAME_SCREEN_W * GAME_SCREEN_H);
+    for (int y := 0; y < MIN(200, GAME_SCREEN_H); ++y) do
+    begin
+      for (int x := 0; x < GAME_SCREEN_W; x +:= 320) do
+      begin
+        memcpy(g_res.vga + y * GAME_SCREEN_W + x, g_res.background + y * 320, MIN(320, GAME_SCREEN_W - x));
+      end;
+    end;
+  end;
+end;
+
+procedure video_draw_panel(const uint8_t *src);
+begin
+  const int h := GAME_SCREEN_H - PANEL_H;
+  const int x := (GAME_SCREEN_W - 320) / 2;
+  decode_planar(src, g_res.vga + h * GAME_SCREEN_W + x, GAME_SCREEN_W, 320, 23, $FF);
+end;
+
+procedure video_draw_tile(const uint8_t *src, int x_offset, int y_offset);
+begin
+  tile_w := 16: integer;
+  if x_offset < 0 then
+  begin
+    tile_w := tile_w + x_offset;
+    src -:= x_offset / 2;
+    x_offset := 0;
+  end;
+  if x_offset + tile_w > TILEMAP_SCREEN_W then
+  begin
+    tile_w := TILEMAP_SCREEN_W - x_offset;
+  end;
+  if tile_w <= 0 then
+  begin
+    exit;
+  end;
+  tile_h := 16: integer;
+  if y_offset < 0 then
+  begin
+    tile_h := tile_h + y_offset;
+    src -:= y_offset * 8;
+    y_offset := 0;
+  end;
+  if y_offset + tile_h > TILEMAP_SCREEN_H then
+  begin
+    tile_h := TILEMAP_SCREEN_H - y_offset;
+  end;
+  if tile_h <= 0 then
+  begin
+    exit;
+  end;
+  uint8_t *dst := g_res.vga + y_offset * TILEMAP_SCREEN_W + x_offset;
+  for y := 0 to tile_h - 1 do
+  begin
+    for x := 0 to (tile_w div 2) - 1 do
+    begin
+      const uint8_t color := src[x];
+      const uint8_t c1 := color shr 4;
+      if c1 <> 0 then
+      begin
+        dst[x * 2] := c1;
+      end;
+      const uint8_t c2 := color and 15;
+      if c2 <> 0 then
+      begin
+        dst[x * 2 + 1] := c2;
+      end;
+    end;
+    src := src + 8;
+    dst := dst + TILEMAP_SCREEN_W;
+  end;
+end;
+
+procedure video_convert_tiles(uint8_t *data, int len);
+begin
+  for (int offset := 0; offset < (len) and ( not 127); offset +:= 128) do
+  begin
+    uint8_t buffer[16 * 8];
+    convert_planar_tile_4bpp(data + offset, buffer, 8);
+    memcpy(data + offset, buffer, 16 * 8);
+  end;
+end;
+
+procedure video_load_front_tiles;
+begin
+  g_sys.render_unload_sprites(RENDER_SPR_FG);
+  assert((g_res.frontlen) and (127) = 0);
+  const int count := g_res.frontlen / (16 * 8);
+  assert(count <= MAX_FRONT_TILES);
+  struct sys_rect_t r[MAX_FRONT_TILES];
+  const int w := 256;
+  const int h := 192;
+  memset(g_res.vga, 0, w * h);
+  tile := 0: integer;
+  for (int y := 0; y < h; y +:= 16) do
+  begin
+    for (int x := 0; x < w; x +:= 16) do
+    begin
+      r[tile].x := x;
+      r[tile].y := y;
+      r[tile].w := 16;
+      r[tile].h := 16;
+      decode_planar(g_res.frontdat + tile * 16 * 8, g_res.vga + y * w + x, w, 16, 16, 0);
+      Inc(tile);  
+      if tile = count then
+      begin
+        g_sys.render_load_sprites(RENDER_SPR_FG, count, r, g_res.vga, w, h, $0, true);
+        exit;
+      end;
+    end;
+  end;
+end;
+
+procedure video_transition_close;
+begin
+  end;
+
+procedure video_transition_open;
+begin
+  end;
+
+procedure video_load_sprites;
+begin
+  struct sys_rect_t r[MAX_SPRITES];
+  uint8_t *data := (uint8_t *)calloc(MAX_SPRITESHEET_W * MAX_SPRITESHEET_H, 1);
+  if data then
+  begin
+    current_x := 0: integer;
+  max_w := 0: integer;
+  current_y := 0: integer;
+  max_h := 0: integer;
+
+  offset := 0: integer;
+  count := 0: integer;
+    uint8_t value;
+    for (int i := 0; count < g_res.spr_monsters_count; ++i) do
+    begin
+      
+      if (g_res.dos_demo) and ((i >= 305) and (i < 312)) then
+      begin
+        (* demo is missing 7 (monster) sprites compared to full game *)
+        continue;
+      end;
+      const int j := i * 2;
+
+      value := spr_size_tbl[j];
+      value := (value shr 3)) or (((value) and (7) shl 5);
+      if ((value) and ($E0) <> 0) then
+      begin
+        value &:=  not 0xE0;
+        Inc(value); 
+      end;
+      const int h := spr_size_tbl[j + 1];
+      const int w := value * 8;
+      assert(spr_size_tbl[j] = w);
+      const int size := (h * value) * 4;
+
+      if current_x + w > MAX_SPRITESHEET_W then
+      begin
+        current_y := current_y + max_h;
+        if current_x > max_w then
+        begin
+          max_w := current_x;
+        end;
+        current_x := 0;
+        max_h := h;
+      end;
+  else
+  begin
+    if h > max_h then
+        begin
+          max_h := h;
+        end;
+      end;
+      decode_planar(g_res.sprites + offset, data + current_y * MAX_SPRITESHEET_W + current_x, MAX_SPRITESHEET_W, w, h, $FF);
+      offset := offset + size;
+
+      r[i].x := current_x;
+      r[i].y := current_y;
+      r[i].w := w;
+      r[i].h := h;
+      current_x := current_x + w;
+
+      Inc(count); 
+    end;
+    assert(count <= MAX_SPRITES);
+    assert(max_w <= MAX_SPRITESHEET_W);
+    assert(current_y + max_h <= MAX_SPRITESHEET_H);
+    g_sys.render_unload_sprites(RENDER_SPR_GAME);
+    g_sys.render_load_sprites(RENDER_SPR_GAME, count, r, data, MAX_SPRITESHEET_W, current_y + max_h, $0, true);
+    free(data);
+    print_debug(DBG_SCREEN, 'sprites total_size %d count %d', offset, count);
+  end;
+end;
+
+procedure video_set_sprite_pos_flags(int flags);
+begin
+  _spr_pos_flags := flags;
+end;
+
+procedure video_draw_sprite(int num, int x, int y, int flag);
+begin
+  if _spr_pos_flags then
+  begin
+    x := x + _offset_x_center;
+    y := y + _offset_y_center;
+  end;
+  g_sys.render_add_sprite(RENDER_SPR_GAME, num, x, y, flag <> 0);
+end;
+
+procedure video_put_pixel(int x, int y, uint8_t color);
+begin
+  g_res.vga[y * GAME_SCREEN_W + x] := color;
+end;

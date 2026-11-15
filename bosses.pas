@@ -1,0 +1,1123 @@
+
+(* bosses logic : gorilla, tree, minotaur *)
+
+#include 'game.h'
+#include 'resource.h'
+#include 'util.h'
+
+procedure level_update_objects_boss_energy(int count);
+begin
+  if count > 8 then
+  begin
+    count := 8;
+  end;
+  if count <> 0 then
+  begin
+    play_music(13);
+    for i := 0 to count - 1 do
+    begin
+      struct object_t *obj := @g_vars.objects_tbl[108 + i];
+      obj.spr_num := $135;
+      obj.x_pos := 8 + i * 5;
+      obj.y_pos := 170;
+    end;
+  end;
+  for i := count to 7 {8 - 1} do
+  begin
+    g_vars.objects_tbl[108 + i].spr_num := $FFFF;
+  end;
+end;
+
+procedure level_update_objects_boss_hit_player;
+begin
+  Dec(g_vars.bonus_energy_counter); 
+  if g_vars.bonus_energy_counter < 0 then
+  begin
+    g_vars.bonus_energy_counter := 5;
+    if ((g_options.cheats) and (CHEATS_UNLIMITED_ENERGY) = 0) then
+    begin
+      Dec(g_vars.player_energy);  
+      if g_vars.player_energy < 0 then
+      begin
+        level_player_die;
+      end;
+    end;
+  end;
+  g_vars.current_bonus.x_pos := g_vars.objects_tbl[1].x_pos;
+  g_vars.current_bonus.y_pos := g_vars.objects_tbl[1].y_pos - 48;
+  g_vars.current_bonus.spr_num := $2046; (* bones *)
+  const int x_vel := (g_vars.bonus_energy_counter) and (1) <> 0 ? -48 : 48;
+  const int y_vel := -128;
+  level_add_object23_bonus(x_vel, y_vel, 1);
+end;
+
+procedure level_update_boss_gorilla_collide_proj(struct object_t *obj_player, struct object_t *obj);
+begin
+  if (obj.spr_num = $FFFF) or ((obj.spr_num) and ($2000) = 0) then
+  begin
+    exit;
+  end;
+  if (not level_objects_collide(obj_player, obj)) then
+  begin
+    exit;
+  end;
+  const int count := 4 - g_res.level.boss_speed;
+  if g_vars.boss.change_counter < count then
+  begin
+    g_vars.boss.change_counter := 0;
+  end;
+  else
+  begin
+    g_vars.boss.change_counter := g_vars.boss.change_counter - count;
+  end;
+  if (g_options.cheats) and (CHEATS_NO_HIT) then
+  begin
+    exit;
+  end;
+  level_update_objects_boss_hit_player;
+  play_sound(1);
+  obj_player.hit_counter := 44;
+  g_vars.player_anim_0x40_flag := 0;
+  obj_player.data.p.y_velocity := -128;
+  obj_player.x_friction := 3;
+  obj_player.x_velocity := (g_vars.objects_tbl[1].x_pos >= g_res.level.boss_x_pos) ? 128 : -128;
+  g_vars.player_gravity_flag := 0;
+end;
+
+procedure level_update_boss_gorilla_hit_player;
+begin
+  if g_vars.restart_level_flag <> 0 then
+  begin
+    exit;
+  end;
+  level_update_boss_gorilla_collide_proj(@g_vars.objects_tbl[1], g_vars.boss.obj2);
+  level_update_boss_gorilla_collide_proj(@g_vars.objects_tbl[1], g_vars.boss.obj1);
+  if (level_objects_collide(@g_vars.objects_tbl[1], g_vars.boss.obj3)) then
+  begin
+    if g_vars.player_jump_monster_flag <> 0 then
+    begin
+      y_vel := -64: integer;
+      if g_vars.input.key_up <> 0 then
+      begin
+        play_sound(3);
+        y_vel := -128;
+      end;
+      g_vars.objects_tbl[1].data.p.y_velocity := y_vel;
+    end;
+  end;
+end;
+
+procedure level_update_boss_gorilla_tick;
+begin
+  if g_vars.boss.change_counter < UCHAR_MAX then
+  begin
+    Inc(g_vars.boss.change_counter);  
+  end;
+end;
+
+static uint16_t level_update_boss_gorilla_find_pos(uint16_t num1, uint16_t num2)
+begin
+  const uint16_t *p := boss_gorilla_spr_tbl;
+  const uint16_t *end := @boss_gorilla_spr_tbl[138];
+  while p + 3 <= end do
+  begin
+    if (p[0] = num1) and (p[1] = num2) then
+    begin
+      return p[2]; (* dy,dx packed as a uint16_t *)
+    end;
+    p := p + 3;
+  end;
+  print_warning('boss_gorilla spr range (%d,%d) not found', num1, num2);
+  return $FFFF;
+end;
+
+procedure level_update_boss_gorilla_init_objects(const uint16_t *p);
+begin
+  g_vars.boss.parts[0].spr_num := *p++;
+  g_vars.boss.parts[1].spr_num := *p++;
+  uint16_t d;
+  int8_t dx, dy;
+
+  d := level_update_boss_gorilla_find_pos(g_vars.boss.parts[0].spr_num, g_vars.boss.parts[1].spr_num);
+  dx := d and 255;
+  if g_vars.boss.hdir then
+  begin
+    dx := -dx;
+  end;
+  g_vars.boss.parts[1].x_pos := dx + g_vars.boss.parts[0].x_pos;
+  dy := d shr 8;
+  g_vars.boss.parts[1].y_pos := dy + g_vars.boss.parts[0].y_pos;
+  for (int i := 2; i <= 4; ++i) do
+  begin
+    g_vars.boss.parts[i].spr_num := *p++;
+    d := level_update_boss_gorilla_find_pos(g_vars.boss.parts[1].spr_num, g_vars.boss.parts[i].spr_num);
+    dx := d and 255;
+    if g_vars.boss.hdir then
+    begin
+      dx := -dx;
+    end;
+    g_vars.boss.parts[i].x_pos := dx + g_vars.boss.parts[1].x_pos;
+    dy := d shr 8;
+    g_vars.boss.parts[i].y_pos := dy + g_vars.boss.parts[1].y_pos;
+  end;
+
+  if (g_vars.boss.anim_num) and ($40) then
+  begin
+    g_vars.boss.parts[1].y_pos := g_vars.boss.parts[1].y_pos + 2;
+    Inc(g_vars.boss.parts[2].y_pos);  
+    Inc(g_vars.boss.parts[4].y_pos);  
+    Inc(g_vars.boss.parts[3].y_pos);  
+  end;
+  if g_vars.boss.hdir then
+  begin
+    for i := 0 to 4 {5 - 1} do
+    begin
+      g_vars.boss.parts[i].spr_num := g_vars.boss.parts[i].spr_num or $8000;
+    end;
+  end;
+  for i := 0 to 4 {5 - 1} do
+  begin
+    struct object_t *obj := @g_vars.objects_tbl[103 + i];
+    const uint16_t addr := *p++;
+    case addr  of
+    begin
+      $A609:
+      g_vars.boss.obj1 := obj;
+      break;
+    $A60F:
+      g_vars.boss.obj2 := obj;
+      break;
+    $A603:
+      g_vars.boss.obj3 := obj;
+      break;
+    end;
+    assert(addr = $A5F7) or (addr = $A5FD) or (addr = $A603) or (addr = $A609) or (addr = $A60F);
+    const int num := (addr - $A5F7) / 6;
+    obj.x_pos := g_vars.boss.parts[num].x_pos;
+    obj.y_pos := g_vars.boss.parts[num].y_pos;
+    obj.spr_num := g_vars.boss.parts[num].spr_num;
+  end;
+end;
+
+static bool level_update_boss_gorilla_collides_obj3(struct object_t *obj)
+begin
+  if obj.spr_num = $FFFF then
+  begin
+    return false;
+  end;
+  const int spr_num := g_vars.boss.obj1.spr_num and $1FFF;
+  if ((spr_num = $196) or (spr_num = $195)) and (level_objects_collide(obj, g_vars.boss.obj1)) then
+  begin
+    obj.spr_num := $FFFF;
+    return false;
+  end;
+  return level_objects_collide(obj, g_vars.boss.obj3);
+end;
+
+procedure level_update_boss_gorilla_helper2;
+begin
+  for i := 0 to 5 {6 - 1} do
+  begin
+    if i = 1 then
+    begin
+      continue;
+    end;
+    struct object_t *obj := @g_vars.objects_tbl[i];
+    if (not level_update_boss_gorilla_collides_obj3(obj)) then
+    begin
+      continue;
+    end;
+    if (abs(g_vars.level_draw_counter - g_vars.boss.draw_counter) <= 22) then
+    begin
+      break;
+    end;
+    play_sound(8);
+    g_vars.boss.draw_counter := g_vars.level_draw_counter;
+    for (int j := 103; j <= 107; ++j) do
+    begin
+      g_vars.objects_tbl[j].spr_num := g_vars.objects_tbl[j].spr_num or $4000;
+    end;
+    g_vars.player_flying_flag := false;
+    level_update_boss_gorilla_tick;
+    g_res.level.boss_energy := g_res.level.boss_energy - g_vars.player_club_power;
+    if g_res.level.boss_energy < 0 then
+    begin
+      g_res.level.boss_state := 6;
+      g_vars.boss.y_velocity := -240;
+      break;
+    end;
+    if g_vars.player_club_power > 20 then
+    begin
+      g_vars.boss.x_velocity := (g_res.level.boss_x_pos >= g_vars.objects_tbl[1].x_pos) ? 48 : -48;
+      g_vars.boss.y_velocity := (g_vars.boss.y_velocity > 0) ? -128 : -64;
+      g_res.level.boss_state := 5;
+    end;
+    g_vars.boss.state_counter := 0;
+    obj.spr_num := $FFFF;
+    break;
+  end;
+end;
+
+procedure level_update_boss_gorilla;
+begin
+  if (g_vars.objects_tbl[103].spr_num = $FFFF) or (g_res.level.boss_state = 6) or ((g_vars.objects_tbl[103].spr_num) and ($2000) = 0) then
+  begin
+    level_update_objects_boss_energy(0);
+  end;
+  else
+  begin
+    level_update_objects_boss_energy(g_res.level.boss_energy shr 3);
+  end;
+  const int x := (g_vars.boss.x_velocity shr 4) + g_res.level.boss_x_pos;
+  if x >= 0 then
+  begin
+    if (g_res.level.boss_xmin <= x) and (g_res.level.boss_xmax >= x) then
+    begin
+      g_res.level.boss_x_pos := x;
+    end;
+  end;
+  g_res.level.boss_y_pos := g_res.level.boss_y_pos + (g_vars.boss.y_velocity shr 4);
+  if g_vars.boss.y_velocity >= 0 then
+  begin
+    const uint16_t pos := ((g_res.level.boss_y_pos shr 4) shl 8)) or ((g_res.level.boss_x_pos shr 4);
+    const uint8_t tile_num := level_get_tile(pos);
+    if g_res.level.tile_attributes1[tile_num] <> 0 then
+    begin
+      g_res.level.boss_y_pos &:=  not 15;
+      if g_vars.boss.y_velocity <> 0 then
+      begin
+        g_vars.shake_screen_counter := 7;
+      end;
+      g_vars.boss.y_velocity := 0;
+      g_vars.boss.x_velocity := 0;
+    end;
+  else
+  begin
+    if g_vars.boss.y_velocity < 224 then
+      begin
+        g_vars.boss.y_velocity := g_vars.boss.y_velocity + 16;
+      end;
+    end;
+  end;
+  else
+  begin
+    if g_vars.boss.y_velocity < 224 then
+    begin
+      g_vars.boss.y_velocity := g_vars.boss.y_velocity + 16;
+    end;
+  end;
+  g_vars.boss.hdir := (g_res.level.boss_x_pos < g_vars.objects_tbl[1].x_pos);
+  g_vars.boss.x_dist := abs(g_vars.objects_tbl[1].x_pos - g_res.level.boss_x_pos);
+  if g_vars.boss.x_dist > 400 then
+  begin
+    exit;
+  end;
+  if (abs(g_vars.objects_tbl[1].y_pos - g_res.level.boss_y_pos) > 250) then
+  begin
+    exit;
+  end;
+  if (g_res.level.boss_state = 0) then (* waiting player to be near *)
+  begin
+    if g_vars.boss.x_dist >= 250 then
+    begin
+      g_vars.boss.change_counter := 0;
+
+const
+  data_st0: array[0..12] of uint8_t = (
+    $00, $00, $00, $00, $00, $00, $40, $40, $40, $40, $40, $40, $F4
+  );
+      g_vars.boss.next_anim := data_st0;
+    end;
+  else
+  begin
+    g_vars.boss.state_counter := 0;
+      g_res.level.boss_state := 1;
+    end;
+  end
+  else if g_res.level.boss_state = 1 then
+  begin
+    if g_vars.boss.x_dist >= 250 then
+    begin
+      g_res.level.boss_state := 0;
+    end;
+  else
+  begin
+    Inc(g_vars.boss.state_counter); 
+      if g_res.level.boss_energy < 60 then
+      begin
+        g_res.level.boss_state := 2;
+      end;
+  else
+  begin
+    
+const
+  data_st1: array[0..6] of uint8_t = (
+    $00, $00, $00, $40, $40, $40, $FA
+  );
+        g_vars.boss.next_anim := data_st1;
+        if g_vars.boss.state_counter >= 110 then
+        begin
+          g_res.level.boss_state := 2;
+          level_update_boss_gorilla_tick;
+          g_vars.boss.state_counter := 0;
+  end
+  else if (g_vars.player_anim_0x40_flag <> 0) and ((g_vars.level_draw_counter) and (7) = 0) then
+  begin
+    level_update_boss_gorilla_tick;
+  end
+  else if g_vars.boss.change_counter >= 10 then
+  begin
+    g_res.level.boss_state := 3;
+          g_vars.boss.state_counter := 0;
+  end
+  else if g_vars.boss.change_counter > 3 then
+  begin
+    g_res.level.boss_state := 2;
+          g_vars.boss.state_counter := 0;
+        end;
+      end;
+    end;
+  end
+  else if g_res.level.boss_state = 2 then
+  begin
+    Inc(g_vars.boss.state_counter); 
+    if g_vars.boss.state_counter <> 44 then
+    begin
+      if g_vars.boss.state_counter > 44 then
+      begin
+        if g_vars.boss.y_velocity > 0 then
+        begin
+          
+const
+  data_st2a: array[0..1] of uint8_t = (
+    $04, $FF
+  );
+
+const
+  data_st2b: array[0..1] of uint8_t = (
+    $07, $FF
+  );
+          g_vars.boss.next_anim := (g_res.level.boss_energy >= 100) ? data_st2a : data_st2b;
+        end;
+        if g_vars.boss.x_dist <= 80 then
+        begin
+          g_vars.boss.state_counter := 0;
+          g_res.level.boss_state := 3;
+          g_vars.boss.change_counter := 11;
+  end
+  else if g_vars.boss.state_counter = 88 then
+  begin
+    
+const
+  data_st2: array[0..1] of uint8_t = (
+    $03, $FF
+  );
+          g_vars.boss.next_anim := data_st2;
+          int dx := g_res.level.boss_x_pos - g_vars.objects_tbl[1].x_pos;
+  x_vel := 48: integer;
+  y_vel := abs(dx): integer;
+          if y_vel > g_res.level.boss_speed * 80 then
+          begin
+            y_vel := -96;
+          end;
+  else
+  begin
+    y_vel := (y_vel / 14) shl 4;
+            x_vel := y_vel shr 1;
+            y_vel := -y_vel;
+          end;
+          g_vars.boss.y_velocity := y_vel;
+          if dx >= 0 then
+          begin
+            x_vel := -x_vel;
+          end;
+          g_vars.boss.x_velocity := x_vel;
+  end
+  else if g_vars.boss.state_counter > 88 then
+  begin
+    if g_vars.boss.y_velocity = 0 then
+          begin
+            g_vars.boss.change_counter := 3;
+            g_vars.boss.state_counter := 0;
+            g_res.level.boss_state := 1;
+          end;
+        end;
+      end;
+  else
+  begin
+    level_update_boss_gorilla_hit_player;
+        if g_vars.boss.x_dist < 75 then
+        begin
+          g_res.level.boss_state := 3;
+          g_vars.boss.state_counter := 0;
+        end;
+  else
+  begin
+    
+const
+  data_st2: array[0..34] of uint8_t = (
+    $10, $50, $10, $11, $51, $11, $10, $50, $10, $11, $51, $11, $10, $50, $10,
+    $11, $51, $11, $00, $00, $40, $40, $00, $00, $40, $40, $00, $00, $40, $40,
+    $00, $00, $40, $40, $DE
+  );
+          g_vars.boss.next_anim := data_st2;
+        end;
+      end;
+    end;
+  else
+  begin
+    level_update_boss_gorilla_hit_player;
+      g_vars.boss.y_velocity := -224;
+      if (g_res.level.boss_energy < 40) and (g_vars.boss.x_dist < 80) then
+      begin
+        g_res.level.boss_state := 4;
+        g_vars.boss.state_counter := 0;
+      end;
+
+const
+  data_st2: array[0..1] of uint8_t = (
+    $03, $FF
+  );
+      g_vars.boss.next_anim := data_st2;
+    end;
+  end
+  else if (g_res.level.boss_state = 3)   (* attack player *) then
+  begin
+    level_update_boss_gorilla_hit_player;
+    const int counter := (abs(g_res.level.boss_energy - 50) > 25) ? 66 : 154;
+    if g_vars.boss.state_counter > counter then
+    begin
+      g_vars.boss.state_counter := 0;
+      g_res.level.boss_state := 2;
+    end;
+  else
+  begin
+    if g_vars.boss.y_velocity = 0 then
+      begin
+        if g_vars.boss.x_dist < 100 then
+        begin
+          if g_vars.boss.x_dist <= 25 then
+          begin
+            
+const
+  data_st3: array[0..4] of uint8_t = (
+    $0D, $0D, $0E, $0E, $FC
+  );
+            g_vars.boss.next_anim := data_st3;
+  end
+  else if g_vars.boss.x_dist <= 35 then
+  begin
+    g_res.level.boss_state := 4;
+            g_vars.boss.state_counter := 0;
+          end;
+  else
+  begin
+    if g_vars.boss.change_counter = 0 then
+            begin
+              g_res.level.boss_state := 7;
+              g_vars.boss.state_counter := 0;
+            end;
+
+const
+  data_st3: array[0..4] of uint8_t = (
+    $0D, $0D, $0C, $0C, $FC
+  );
+            g_vars.boss.next_anim := data_st3;
+          end;
+        end;
+  else
+  begin
+    g_vars.boss.y_velocity := -81;
+          g_vars.boss.x_velocity := (g_vars.objects_tbl[1].x_pos > g_res.level.boss_x_pos) ? 80 : -80;
+        end;
+  end
+  else if g_vars.boss.y_velocity < 0 then
+  begin
+    
+const
+  data_st3: array[0..1] of uint8_t = (
+    $03, $FF
+  );
+        g_vars.boss.next_anim := data_st3;
+      end;
+  else
+  begin
+    
+const
+  data_st3: array[0..6] of uint8_t = (
+    $0D, $0D, $0D, $0E, $0E, $0E, $FA
+  );
+        g_vars.boss.next_anim := data_st3;
+      end;
+    end;
+  end
+  else if g_res.level.boss_state = 4 then
+  begin
+    level_update_boss_gorilla_hit_player;
+    Inc(g_vars.boss.state_counter); 
+    if g_vars.boss.state_counter > 66 then
+    begin
+      g_res.level.boss_state := 3;
+      g_vars.boss.state_counter := 0;
+    end;
+  else
+  begin
+    
+const
+  data_st4: array[0..8] of uint8_t = (
+    $12, $12, $52, $12, $0E, $0E, $4E, $0E, $F8
+  );
+      g_vars.boss.next_anim := data_st4;
+      if g_vars.boss.y_velocity = 0 then
+      begin
+        g_vars.shake_screen_counter := 4;
+      end;
+    end;
+  end
+  else if (g_res.level.boss_state = 5)   (* hit by player *) then
+  begin
+    Inc(g_vars.boss.state_counter); 
+    if g_vars.boss.state_counter > 19 then
+    begin
+      g_vars.boss.state_counter := 0;
+      g_res.level.boss_state := 1;
+    end;
+  else
+  begin
+    
+const
+  data_st5: array[0..1] of uint8_t = (
+    $05, $FF
+  );
+      g_vars.boss.next_anim := data_st5;
+    end;
+  end
+  else if (g_res.level.boss_state = 6)   (* defeated *) then
+  begin
+    
+const
+  data_st6: array[0..4] of uint8_t = (
+    $05, $05, $0F, $0F, $FC
+  );
+    g_vars.boss.next_anim := data_st6;
+    if g_vars.boss.y_velocity >= 0 then
+    begin
+      g_res.level.boss_state := $FF;
+      for i := 0 to 4 {5 - 1} do
+      begin
+        g_vars.objects_tbl[103 + i].spr_num := $FFFF;
+      end;
+      g_vars.current_bonus.x_pos := g_vars.objects_tbl[103].x_pos;
+      g_vars.current_bonus.y_pos := g_vars.objects_tbl[103].y_pos;
+      level_add_bonuses_4x;
+      g_vars.current_bonus.x_pos := g_vars.current_bonus.x_pos + 32;
+      g_vars.current_bonus.y_pos := g_vars.current_bonus.y_pos + 32;
+      level_add_bonuses_4x;
+      g_vars.current_bonus.x_pos := g_vars.current_bonus.x_pos - 64;
+      level_add_bonuses_4x;
+      g_vars.current_bonus.x_pos := g_vars.current_bonus.x_pos - 32;
+      g_vars.current_bonus.y_pos := g_vars.current_bonus.y_pos - 64;
+      level_add_bonuses_4x;
+      g_vars.current_bonus.spr_num := 99; (* end of level lighter *)
+      level_add_object23_bonus(0, 0, 1);
+      exit;
+    end;
+  end
+  else if g_res.level.boss_state = 7 then
+  begin
+    Inc(g_vars.boss.state_counter); 
+    if g_vars.boss.state_counter > 44 then
+    begin
+      g_res.level.boss_state := 1;
+    end;
+  else
+  begin
+    
+const
+  data_st7: array[0..1] of uint8_t = (
+    $03, $FF
+  );
+      g_vars.boss.next_anim := data_st7;
+      if g_vars.boss.y_velocity = 0 then
+      begin
+        g_vars.boss.y_velocity := -97;
+        g_vars.boss.x_velocity := (g_vars.objects_tbl[1].x_pos > g_res.level.boss_x_pos) ? -48 : 48;
+  end
+  else if g_vars.boss.y_velocity > 0 then
+  begin
+    
+const
+  data_st7: array[0..1] of uint8_t = (
+    $04, $FF
+  );
+        g_vars.boss.next_anim := data_st7;
+      end;
+    end;
+  end;
+  if g_vars.boss.prev_anim <> g_vars.boss.next_anim then
+  begin
+    g_vars.boss.prev_anim := g_vars.boss.next_anim;
+    g_vars.boss.current_anim := g_vars.boss.next_anim;
+  end;
+  const uint8_t *p := g_vars.boss.current_anim;
+  while true do
+  begin
+    const uint8_t num := *p;
+    if (num) and ($80) then
+    begin
+      p +:= (int8_t)num;
+    end;
+  else
+  begin
+    g_vars.boss.current_anim := p + 1;
+      g_vars.boss.anim_num := num;
+      g_vars.boss.parts[0].x_pos := g_res.level.boss_x_pos;
+      g_vars.boss.parts[0].y_pos := g_res.level.boss_y_pos;
+      const uint16_t *p := @boss_gorilla_data[(num) and ( not 0x40) * 20 / sizeof(uint16_t)];
+      level_update_boss_gorilla_init_objects(p);
+      level_update_boss_gorilla_helper2;
+      break;
+    end;
+  end;
+end;
+
+procedure level_update_boss_tree;
+begin
+  level_update_objects_boss_energy((2 - g_vars.boss_level5.state) shl 1);
+  struct object_t *obj_player := @g_vars.objects_tbl[1];
+  for i := 0 to 4 {5 - 1} do
+  begin
+    struct boss_level5_leaf_t *leaf := @g_vars.boss_level5.leaf_tbl[i];
+    struct object_t *obj := @g_vars.objects_tbl[98 + i];
+    if leaf.spr_num = $FFFF then
+    begin
+      continue;
+    end;
+    if (g_vars.restart_level_flag = 0) and (level_objects_collide(obj_player, obj)) then
+    begin
+      obj_player.hit_counter := 44;
+      g_vars.player_anim_0x40_flag := 0;
+      obj_player.data.p.y_velocity := -128;
+      obj_player.x_friction := 3;
+      obj_player.x_velocity := -128;
+      level_update_objects_boss_hit_player;
+      leaf.spr_num := $FFFF;
+      obj.spr_num := $FFFF;
+    end;
+  else
+  begin
+    leaf.y_pos +:= leaf.y_delta shr 4;
+      leaf.x_delta := leaf.x_delta + leaf.dir;
+  dx := leaf.x_delta: integer;
+      if (dx >= 32) or (dx < -32) then
+      begin
+        leaf.dir := -leaf.dir;
+      end;
+      uint16_t spr_num := leaf.spr_num;
+      dx := dx shr 4;
+      if dx <> 0 then
+      begin
+        spr_num +:= (dx > 0) ? 1 : 2;
+      end;
+      leaf.x_pos := leaf.x_pos + dx;
+      obj.x_pos := leaf.x_pos;
+      obj.y_pos := leaf.y_pos;
+      if obj.y_pos > 2008 then
+      begin
+        leaf.spr_num := $FFFF;
+        obj.spr_num := $FFFF;
+      end;
+  else
+  begin
+    obj.spr_num := spr_num;
+  end;
+end;
+  end;
+  g_vars.objects_tbl[105].spr_num := $FFFF;
+  g_vars.objects_tbl[104].spr_num := $FFFF;
+  if g_vars.boss_level5.state < 2 then
+  begin
+    
+const
+  pos2_data: array[0..23] of uint16_t = (
+    $3D5, $7C1, $1AA, $3FA, $7B6, $1AB, $3E8, $7A8, $1AC, $3FF, $788, $1AD, $3D9,
+    $79B, $1AE, $3FF, $7A8, $1AF, $405, $7A9, $1B7, 0, 0, $FFFF
+  );
+    const uint16_t *p := @pos2_data[g_vars.boss_level5.state * 6];
+    g_vars.objects_tbl[105].x_pos := p[0];
+    g_vars.objects_tbl[105].y_pos := p[1];
+    g_vars.objects_tbl[105].spr_num := p[2];
+    g_vars.objects_tbl[104].x_pos := p[3];
+    g_vars.objects_tbl[104].y_pos := p[4];
+    g_vars.objects_tbl[104].spr_num := p[5];
+  end;
+
+const
+  pos1_data: array[0..23] of uint16_t = (
+    $3A9, $7D4, $1A4, $3D1, $7B9, $1A5, $3A2, $7A6, $1A6, $3B4, $79F, $1A7, $396,
+    $78A, $1A8, $3B6, $79C, $1A9, $3E0, $795, $1B6, 0, 0, $FFFF
+  );
+  const uint16_t *p := @pos1_data[g_vars.boss_level5.spr106_pos * 6];
+  g_vars.objects_tbl[107].x_pos := p[0];
+  g_vars.objects_tbl[107].y_pos := p[1];
+  g_vars.objects_tbl[107].spr_num := p[2];
+  g_vars.objects_tbl[106].x_pos := p[3];
+  g_vars.objects_tbl[106].y_pos := p[4];
+  g_vars.objects_tbl[106].spr_num := p[5];
+
+const
+  pos3_data: array[0..8] of uint16_t = (
+    $3E3, $773, $1B0, $3E4, $771, $1B1, $3E4, $773, $1B2
+  );
+  const uint16_t *q := @pos3_data[g_vars.boss_level5.spr103_pos * 3];
+  g_vars.objects_tbl[103].x_pos := q[0];
+  g_vars.objects_tbl[103].y_pos := q[1];
+  g_vars.objects_tbl[103].spr_num := (g_vars.boss_level5.state <> 0) ? $FFFF : q[2];
+  if ((g_vars.level_draw_counter) and (3) = 0) then
+  begin
+    Inc(g_vars.boss_level5.spr103_pos); 
+    if g_vars.boss_level5.spr103_pos > 2 then
+    begin
+      g_vars.boss_level5.spr103_pos := 0;
+    end;
+  end;
+  if g_vars.boss_level5.unk1 >= 1 then
+  begin
+    if g_vars.boss_level5.unk1 = 1 then
+    begin
+      g_vars.boss_level5.unk6 := 2;
+      Dec(g_vars.boss_level5.spr106_pos); 
+      g_vars.boss_level5.tick_counter := g_vars.boss_level5.tick_counter + 5;
+    end;
+    Dec(g_vars.boss_level5.unk1); 
+  end
+  else if g_vars.boss_level5.tick_counter = 0 then
+  begin
+    Inc(g_vars.boss_level5.unk6); 
+    if g_vars.boss_level5.unk6 > 2 then
+    begin
+      g_vars.boss_level5.unk6 := 0;
+    end;
+    Inc(g_vars.boss_level5.spr106_pos); 
+    if g_vars.boss_level5.spr106_pos > 2 then
+    begin
+      g_vars.boss_level5.spr106_pos := 0;
+    end;
+    uint8_t ah := 1;
+    if g_vars.boss_level5.spr106_pos <> 1 then
+    begin
+      ah := 3;
+      g_vars.shake_screen_counter := 4;
+      obj_player.x_pos := obj_player.x_pos + 2;
+      for i := 0 to 4 {5 - 1} do
+      begin
+        struct boss_level5_leaf_t *leaf := @g_vars.boss_level5.leaf_tbl[i];
+        if leaf.spr_num = $FFFF then
+        begin
+          leaf.spr_num := $1B3;
+          leaf.y_pos := obj_player.y_pos - 150;
+          const uint8_t r := random_get_number;
+          const int dx := r and $7C;
+          leaf.x_pos := obj_player.x_pos + (((r) and (4) <> 0) ? dx : -dx);
+          leaf.y_delta := ((r) and (3) + 1) shl 4;
+          leaf.x_delta := 0;
+          leaf.dir := 4;
+          break;
+        end;
+      end;
+    end;
+    g_vars.boss_level5.tick_counter := ah;
+    Dec(g_vars.boss_level5.idle_counter); 
+    if g_vars.boss_level5.idle_counter = 0 then
+    begin
+      g_vars.boss_level5.idle_counter := (random_get_number) and (15) shl 3;
+      g_vars.boss_level5.tick_counter := 64 + ((random_get_number) and (15) shl 3);
+      g_vars.boss_level5.unk6 := 0;
+    end;
+    if g_vars.restart_level_flag = 0 then
+    begin
+      if (level_objects_collide(obj_player,) and (g_vars.objects_tbl[107])) or (level_objects_collide(obj_player,) and (g_vars.objects_tbl[106])) then
+      begin
+        if obj_player.y_pos <= 1979 then
+        begin
+          obj_player.data.p.y_velocity := -160;
+        end;
+  else
+  begin
+    obj_player.data.p.y_velocity := -160;
+          obj_player.hit_counter := 44;
+          g_vars.player_anim_0x40_flag := 0;
+          obj_player.x_friction := 3;
+          obj_player.x_velocity := -128;
+          level_update_objects_boss_hit_player;
+          level_update_objects_boss_hit_player;
+          level_update_objects_boss_hit_player;
+        end;
+      end;
+    end;
+  end
+  else if g_vars.restart_level_flag = 0 then
+  begin
+    if (level_objects_collide(obj_player,) and (g_vars.objects_tbl[107])) and (g_vars.player_jump_monster_flag) then
+    begin
+      obj_player.data.p.y_velocity := g_vars.input.key_up ? -128 : -64;
+    end;
+  end;
+  if g_vars.restart_level_flag = 0 then
+  begin
+    struct object_t *_si := @g_vars.objects_tbl[103 + g_vars.boss_level5.state * 2];
+    for i := 0 to 5 {6 - 1} do
+    begin
+      struct object_t *_di := @g_vars.objects_tbl[i];
+      if (_di.spr_num = $FFFF) or (_di = obj_player) then
+      begin
+        continue;
+      end;
+      g_vars.player_using_club_flag := true;
+      const bool ret := level_objects_collide(_si, _di);
+      g_vars.player_using_club_flag := false;
+      if ret then
+      begin
+        _si.spr_num := _si.spr_num xor $4000;
+        if g_vars.boss_level5.state <> 0 then
+        begin
+          _si[-1].spr_num := _si[-1].spr_num xor $4000;
+        end;
+        _di.spr_num := $FFFF;
+        g_vars.boss_level5.unk1 := 6;
+        if g_vars.boss_level5.state < 2 then
+        begin
+          g_vars.boss_level5.unk6 := 3;
+          g_vars.boss_level5.spr106_pos := 3;
+        end;
+        Dec(g_vars.boss_level5.energy); 
+        if g_vars.boss_level5.energy = 0 then
+        begin
+          g_vars.boss_level5.energy := 7;
+          Inc(g_vars.boss_level5.state);  
+          if g_vars.boss_level5.state = 3 then
+          begin
+            (* boss defeated *)
+            g_vars.current_bonus.x_pos := g_vars.objects_tbl[103].x_pos - 200;
+            g_vars.current_bonus.y_pos := g_vars.objects_tbl[103].y_pos;
+            level_add_bonuses_4x;
+            g_vars.current_bonus.x_pos := g_vars.current_bonus.x_pos + 32;
+            g_vars.current_bonus.y_pos := g_vars.current_bonus.y_pos + 32;
+            level_add_bonuses_4x;
+            g_vars.current_bonus.x_pos := g_vars.current_bonus.x_pos - 64;
+            level_add_bonuses_4x;
+            g_vars.current_bonus.x_pos := g_vars.current_bonus.x_pos - 32;
+            g_vars.current_bonus.y_pos := g_vars.current_bonus.y_pos - 64;
+            level_add_bonuses_4x;
+            g_vars.current_bonus.spr_num := 99; (* end of level lighter *)
+            level_add_object23_bonus(0, 0, 1);
+            for i := 0 to 4 {5 - 1} do
+            begin
+              g_vars.objects_tbl[98 + i].spr_num := $FFFF;
+              g_vars.objects_tbl[103 + i].spr_num := $FFFF;
+            end;
+          end;
+        end;
+        break;
+      end;
+    end;
+    if obj_player.x_pos > 984 then
+    begin
+      obj_player.hit_counter := 44;
+      g_vars.player_anim_0x40_flag := 0;
+      obj_player.data.p.y_velocity := -144;
+      obj_player.x_friction := 3;
+      obj_player.x_velocity := -160;
+      level_update_objects_boss_hit_player;
+    end;
+  end;
+  if g_vars.boss_level5.tick_counter > 0 then
+  begin
+    Dec(g_vars.boss_level5.tick_counter); 
+  end;
+end;
+
+procedure level_update_boss_minotaur_set_frame(int num);
+begin
+  const int offset := (num * 6 + 20);
+  for y := 0 to 6 {7 - 1} do
+  begin
+    for x := 0 to 5 {6 - 1} do
+    begin
+      g_res.leveldat[(y shl 8) + 12 + x] := g_res.leveldat[(y shl 8) + offset + x];
+    end;
+  end;
+end;
+
+procedure level_update_boss_minotaur_add_spr_0x137   (* boss defeated, bonus *);
+begin
+  g_vars.current_bonus.x_pos := 185;
+  g_vars.current_bonus.y_pos := 30;
+  g_vars.current_bonus.spr_num := $2137;
+  x_vel := 32: integer;
+  y_vel := -160: integer;
+  for i := 0 to 3 {4 - 1} do
+  begin
+    level_add_object23_bonus(x_vel, y_vel, 1);
+    x_vel := -x_vel;
+    if x_vel >= 0 then
+    begin
+      x_vel := x_vel - 16;
+      y_vel := y_vel - 16;
+    end;
+  end;
+end;
+
+procedure level_update_boss_minotaur_add_spr_0x1CA   (* rock *);
+begin
+  for i := 0 to 31 {32 - 1} do
+  begin
+    struct object_t *obj := @g_vars.objects_tbl[23 + i];
+    if obj.spr_num <> $FFFF then
+    begin
+      continue;
+    end;
+    obj.spr_num := $1CA;
+    obj.x_pos := 200;
+    obj.y_pos := 88;
+    obj.hit_counter := 0;
+    obj.data.t.counter := 132;
+    obj.data.t.ref := 0;
+    obj.x_velocity := -((random_get_number) and (15) shl 3);
+    obj.data.t.y_velocity := 0;
+    break;
+  end;
+end;
+
+procedure level_update_boss_minotaur_add_spr_0x1CB   (* ceiling chandelier *);
+begin
+  for i := 0 to 31 {32 - 1} do
+  begin
+    struct object_t *obj := @g_vars.objects_tbl[23 + i];
+    if obj.spr_num <> $FFFF then
+    begin
+      continue;
+    end;
+    obj.spr_num := $1CB;
+    obj.x_pos := (random_get_number) and ($7F) - 16;
+    obj.y_pos := 0;
+    obj.hit_counter := 0;
+    obj.data.t.counter := 66;
+    obj.data.t.ref := 0;
+    obj.x_velocity := 0;
+    obj.data.t.y_velocity := 0;
+    break;
+  end;
+end;
+
+procedure level_update_boss_minotaur;
+begin
+  
+const
+  data: array[0..12] of uint16_t = (
+    $A70F, 5, $A74E, 1, $A70F, 3, $A74E, 2, $A70F, 2, $A734, 1, $FFFF
+  );
+  if not g_vars.boss_level9.seq then
+  begin
+    g_vars.boss_level9.anim := data;
+    g_vars.boss_level9.energy := 24;
+    g_vars.boss_level9.seq_counter := 0;
+    g_vars.boss_level9.hit_counter := 3;
+  end;
+  level_update_objects_boss_energy(g_vars.boss_level9.energy shr 2);
+  if g_vars.boss_level9.energy = 0 then
+  begin
+    level_update_boss_minotaur_set_frame(2);
+    exit;
+  end;
+  if g_vars.boss_level9.seq_counter = 0 then
+  begin
+    const uint16_t *p := g_vars.boss_level9.anim;
+    if p[0] = $FFFF then
+    begin
+      p := data;
+    end;
+    assert(p[0] >= $A70F);
+    g_vars.boss_level9.seq := @boss_minotaur_seq_data[p[0] - $A70F];
+    g_vars.boss_level9.seq_counter := p[1];
+    g_vars.boss_level9.anim := p + 2;
+  end;
+  for i := 0 to 3 {4 - 1} do
+  begin
+    struct object_t *obj := @g_vars.objects_tbl[2 + i];
+    if obj.spr_num = $FFFF then
+    begin
+      continue;
+    end;
+    if (obj.x_pos >= 235) or (obj.y_pos >= 80) then
+    begin
+      continue;
+    end;
+    g_vars.boss_level9.seq := @boss_minotaur_seq_data[$19];
+    if g_vars.boss_level9.energy > 0 then
+    begin
+      Dec(g_vars.boss_level9.energy); 
+    end;
+    if g_vars.boss_level9.energy = 0 then
+    begin
+      level_update_boss_minotaur_add_spr_0x137;
+    end;
+    Inc(g_vars.boss_level9.hit_counter);  
+    g_vars.boss_level9.hit_counter := g_vars.boss_level9.hit_counter and 3;
+    if g_vars.boss_level9.hit_counter = 0 then
+    begin
+      g_vars.boss_level9.seq := @boss_minotaur_seq_data[$25];
+    end;
+    break;
+  end;
+  const uint8_t *p := g_vars.boss_level9.seq;
+  while true do
+  begin
+    if p^ = $FF then
+    begin
+      level_update_boss_minotaur_add_spr_0x1CA;
+      Inc(p); 
+  end
+  else if p^ = $FE then
+  begin
+    level_update_boss_minotaur_add_spr_0x1CB;
+      Inc(p); 
+  end
+  else if p^ = $FD then
+  begin
+    play_sound(2);
+      Inc(p); 
+  end
+  else if ((p^) and ($80) = 0) then
+  begin
+    Inc(g_vars.boss_level9.seq);  
+      level_update_boss_minotaur_set_frame(p^);
+      break;
+    end;
+  else
+  begin
+    if g_vars.boss_level9.seq_counter > 0 then
+      begin
+        Dec(g_vars.boss_level9.seq_counter);  
+      end;
+      p +:= (int8_t)*p;
+      g_vars.boss_level9.seq := p;
+    end;
+  end;
+end;
+
+procedure boss_update;
+begin
+  if g_res.level.boss_state <> $FF then
+  begin
+    level_update_boss_gorilla;
+  end;
+  if (g_vars.level_num = 5) and ((g_res.level.scrolling_mask) and ( not 1) = 0) then
+  begin
+    level_update_boss_tree;
+  end;
+  if g_vars.level_num = 9 then
+  begin
+    level_update_boss_minotaur;
+  end;
+end;

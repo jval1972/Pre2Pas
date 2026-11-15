@@ -1,0 +1,414 @@
+
+#include 'util.h'
+
+struct unpack_eat_t
+begin
+  fp: file;
+  uint8_t len;
+  uint16_t bits;
+  uint8_t *dst;
+end;
+
+static struct unpack_eat_t uneat;
+
+static int next_bit(struct unpack_eat_t *u)
+begin
+  const int bit := (u.bits) and ((1 shl (16 - u.len))) <> 0;
+  Dec(u.len); 
+  if u.len = 0 then
+  begin
+    u.bits := fread_le16(u.fp);
+    u.len := 16;
+  end;
+  return bit;
+end;
+
+static int zero_bits(struct unpack_eat_t *u, int count)
+begin
+  i := 0: integer;
+  for (; i < count; ++i) do
+  begin
+    if (next_bit(u)) then
+    begin
+      break;
+    end;
+  end;
+  return i;
+end;
+
+static uint8_t get_bits(struct unpack_eat_t *u, int count)
+begin
+  assert(count < 8);
+  uint8_t val := 0;
+  for i := 0 to count - 1 do
+  begin
+    val := (val shl 1)) or (next_bit(u);
+  end;
+  return val;
+end;
+
+procedure copy_reference(struct unpack_eat_t *u, int count, int offset_hi, int offset_lo);
+begin
+  const int16_t offset := offset_hi * 256 + offset_lo;
+  for i := 0 to count - 1 do
+  begin
+    const uint8_t value := u.dst[offset];
+    *u.dst++:= value;
+  end;
+end;
+
+static int unpack_eat(FILE *in, struct unpack_eat_t *u)
+begin
+  uint8_t buffer[17];
+  const int header_size := fread(buffer, 1, sizeof(buffer), in);
+  if (header_size <> 17) or (READ_LE_UINT16(buffer + 4) <> $899D) or (READ_LE_UINT16(buffer + 6) <> $6C64) then
+  begin
+    print_error('Unexpected signature for .eat file');
+    return 0;
+  end;
+  const uint16_t crc := READ_LE_UINT16(buffer + 12);
+  const int output_size := (buffer[14] shl 14) + READ_LE_UINT16(buffer + 15);
+  print_debug(DBG_UNPACK, 'uncompressed size %d crc $%04x', output_size, crc);
+
+  uint8_t *output_buffer := (uint8_t *)malloc(output_size);
+  if not output_buffer then
+  begin
+    print_error('Failed to allocate EAT unpack buffer, %d bytes', output_size);
+    return 0;
+  end;
+  u.fp := in;
+  u.dst := output_buffer;
+  u.len := 16;
+  u.bits := fread_le16(u.fp);
+  while true do
+  begin
+    while (next_bit(u)) do
+    begin
+      *u.dst++:= fgetc(u.fp);
+    end;
+    const int b := next_bit(u);
+    const int offset_lo := fgetc(u.fp);
+    if b then
+    begin
+      offset_hi := $FE) or (next_bit(u): integer;
+      if (not next_bit(u)) then
+      begin
+        i := 1: integer;
+        for (; i < 4) and ( not next_bit(u); ++i) do
+        begin
+          offset_hi := (offset_hi shl 1)) or (next_bit(u);
+        end;
+        offset_hi := offset_hi - (1 shl i);
+      end;
+      const int n := zero_bits(u, 4);
+      if n <> 4 then
+      begin
+        copy_reference(u, n + 3, offset_hi, offset_lo);
+  end
+  else if (next_bit(u)) then
+  begin
+    copy_reference(u, next_bit(u) + 7, offset_hi, offset_lo);
+  end
+  else if (not next_bit(u)) then
+  begin
+    copy_reference(u, get_bits(u, 3) + 9, offset_hi, offset_lo);
+  end;
+  else
+  begin
+    copy_reference(u, fgetc(u.fp) + 17, offset_hi, offset_lo);
+  end;
+end;
+  else
+  begin
+    if (next_bit(u)) then
+      begin
+        const int offset_hi := ($F8) or (get_bits(u, 3)) - 1;
+        copy_reference(u, 2, offset_hi, offset_lo);
+  end
+  else if offset_lo = $FF then
+  begin
+    break;
+  end;
+  else
+  begin
+    copy_reference(u, 2, $FF, offset_lo);
+  end;
+end;
+  end;
+  assert((u.dst - output_buffer) = output_size);
+  u.dst := output_buffer;
+  return output_size;
+end;
+
+struct unpack_sqz_t
+begin
+  uint16_t top_code;
+  uint8_t code_size;
+  uint16_t new_codes;
+  uint8_t *dst;
+  bits_left: integer;
+  uint32_t current_bits;
+  uint8_t last_code;
+  uint16_t previous_code;
+  uint16_t prefix[$1000];
+  uint8_t str[$1000];
+  uint8_t stack[$1000];
+end;
+
+#define SQZ_CODE_WIDTH 9
+#define SQZ_CODE_BASE (1 shl (SQZ_CODE_WIDTH - 1))
+
+static const int SQZ_CLEAR_CODE := SQZ_CODE_BASE;
+static const int SQZ_END_CODE  := SQZ_CODE_BASE + 1;
+static const int SQZ_NEW_CODES := SQZ_CODE_BASE + 2;
+
+static struct unpack_sqz_t unsqz;
+
+static uint16_t unpack_sqz_get_bits(FILE *in, struct unpack_sqz_t *u, int count)
+begin
+  u.current_bits := u.current_bits shl 8;
+  u.current_bits |:= fgetc(in);
+  u.bits_left := u.bits_left + 8;
+  if u.bits_left < count then
+  begin
+    u.current_bits := u.current_bits shl 8;
+    u.current_bits |:= fgetc(in);
+    u.bits_left := u.bits_left + 8;
+  end;
+  const uint32_t code := u.current_bits shr (u.bits_left - count);
+  u.bits_left := u.bits_left - count;
+  u.current_bits &:= (1 shl u.bits_left) - 1;
+  return code;
+end;
+
+static uint16_t unpack_sqz_get_code(FILE *in, struct unpack_sqz_t *u)
+begin
+  if (u.top_code = u.new_codes) and (u.code_size <> 12) then
+  begin
+    Inc(u.code_size); 
+    u.top_code := u.top_code shl 1;
+  end;
+  return unpack_sqz_get_bits(in, u, u.code_size);
+end;
+
+static uint16_t unpack_sqz_clear_code(FILE *in, struct unpack_sqz_t *u)
+begin
+  u.top_code := 1 shl SQZ_CODE_WIDTH;
+  u.code_size := SQZ_CODE_WIDTH;
+  u.new_codes := SQZ_NEW_CODES;
+  const uint16_t code := unpack_sqz_get_code(in, u);
+  if code <> SQZ_END_CODE then
+  begin
+    u.previous_code := code;
+    *u.dst++:= u.last_code := code and 255;
+  end;
+  return code;
+end;
+
+static int unpack_sqz(FILE *in, struct unpack_sqz_t *u)
+begin
+  uint8_t buf[4];
+  fread(buf, 1, sizeof(buf), in);
+  assert((buf[1]) and ($F0) = $10);
+  const int output_size := ((buf[0]) and (15) shl 16)) or (READ_LE_UINT16(buf + 2);
+  print_debug(DBG_UNPACK, 'SQZ uncompressed size %d', output_size);
+  uint8_t *output_buffer := (uint8_t *)malloc(output_size);
+  if not output_buffer then
+  begin
+    print_error('Failed to allocate SQZ unpack buffer, %d bytes', output_size);
+    return 0;
+  end;
+  u.dst := output_buffer;
+  uint16_t code := unpack_sqz_clear_code(in, u);
+  assert(code <> SQZ_END_CODE);
+  while true do
+  begin
+    code := unpack_sqz_get_code(in, u);
+    if code = SQZ_END_CODE then
+    begin
+      print_debug(DBG_UNPACK, 'lzw end code');
+      break;
+  end
+  else if code = SQZ_CLEAR_CODE then
+  begin
+    print_debug(DBG_UNPACK, 'lzw clear code');
+      unpack_sqz_clear_code(in, u);
+      continue;
+    end;
+    const uint16_t current_code := code;
+    uint8_t *sp := u.stack;
+    if u.new_codes <= code then
+    begin
+      *sp++:= u.last_code;
+      code := u.previous_code;
+    end;
+    while code >= SQZ_CODE_BASE do
+    begin
+      *sp++:= u.str[code];
+      code := u.prefix[code];
+    end;
+    *sp++:= u.last_code := code and 255;
+  do
+    begin
+      Dec(sp);  
+      *u.dst++:= *sp;
+    end; while (sp <> u.stack);
+    const uint16_t index := u.new_codes;
+    if index < $1000 then
+    begin
+      u.str[index] := u.last_code;
+      u.prefix[index] := u.previous_code;
+      Inc(u.new_codes); 
+    end;
+    u.previous_code := current_code;
+  end;
+  const int count := (u.dst - output_buffer);
+  print_debug(DBG_UNPACK, 'lzw output size %d (expected %d)', count, output_size);
+  assert(count = output_size);
+  u.dst := output_buffer;
+  return count;
+end;
+
+struct unpack_sqv_t
+begin
+  uint8_t dict_buf[$200 * 2];
+  uint8_t rd[$1000];
+  uint8_t *dst;
+end;
+
+static struct unpack_sqv_t unsqv;
+
+static int unpack_sqv(FILE *in, struct unpack_sqv_t *u)
+begin
+  
+  fread(u.rd, 1, 6, in);
+  const int uncompressed_size := (READ_LE_UINT16(u.rd) shl 16) + READ_LE_UINT16(u.rd + 2);
+  const int dict_len := READ_LE_UINT16(u.rd + 4);
+  print_debug(DBG_UNPACK, 'SQV uncompressed size %d dict_len %d', uncompressed_size, dict_len);
+  assert(dict_len <= $400);
+  fread(u.dict_buf, 1, dict_len, in);
+
+  uint8_t *output_buffer := (uint8_t *)malloc(uncompressed_size);
+  if not output_buffer then
+  begin
+    print_error('Failed to allocate SQV unpack buffer, %d bytes', uncompressed_size);
+    return 0;
+  end;
+
+  uint8_t *dst := output_buffer;
+
+  const uint8_t *src := u.rd;
+  bits_count := 1: integer;
+  bytes_count := 2: integer;
+  state := 0: integer;
+  count := 0: integer;
+  uint8_t code, prev := 0;
+  uint16_t bits := 0;
+  uint16_t val := 0;
+  while ((dst - output_buffer) < uncompressed_size) do
+  begin
+    Dec(bits_count);  
+    if bits_count = 0 then
+    begin
+      bytes_count := bytes_count - 2;
+      if bytes_count = 0 then
+      begin
+        bytes_count := fread(u.rd, 1, $1000, in);
+        if bytes_count = 0 then
+        begin
+          break;
+        end;
+        bytes_count +:= (bytes_count) and (1);
+        src := u.rd;
+      end;
+      bits := READ_BE_UINT16(src); src +:= 2;
+      bits_count := 16;
+    end;
+    const bool carry := (bits) and ($8000) <> 0;
+    bits := bits shl 1;
+    if carry then
+    begin
+      val := val + 2;
+    end;
+    assert((val) and (1) = 0);
+    assert(val < dict_len);
+    val := READ_LE_UINT16(u.dict_buf + val);
+    if ((val) and ($8000) = 0) then
+    begin
+      continue;
+    end;
+    val &:=  not 0x8000;
+    case state  of
+    begin
+      0:
+      code := val and 255;
+      if val shr 8 then
+      begin
+        case code  of
+        begin
+          0:
+          state := 1;
+          break;
+        1:
+          state := 2;
+          break;
+        default:
+          memset(dst, prev, code);
+          dst := dst + code;
+          break;
+        end;
+      end;
+  else
+  begin
+    *dst++:= prev := code;
+  end;
+      break;
+    1:
+      memset(dst, prev, val);
+      dst := dst + val;
+      state := 0;
+      break;
+    2:
+      count := (val) and (255) shl 8;
+      state := 3;
+      break;
+    3:
+      count |:= val and 255;
+      memset(dst, prev, count);
+      dst := dst + count;
+      state := 0;
+      break;
+    end;
+    val := 0;
+  end;
+  assert((dst - output_buffer) = uncompressed_size);
+  u.dst := output_buffer;
+  return uncompressed_size;
+end;
+
+uint8_t *unpack(FILE *in, int *uncompressed_size)
+begin
+  const uint16_t sig := fread_le16(in);
+  fseek(in, 0, SEEK_SET);
+  if sig = $4CB4 then
+  begin
+    memset(@uneat, 0, sizeof(uneat));
+    *uncompressed_size := unpack_eat(in,) and (uneat);
+    return uneat.dst;
+  end
+  else if ((sig shr 8) = $10) then
+  begin
+    memset(@unsqz, 0, sizeof(unsqz));
+    *uncompressed_size := unpack_sqz(in,) and (unsqz);
+    return unsqz.dst;
+  end;
+  else
+  begin
+    memset(@unsqv, 0, sizeof(unsqv));
+    *uncompressed_size := unpack_sqv(in,) and (unsqv);
+    return unsqv.dst;
+  end;
+  *uncompressed_size := 0;
+  return 0;
+end;
+

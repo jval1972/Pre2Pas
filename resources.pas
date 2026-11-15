@@ -10,6 +10,9 @@ const
   MAX_LEVEL_PLATFORMS = 16;
   MAX_LEVEL_MONSTERS  = 150;
 
+const
+  BACKGROUND_SIZE = 320 * 200;
+
 type
   level_gate_t = packed record
     EnterPos: Word;
@@ -200,21 +203,21 @@ type
 
     FrontTilesLut: array[0..255] of Word;
 
-    GatesTbl: array[0..MAX_LEVEL_GATES-1] of level_gate_t;
-    ColumnsTbl: array[0..MAX_LEVEL_COLUMNS-1] of level_column_t;
-    MonstersTbl: array[0..MAX_LEVEL_MONSTERS-1] of level_monster_t;
+    GatesTbl: array[0..MAX_LEVEL_GATES - 1] of level_gate_t;
+    ColumnsTbl: array[0..MAX_LEVEL_COLUMNS - 1] of level_column_t;
+    MonstersTbl: array[0..MAX_LEVEL_MONSTERS - 1] of level_monster_t;
 
     MonstersCount: Byte;
 
     ItemsSprNumOffset: Word;
     MonstersSprNumOffset: Word;
 
-    BonusesTbl: array[0..MAX_LEVEL_BONUSES-1] of level_bonus_t;
+    BonusesTbl: array[0..MAX_LEVEL_BONUSES - 1] of level_bonus_t;
 
     TileAttributes3: array[0..255] of Byte;
 
-    ItemsTbl: array[0..MAX_LEVEL_ITEMS-1] of level_item_t;
-    PlatformsTbl: array[0..MAX_LEVEL_PLATFORMS-1] of level_platform_t;
+    ItemsTbl: array[0..MAX_LEVEL_ITEMS - 1] of level_item_t;
+    PlatformsTbl: array[0..MAX_LEVEL_PLATFORMS - 1] of level_platform_t;
 
     BossXMin: Word;
     BossXMax: Word;
@@ -278,17 +281,6 @@ implementation
 
 uses
   SysUtils, Classes, io;
-
-const
-  backgroundSize = 320 * 200;
-
-  { Assumed values: the original resource.h was not provided. }
-  maxLevelGates = 8;
-  maxLevelColumns = 8;
-  maxLevelMonsters = 50;
-  maxLevelBonuses = 8;
-  maxLevelItems = 16;
-  maxLevelPlatforms = 16;
 
 var
   debugEnabled: Boolean = False;
@@ -428,10 +420,10 @@ begin
     printError(Format('Failed to allocate vga buffer, %d bytes', [vgaSize]));
   end;
 
-  gRes.background := allocBuf(backgroundSize);
+  gRes.background := allocBuf(BACKGROUND_SIZE);
   if gRes.background = nil then
   begin
-    printError(Format('Failed to allocate background buffer, %d bytes', [backgroundSize]));
+    printError(Format('Failed to allocate background buffer, %d bytes', [BACKGROUND_SIZE]));
   end;
 
   if not gRes.dosDemo then
@@ -487,7 +479,7 @@ begin
   begin
     gRes.level.frontTilesLut[i] := takeU16(p);
   end;
-  for i := 0 to maxLevelGates - 1 do
+  for i := 0 to MAX_LEVEL_GATES - 1 do
   begin
     gate := @gRes.level.gatesTbl[i];
     gate^.enterPos := takeU16(p);
@@ -495,7 +487,7 @@ begin
     gate^.dstPos := takeU16(p);
     gate^.scrollFlag := takeU8(p);
   end;
-  for i := 0 to maxLevelColumns - 1 do
+  for i := 0 to MAX_LEVEL_COLUMNS - 1 do
   begin
     column := @gRes.level.columnsTbl[i];
     column^.tilemapPos := takeU16(p);
@@ -514,7 +506,7 @@ begin
     type_ := PByteArray(p)[1] and $7F;
     sprNum := readLeUint16(@PByteArray(p)[2]);
     printDebug(Format('monster %d len %d type %d spr %d', [monstersCount, len, type_, sprNum]));
-    Assert(monstersCount < maxLevelMonsters);
+    Assert(monstersCount < MAX_LEVEL_MONSTERS);
     m := @gRes.level.monstersTbl[monstersCount];
     Inc(monstersCount);
     m^.len := len;
@@ -617,7 +609,7 @@ begin
   p := @PByteArray(monsterAttr)[$800];
   gRes.level.itemsSprNumOffset := takeU16(p);
   gRes.level.monstersSprNumOffset := takeU16(p);
-  for i := 0 to maxLevelBonuses - 1 do
+  for i := 0 to MAX_LEVEL_BONUSES - 1 do
   begin
     bonus := @gRes.level.bonusesTbl[i];
     bonus^.tileNum0 := takeU8(p);
@@ -626,7 +618,7 @@ begin
     bonus^.pos := takeU16(p);
   end;
   Move(p^, gRes.level.tileAttributes3, 256); Inc(p, 256);
-  for i := 0 to maxLevelItems - 1 do
+  for i := 0 to MAX_LEVEL_ITEMS - 1 do
   begin
     item := @gRes.level.itemsTbl[i];
     item^.xPos := takeU16(p);
@@ -634,7 +626,7 @@ begin
     item^.sprNum := takeU16(p);
     item^.yDelta := takeU8(p);
   end;
-  for i := 0 to maxLevelPlatforms - 1 do
+  for i := 0 to MAX_LEVEL_PLATFORMS - 1 do
   begin
     plat := @gRes.level.platformsTbl[i];
     plat^.xPos := takeU16(p);

@@ -3,7 +3,7 @@ unit util;
 interface
 
 uses
-  SysUtils, Classes;
+  SysUtils, Classes, basetypes;
 
 const
   DBG_GAME = 1;
@@ -16,10 +16,18 @@ const
   DBG_SOUND = 1 shl 7;
 
 var
-  g_debug_mask: Integer = 0;
+  g_debug_mask: int32_t = 0;
 
-function minI(a: Integer; b: Integer): Integer;
-function maxI(a: Integer; b: Integer): Integer;
+function minI(a: int32_t; b: int32_t): int32_t;
+function maxI(a: int32_t; b: int32_t): int32_t;
+
+{ ---------- pointer and memory helpers ---------- }
+
+function ptrAdd(p: PByte; n: int32_t): PByte;
+
+procedure memMove(src: PByte; dst: PByte; n: int32_t);
+
+function ifByte(cond: Boolean): Byte;
 
 implementation
 
@@ -43,7 +51,7 @@ begin
 end;
 
 {$IFNDEF NDEBUG}
-procedure print_debug(debug_channel: Integer; const msg: string;
+procedure print_debug(debug_channel: int32_t; const msg: string;
   const args: array of const);
 var
   buf: string;
@@ -91,7 +99,7 @@ function fopen_nocase(const path, filename: string): TFileStream;
 var
   fullPath, candidate: string;
   transforms: array[0..1] of function(const S: string): string;
-  i: Integer;
+  i: int32_t;
 begin
   Result := nil;
   fullPath := path + '/' + filename;
@@ -130,14 +138,34 @@ begin
   Result := Word(lo or (hi shl 8));
 end;
 
-function minI(a: Integer; b: Integer): Integer;
+function minI(a: int32_t; b: int32_t): int32_t;
 begin
   if a < b then Result := a else Result := b;
 end;
 
-function maxI(a: Integer; b: Integer): Integer;
+function maxI(a: int32_t; b: int32_t): int32_t;
 begin
   if a > b then Result := a else Result := b;
+end;
+
+{ ---------- pointer and memory helpers ---------- }
+
+function ptrAdd(p: PByte; n: int32_t): PByte;
+begin
+  Result := PByte(int32_t(p) + n);
+end;
+
+procedure memMove(src: PByte; dst: PByte; n: int32_t);
+begin
+  Move(src^, dst^, n);
+end;
+
+function ifByte(cond: Boolean): Byte;
+begin
+  if cond then
+    Result := $FF
+  else
+    Result := 0;
 end;
 
 end.
