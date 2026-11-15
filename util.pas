@@ -29,6 +29,14 @@ procedure memMove(src: PByte; dst: PByte; n: int32_t);
 
 function ifByte(cond: Boolean): Byte;
 
+function read_be_uint32(p: PByte): LongWord;
+
+function read_be_uint16(p: PByte): Word;
+
+function read_le_uint16(p: PByte): Word;
+
+procedure write_le_uint16(p: PByte; value: Word);
+
 implementation
 
 // Placeholder for the g_sys.print_log callback from the original C code.
@@ -166,6 +174,30 @@ begin
     Result := $FF
   else
     Result := 0;
+end;
+
+function read_be_uint32(p: PByte): LongWord;
+begin
+  Result := (LongWord(PByteArr(p)^[0]) shl 24) or
+            (LongWord(PByteArr(p)^[1]) shl 16) or
+            (LongWord(PByteArr(p)^[2]) shl 8) or
+            LongWord(PByteArr(p)^[3]);
+end;
+
+function read_be_uint16(p: PByte): Word;
+begin
+  Result := Word((Word(PByteArr(p)^[0]) shl 8) or Word(PByteArr(p)^[1]));
+end;
+
+function read_le_uint16(p: PByte): Word;
+begin
+  Result := Word(Word(PByteArr(p)^[0]) or (Word(PByteArr(p)^[1]) shl 8));
+end;
+
+procedure write_le_uint16(p: PByte; value: Word);
+begin
+  PByteArr(p)^[0] := value and $FF;
+  PByteArr(p)^[1] := value shr 8;
 end;
 
 end.

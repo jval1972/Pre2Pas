@@ -418,29 +418,6 @@ implementation
 uses
   util;
 
-function read_be_uint32(p: PByte): LongWord;
-begin
-  Result := (LongWord(PByteArr(p)^[0]) shl 24) or
-            (LongWord(PByteArr(p)^[1]) shl 16) or
-            (LongWord(PByteArr(p)^[2]) shl 8) or
-            LongWord(PByteArr(p)^[3]);
-end;
-
-function read_be_uint16(p: PByte): Word;
-begin
-  Result := Word((Word(PByteArr(p)^[0]) shl 8) or Word(PByteArr(p)^[1]));
-end;
-
-function read_le_uint16(p: PByte): Word;
-begin
-  Result := Word(Word(PByteArr(p)^[0]) or (Word(PByteArr(p)^[1]) shl 8));
-end;
-
-procedure write_le_uint16(p: PByte; value: Word);
-begin
-  PByteArr(p)^[0] := value and $FF;
-  PByteArr(p)^[1] := value shr 8;
-end;
 
 { C macro: GAME_SCREEN_W / GAME_SCREEN_H }
 function game_screen_w: Integer;
