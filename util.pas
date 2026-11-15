@@ -29,13 +29,13 @@ procedure memMove(src: PByte; dst: PByte; n: int32_t);
 
 function ifByte(cond: Boolean): Byte;
 
-function read_be_uint32(p: PByte): LongWord;
+function READ_BE_UINT32(p: PByte): LongWord;
 
-function read_be_uint16(p: PByte): Word;
+function READ_BE_UINT16(p: PByte): Word;
 
-function read_le_uint16(p: PByte): Word;
+function READ_LE_UINT16(p: PByte): Word;
 
-procedure write_le_uint16(p: PByte; value: Word);
+procedure WRITE_LE_UINT16(p: PByte; value: Word);
 
 implementation
 
@@ -176,7 +176,7 @@ begin
     Result := 0;
 end;
 
-function read_be_uint32(p: PByte): LongWord;
+function READ_BE_UINT32(p: PByte): LongWord;
 begin
   Result := (LongWord(PByteArr(p)^[0]) shl 24) or
             (LongWord(PByteArr(p)^[1]) shl 16) or
@@ -184,17 +184,17 @@ begin
             LongWord(PByteArr(p)^[3]);
 end;
 
-function read_be_uint16(p: PByte): Word;
+function READ_BE_UINT16(p: PByte): Word;
 begin
   Result := Word((Word(PByteArr(p)^[0]) shl 8) or Word(PByteArr(p)^[1]));
 end;
 
-function read_le_uint16(p: PByte): Word;
+function READ_LE_UINT16(p: PByte): Word;
 begin
   Result := Word(Word(PByteArr(p)^[0]) or (Word(PByteArr(p)^[1]) shl 8));
 end;
 
-procedure write_le_uint16(p: PByte; value: Word);
+procedure WRITE_LE_UINT16(p: PByte; value: Word);
 begin
   PByteArr(p)^[0] := value and $FF;
   PByteArr(p)^[1] := value shr 8;
