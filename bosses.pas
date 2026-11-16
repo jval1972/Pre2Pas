@@ -229,28 +229,27 @@ begin
 end;
 
 procedure level_update_boss_gorilla_helper2;
+var
+  obj: object_p;
+  j: integer;
 begin
   for i := 0 to 5 {6 - 1} do
   begin
     if i = 1 then
-    begin
-      continue;
-    end;
-    struct object_t *obj := @g_vars.objects_tbl[i];
-    if (not level_update_boss_gorilla_collides_obj3(obj)) then
-    begin
-      continue;
-    end;
-    if (abs(g_vars.level_draw_counter - g_vars.boss.draw_counter) <= 22) then
-    begin
-      break;
-    end;
+      Continue;
+
+    obj := @g_vars.objects_tbl[i];
+    if not level_update_boss_gorilla_collides_obj3(obj) then
+      Continue;
+
+    if abs(g_vars.level_draw_counter - g_vars.boss.draw_counter) <= 22 then
+      Break;
+
     play_sound(8);
     g_vars.boss.draw_counter := g_vars.level_draw_counter;
-    for (int j := 103; j <= 107; ++j) do
-    begin
+    for j := 103; to 107 do
       g_vars.objects_tbl[j].spr_num := g_vars.objects_tbl[j].spr_num or $4000;
-    end;
+
     g_vars.player_flying_flag := false;
     level_update_boss_gorilla_tick;
     g_res.level.boss_energy := g_res.level.boss_energy - g_vars.player_club_power;
@@ -258,17 +257,24 @@ begin
     begin
       g_res.level.boss_state := 6;
       g_vars.boss.y_velocity := -240;
-      break;
+      Break;
     end;
+
     if g_vars.player_club_power > 20 then
     begin
-      g_vars.boss.x_velocity := (g_res.level.boss_x_pos >= g_vars.objects_tbl[1].x_pos) ? 48 : -48;
-      g_vars.boss.y_velocity := (g_vars.boss.y_velocity > 0) ? -128 : -64;
+      if g_res.level.boss_x_pos >= g_vars.objects_tbl[1].x_pos then
+        g_vars.boss.x_velocity :=  48
+      else
+        g_vars.boss.x_velocity := -48;
+      if g_vars.boss.y_velocity > 0 then
+        g_vars.boss.y_velocity := -128
+       else
+         g_vars.boss.y_velocity := -64;
       g_res.level.boss_state := 5;
     end;
     g_vars.boss.state_counter := 0;
     obj.spr_num := $FFFF;
-    break;
+    Break;
   end;
 end;
 
