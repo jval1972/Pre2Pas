@@ -30,9 +30,6 @@ const
   dbgGame = 1;
 
 type
-  byteArr = array[0..1024 * 1024 - 1] of Byte;
-  pByteArr = ^byteArr;
-
   { struct options_t }
   options_t = packed record
     cheats: LongWord;
@@ -110,8 +107,6 @@ type
     yVelocity: SmallInt;
   end;
   thing_p = ^thing_t;
-
-  object_p = ^object_t;
 
   object_data_t = packed record
     case Integer of
@@ -579,21 +574,21 @@ begin
   flag := False;
   for i := 0 to 767 do
   begin
-    al := PByteArr(current)^[i];
-    diff := PByteArr(target)^[i] - al;
+    al := uint8_pa(current)^[i];
+    diff := uint8_pa(target)^[i] - al;
     if diff <> 0 then
     begin
       if Abs(diff) < 2 then
       begin
         flag := True;
-        PByteArr(current)^[i] := PByteArr(target)^[i];
+        uint8_pa(current)^[i] := uint8_pa(target)^[i];
       end
       else
       begin
-        if PByteArr(target)^[i] < al then
-          PByteArr(current)^[i] := al - 2
+        if uint8_pa(target)^[i] < al then
+          uint8_pa(current)^[i] := al - 2
         else
-          PByteArr(current)^[i] := al + 2;
+          uint8_pa(current)^[i] := al + 2;
       end;
     end;
   end;
@@ -851,7 +846,7 @@ begin
     play_music(3);
     do_present_screen;
   end;
-  gSys.renderSetSpritesClippingRect(0, 0, tilemap_screen_w, tilemap_screen_h);
+  gSys.renderSetSpritesClippingRect(0, 0, TILEMAP_SCREEN_W, TILEMAP_SCREEN_H);
   gVars.random.e := $1234;
   gVars.starttime := gSys.getTimestamp();
   while not gSys.input.quit do

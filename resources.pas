@@ -2,6 +2,9 @@ unit resources;
 
 interface
 
+uses
+  basetypes;
+
 const
   MAX_LEVEL_GATES     = 20;
   MAX_LEVEL_COLUMNS   = 15;
@@ -338,7 +341,7 @@ end;
 { READ_LE_UINT16 }
 function readLeUint16(p: PByte): Word;
 begin
-  Result := Word(PByteArray(p)[0]) or (Word(PByteArray(p)[1]) shl 8);
+  Result := Word(uint8_pa(p)[0]) or (Word(uint8_pa(p)[1]) shl 8);
 end;
 
 { READ_LE_UINT16(p); p += 2 }
@@ -502,23 +505,23 @@ begin
   monstersCount := 0;
   while p^ < 50 do
   begin
-    len := PByteArray(p)[0];
-    type_ := PByteArray(p)[1] and $7F;
-    sprNum := readLeUint16(@PByteArray(p)[2]);
+    len := uint8_pa(p)[0];
+    type_ := uint8_pa(p)[1] and $7F;
+    sprNum := readLeUint16(@uint8_pa(p)[2]);
     printDebug(Format('monster %d len %d type %d spr %d', [monstersCount, len, type_, sprNum]));
     Assert(monstersCount < MAX_LEVEL_MONSTERS);
     m := @gRes.level.monstersTbl[monstersCount];
     Inc(monstersCount);
     m^.len := len;
-    m^.MonsterType := PByteArray(p)[1];
+    m^.MonsterType := uint8_pa(p)[1];
     m^.sprNum := sprNum;
-    m^.flags := PByteArray(p)[4];
-    m^.energy := PByteArray(p)[5];
-    m^.respawnTicks := PByteArray(p)[6];
-    m^.currentTick := PByteArray(p)[7];
-    m^.score := PByteArray(p)[8];
-    m^.xPos := readLeUint16(@PByteArray(p)[$9]);
-    m^.yPos := readLeUint16(@PByteArray(p)[$B]);
+    m^.flags := uint8_pa(p)[4];
+    m^.energy := uint8_pa(p)[5];
+    m^.respawnTicks := uint8_pa(p)[6];
+    m^.currentTick := uint8_pa(p)[7];
+    m^.score := uint8_pa(p)[8];
+    m^.xPos := readLeUint16(@uint8_pa(p)[$9]);
+    m^.yPos := readLeUint16(@uint8_pa(p)[$B]);
     case type_ of
       { movement }
       0:
@@ -532,73 +535,73 @@ begin
       2: { vertical (eg. spider) }
         begin
           Assert(len = 15);
-          m^.type2.yRange := PByteArray(p)[$D];
-          m^.type2.unkE := PByteArray(p)[$E];
+          m^.type2.yRange := uint8_pa(p)[$D];
+          m^.type2.unkE := uint8_pa(p)[$E];
         end;
       3:
         begin
           Assert(len = 14);
-          m^.type3.unkD := PByteArray(p)[$D];
+          m^.type3.unkD := uint8_pa(p)[$D];
         end;
       4: { rotate (eg. spider) }
         begin
           Assert(len = 17);
-          m^.type4.radius := PByteArray(p)[$D];
-          m^.type4.unkE := PByteArray(p)[$E];
-          m^.type4.angle := PByteArray(p)[$F];
-          m^.type4.angleStep := PByteArray(p)[$10];
+          m^.type4.radius := uint8_pa(p)[$D];
+          m^.type4.unkE := uint8_pa(p)[$E];
+          m^.type4.angle := uint8_pa(p)[$F];
+          m^.type4.angleStep := uint8_pa(p)[$10];
         end;
       5:
         begin
           Assert(len = 16);
-          m^.type5.xRange := PByteArray(p)[$D];
-          m^.type5.yRange := PByteArray(p)[$E];
-          m^.type5.unkF := PByteArray(p)[$F];
+          m^.type5.xRange := uint8_pa(p)[$D];
+          m^.type5.yRange := uint8_pa(p)[$E];
+          m^.type5.unkF := uint8_pa(p)[$F];
         end;
       6:
         begin
           Assert(len = 21);
-          m^.type6.xRange := PByteArray(p)[$D];
+          m^.type6.xRange := uint8_pa(p)[$D];
           m^.type6.pos := nil;
         end;
       7:
         begin
           Assert(len = 15);
-          m^.type7.unkD := PByteArray(p)[$D];
-          m^.type7.unkE := PByteArray(p)[$E];
+          m^.type7.unkD := uint8_pa(p)[$D];
+          m^.type7.unkE := uint8_pa(p)[$E];
         end;
       8: { jump }
         begin
           Assert(len = 17);
-          m^.type8.xRange := PByteArray(p)[$D];
-          m^.type8.yStep := PByteArray(p)[$E];
-          m^.type8.xStep := PByteArray(p)[$F];
-          m^.type8.yRange := PByteArray(p)[$10];
+          m^.type8.xRange := uint8_pa(p)[$D];
+          m^.type8.yStep := uint8_pa(p)[$E];
+          m^.type8.xStep := uint8_pa(p)[$F];
+          m^.type8.yRange := uint8_pa(p)[$10];
         end;
       9: { horizontal }
         begin
           Assert(len = 19);
-          m^.type9.unkD := readLeUint16(@PByteArray(p)[$D]);
-          m^.type9.unkF := readLeUint16(@PByteArray(p)[$F]);
-          m^.type9.xStep := PByteArray(p)[$11];
-          m^.type9.xDist := PByteArray(p)[$12];
+          m^.type9.unkD := readLeUint16(@uint8_pa(p)[$D]);
+          m^.type9.unkF := readLeUint16(@uint8_pa(p)[$F]);
+          m^.type9.xStep := uint8_pa(p)[$11];
+          m^.type9.xDist := uint8_pa(p)[$12];
         end;
       10: { come out of the ground }
         begin
           Assert(len = 14);
-          m^.type10.unkD := PByteArray(p)[$D];
+          m^.type10.unkD := uint8_pa(p)[$D];
         end;
       11:
         begin
           Assert(len = 16);
-          m^.type11.unkD := PByteArray(p)[$D];
-          m^.type11.unkE := PByteArray(p)[$E];
-          m^.type11.unkF := PByteArray(p)[$F];
+          m^.type11.unkD := uint8_pa(p)[$D];
+          m^.type11.unkE := uint8_pa(p)[$E];
+          m^.type11.unkF := uint8_pa(p)[$F];
         end;
       12:
         begin
           Assert(len = 15);
-          m^.type12.unkD := PByteArray(p)[$D];
+          m^.type12.unkD := uint8_pa(p)[$D];
         end;
     else
       printWarning(Format('Unhandled monster type %d len %d', [type_, len]));
@@ -606,7 +609,7 @@ begin
     Inc(p, len);
   end;
   gRes.level.monstersCount := monstersCount;
-  p := @PByteArray(monsterAttr)[$800];
+  p := @uint8_pa(monsterAttr)[$800];
   gRes.level.itemsSprNumOffset := takeU16(p);
   gRes.level.monstersSprNumOffset := takeU16(p);
   for i := 0 to MAX_LEVEL_BONUSES - 1 do
