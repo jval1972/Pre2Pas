@@ -7,6 +7,7 @@ uses
   basetypes in 'basetypes.pas',
   resources in 'resources.pas',
   io in 'io.pas',
+  staticres in 'staticres.pas',
   bosses in 'bosses.pas',
   game in 'game.pas',
   level in 'level.pas',
@@ -15,10 +16,10 @@ uses
   monsters in 'monsters.pas',
   screen in 'screen.pas',
   Sound in 'sound.pas',
-  staticres in 'staticres.pas',
   sys_h in 'sys_h.pas',
   sys_sdl2 in 'sys_sdl2.pas',
-  unpack in 'unpack.pas';
+  unpack in 'unpack.pas',
+  gamedefs in 'gamedefs.pas';
 
 begin
 end.
