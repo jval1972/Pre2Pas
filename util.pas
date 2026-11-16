@@ -5,55 +5,26 @@ interface
 uses
   SysUtils, Classes, basetypes;
 
-const
-  DBG_GAME = 1;
-  DBG_FILEIO = 1 shl 1;
-  DBG_RESOURCE = 1 shl 2;
-  DBG_MIXER = 1 shl 3;
-  DBG_SYSTEM = 1 shl 4;
-  DBG_UNPACK = 1 shl 5;
-  DBG_SCREEN = 1 shl 6;
-  DBG_SOUND = 1 shl 7;
-
-var
-  g_debug_mask: int32_t = 0;
-
 function minI(a: int32_t; b: int32_t): int32_t;
 function maxI(a: int32_t; b: int32_t): int32_t;
 
 { ---------- pointer and memory helpers ---------- }
 
-function ptrAdd(p: PByte; n: int32_t): PByte;
+function ptrAdd(p: uint8_p; n: int32_t): uint8_p;
 
-procedure memMove(src: PByte; dst: PByte; n: int32_t);
+procedure memMove(src: uint8_p; dst: uint8_p; n: int32_t);
 
 function ifByte(cond: Boolean): Byte;
 
-function READ_BE_UINT32(p: PByte): LongWord;
+function READ_BE_UINT32(p: uint8_p): uint32_t;
 
-function READ_BE_UINT16(p: PByte): Word;
+function READ_BE_UINT16(p: uint8_p): uint16_t;
 
-function READ_LE_UINT16(p: PByte): Word;
+function READ_LE_UINT16(p: uint8_p): uint16_t;
 
-procedure WRITE_LE_UINT16(p: PByte; value: Word);
-
-procedure print_debug(debug_channel: int32_t; const msg: string;
-  const args: array of const);
-
-procedure print_warning(const msg: string; const args: array of const);
-
-procedure print_error(const msg: string; const args: array of const);
-
-procedure print_info(const msg: string; const args: array of const);
+procedure WRITE_LE_UINT16(p: uint8_p; value: uint16_t);
 
 implementation
-
-// Placeholder for the g_sys.print_log callback from the original C code.
-// Replace with the actual logging implementation.
-procedure g_sys_print_log(var F: Text; const Msg: string);
-begin
-  // Intentionally empty: original logging hook not provided.
-end;
 
 // Equivalent of string_lower: converts ASCII 'A'..'Z' to lowercase
 function string_lower(const S: string): string;
@@ -65,47 +36,6 @@ end;
 function string_upper(const S: string): string;
 begin
   Result := UpperCase(S);
-end;
-
-procedure print_debug(debug_channel: int32_t; const msg: string;
-  const args: array of const);
-var
-  buf: string;
-begin
-  if (g_debug_mask and debug_channel) <> 0 then
-  begin
-    buf := Format(msg, args);
-    WriteLn(Output, buf);
-    g_sys_print_log(Output, buf);
-  end;
-end;
-
-procedure print_warning(const msg: string; const args: array of const);
-var
-  buf: string;
-begin
-  buf := Format(msg, args);
-  WriteLn(ErrOutput, 'WARNING: ', buf);
-  g_sys_print_log(ErrOutput, buf);
-end;
-
-procedure print_error(const msg: string; const args: array of const);
-var
-  buf: string;
-begin
-  buf := Format(msg, args);
-  WriteLn(ErrOutput, 'ERROR: ', buf, '!');
-  g_sys_print_log(ErrOutput, buf);
-  Halt(255);
-end;
-
-procedure print_info(const msg: string; const args: array of const);
-var
-  buf: string;
-begin
-  buf := Format(msg, args);
-  WriteLn(Output, buf);
-  g_sys_print_log(Output, buf);
 end;
 
 // Opens a file in a case-insensitive manner.
@@ -144,13 +74,13 @@ begin
 end;
 
 // Reads a 16-bit little-endian value from the stream.
-function fread_le16(fp: TStream): Word;
+function fread_le16(fp: TStream): uint16_t;
 var
   lo, hi: Byte;
 begin
   fp.ReadBuffer(lo, 1);
   fp.ReadBuffer(hi, 1);
-  Result := Word(lo or (hi shl 8));
+  Result := uint16_t(lo or (hi shl 8));
 end;
 
 function minI(a: int32_t; b: int32_t): int32_t;
@@ -165,12 +95,12 @@ end;
 
 { ---------- pointer and memory helpers ---------- }
 
-function ptrAdd(p: PByte; n: int32_t): PByte;
+function ptrAdd(p: uint8_p; n: int32_t): uint8_p;
 begin
-  Result := PByte(int32_t(p) + n);
+  Result := uint8_p(int32_t(p) + n);
 end;
 
-procedure memMove(src: PByte; dst: PByte; n: int32_t);
+procedure memMove(src: uint8_p; dst: uint8_p; n: int32_t);
 begin
   Move(src^, dst^, n);
 end;
@@ -183,25 +113,25 @@ begin
     Result := 0;
 end;
 
-function READ_BE_UINT32(p: PByte): LongWord;
+function READ_BE_UINT32(p: uint8_p): uint32_t;
 begin
-  Result := (LongWord(uint8_pa(p)^[0]) shl 24) or
-            (LongWord(uint8_pa(p)^[1]) shl 16) or
-            (LongWord(uint8_pa(p)^[2]) shl 8) or
-            LongWord(uint8_pa(p)^[3]);
+  Result := (uint32_t(uint8_pa(p)^[0]) shl 24) or
+            (uint32_t(uint8_pa(p)^[1]) shl 16) or
+            (uint32_t(uint8_pa(p)^[2]) shl 8) or
+            uint32_t(uint8_pa(p)^[3]);
 end;
 
-function READ_BE_UINT16(p: PByte): Word;
+function READ_BE_UINT16(p: uint8_p): uint16_t;
 begin
-  Result := Word((Word(uint8_pa(p)^[0]) shl 8) or Word(uint8_pa(p)^[1]));
+  Result := uint16_t((uint16_t(uint8_pa(p)^[0]) shl 8) or uint16_t(uint8_pa(p)^[1]));
 end;
 
-function READ_LE_UINT16(p: PByte): Word;
+function READ_LE_UINT16(p: uint8_p): uint16_t;
 begin
-  Result := Word(Word(uint8_pa(p)^[0]) or (Word(uint8_pa(p)^[1]) shl 8));
+  Result := uint16_t(uint16_t(uint8_pa(p)^[0]) or (uint16_t(uint8_pa(p)^[1]) shl 8));
 end;
 
-procedure WRITE_LE_UINT16(p: PByte; value: Word);
+procedure WRITE_LE_UINT16(p: uint8_p; value: uint16_t);
 begin
   uint8_pa(p)^[0] := value and $FF;
   uint8_pa(p)^[1] := value shr 8;
