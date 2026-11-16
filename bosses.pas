@@ -209,19 +209,23 @@ begin
   end;
 end;
 
-static bool level_update_boss_gorilla_collides_obj3(struct object_t *obj)
+function level_update_boss_gorilla_collides_obj3(const obj: object_p): boolean;
+var
+  spr_num: integer;;
 begin
   if obj.spr_num = $FFFF then
   begin
-    return false;
+    Result := False;
+    Exit;
   end;
-  const int spr_num := g_vars.boss.obj1.spr_num and $1FFF;
-  if ((spr_num = $196) or (spr_num = $195)) and (level_objects_collide(obj, g_vars.boss.obj1)) then
+  spr_num := g_vars.boss.obj1.spr_num and $1FFF;
+  if ((spr_num = $196) or (spr_num = $195)) and level_objects_collide(obj, g_vars.boss.obj1) then
   begin
     obj.spr_num := $FFFF;
-    return false;
+    Result := False;
+    Exit;
   end;
-  return level_objects_collide(obj, g_vars.boss.obj3);
+  Result := level_objects_collide(obj, g_vars.boss.obj3);
 end;
 
 procedure level_update_boss_gorilla_helper2;
