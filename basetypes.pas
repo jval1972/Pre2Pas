@@ -33,6 +33,9 @@ type
   uint32_a = array[0..$FFFF] of uint32_t;
   uint32_pa = ^uint32_a;
 
+type
+  CPOINTER = LongWord;
+
 implementation
 
 end.
