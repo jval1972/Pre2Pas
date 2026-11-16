@@ -1913,7 +1913,7 @@ begin
     struct level_monster_t *m := @g_res.level.monsters_tbl[i];
     if (m.spr_num <> $FFFF) and ((m.flags) and (4) = 0) and ((_expert) or ((m.type) and ($80) = 0)) then
     begin
-      const int type := m.type and $7F;
+      const int type := m.monster_type and $7F;
       if (not monster_func2(type, m)) then
       begin
         continue;

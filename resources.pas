@@ -18,87 +18,87 @@ const
 
 type
   level_gate_t = packed record
-    EnterPos: Word;
-    TileMapPos: Word;
-    DstPos: Word;
-    ScrollFlag: Byte;
+    enter_pos: uint16_t;
+    tilemap_pos: uint16_t;
+    dst_pos: uint16_t;
+    scroll_flag: Byte;
   end;
   level_gate_p = ^level_gate_t;
 
   level_column_t = packed record
-    TileMapPos: Word;
+    tilemap_pos: uint16_t;
     W      : Byte;
     H      : Byte;
-    TriggerPos: Word;
-    TilesOffsetBuf: Word;
-    YTarget: Byte;
-    Unk9   : Byte;
+    trigger_pos: uint16_t;
+    tiles_offset_buf: uint16_t;
+    y_target: Byte;
+    unk9   : Byte;
   end;
   level_column_p = ^level_column_t;
 
   level_bonus_t = packed record
-    TileNum0: Byte;
-    TileNum1: Byte;
+    tile_num0: Byte;
+    tile_num1: Byte;
     Count: Byte;
-    Pos: Word;
+    Pos: uint16_t;
   end;
   level_bonus_p = ^level_bonus_t;
 
   level_item_t = packed record
-    XPos: SmallInt;
-    YPos: SmallInt;
-    SprNum: Word;
-    YDelta: ShortInt;
+    x_pos: SmallInt;
+    y_pos: SmallInt;
+    spr_num: uint16_t;
+    y_delta: ShortInt;
   end;
   level_item_p = ^level_item_t;
 
 type
   level_platform_type8_t = packed record
-    YVelocity: Byte;
-    Unk8: Byte;
-    Unk9: Byte;
-    State: Byte;
-    YDelta: Word;
-    Counter: Byte;
+    y_velocity: Byte;
+    unk8: Byte;
+    unk9: Byte;
+    state: Byte;
+    y_delta: uint16_t;
+    counter: Byte;
   end;
   level_platform_type8_p= ^level_platform_type8_t;
 
   level_platform_other_t = packed record
-    MaxVelocity: ShortInt;
-    Unk9 : Byte;
-    UnkA : Word;
-    Counter: Word;
-    Velocity: ShortInt;
+    max_velocity: ShortInt;
+    unk9 : Byte;
+    unkA : uint16_t;
+    counter: uint16_t;
+    velocity: ShortInt;
   end;
   level_platform_other_p = ^level_platform_other_t;
 
   level_platform_t = packed record
-    XPos: Word;
-    YPos: Word;
-    SprNum: Word;
-    Flags: Byte;
+    x_pos: uint16_t;
+    y_pos: uint16_t;
+    spr_num: uint16_t;
+    flags: Byte;
 
     case Integer of
-      0: (Type8: level_platform_type8_t);
-      1: (Other: level_platform_other_t);
+      0: (type8: level_platform_type8_t);
+      1: (other: level_platform_other_t);
   end;
   level_platform_p = ^level_platform_t;
 
 type
   level_monster_type2_t = packed record
     YRange: Byte;
-    UnkE: ShortInt;
+    unkE: ShortInt;
   end;
   level_monster_type2_p = ^level_monster_type2_t;
 
   level_monster_type3_t = packed record
-    UnkD: Byte;
+    unkD: Byte;
   end;
   level_monster_type3_p = ^level_monster_type3_t;
 
   level_monster_type4_t = packed record
     Radius: Byte;
-    UnkE: Byte;
+    unkE: Byte;
     Angle: Byte;
     AngleStep: Byte;
   end;
@@ -107,7 +107,7 @@ type
   level_monster_type5_t = packed record
     XRange: Byte;
     YRange: Byte;
-    UnkF: Byte;
+    unkF: Byte;
   end;
   level_monster_type5_p = ^level_monster_type5_t;
 
@@ -118,8 +118,8 @@ type
   level_monster_type6_p = ^level_monster_type6_t;
 
   level_monster_type7_t = packed record
-    UnkD: Byte;
-    UnkE: Byte;
+    unkD: Byte;
+    unkE: Byte;
   end;
   level_monster_type7_p = ^level_monster_type7_t;
 
@@ -132,153 +132,153 @@ type
   level_monster_type8_p = ^level_monster_type8_t;
 
   level_monster_type9_t = packed record
-    UnkD: SmallInt;
-    UnkF: SmallInt;
+    unkD: SmallInt;
+    unkF: SmallInt;
     XStep: ShortInt;
     XDist: Byte;
   end;
   level_monster_type9_p = ^level_monster_type9_t;
 
   level_monster_type10_t = packed record
-    UnkD: Byte;
+    unkD: Byte;
   end;
   level_monster_type10_p = ^level_monster_type10_t;
 
   level_monster_type11_t = packed record
-    UnkD: Byte;
-    UnkE: Byte;
-    UnkF: Byte;
+    unkD: Byte;
+    unkE: Byte;
+    unkF: Byte;
   end;
   level_monster_type11_p = ^level_monster_type11_t;
 
   level_monster_type12_t = packed record
-    UnkD: Byte;
+    unkD: Byte;
   end;
   level_monster_type12_p = ^level_monster_type12_t;
 
 type
   level_monster_t = packed record
     Len   : Byte;
-    MonsterType: Byte;
+    monster_type: Byte;
 
-    SprNum: Word;
+    spr_num: uint16_t;
 
-    Flags : Byte;
-    Energy: Byte;
+    flags : Byte;
+    energy: Byte;
 
-    RespawnTicks: Byte;
-    CurrentTick: Byte;
+    respawn_ticks: Byte;
+    current_tick: Byte;
 
-    Score : Byte;
+    score : Byte;
 
-    XPos  : Word;
-    YPos  : Word;
+    x_pos  : uint16_t;
+    y_pos  : uint16_t;
 
     case Integer of
-      0: (Type2: level_monster_type2_t);
-      1: (Type3: level_monster_type3_t);
-      2: (Type4: level_monster_type4_t);
-      3: (Type5: level_monster_type5_t);
-      4: (Type6: level_monster_type6_t);
-      5: (Type7: level_monster_type7_t);
-      6: (Type8: level_monster_type8_t);
-      7: (Type9: level_monster_type9_t);
-      8: (Type10: level_monster_type10_t);
-      9: (Type11: level_monster_type11_t);
-      10: (Type12: level_monster_type12_t);
+      0: (type2: level_monster_type2_t);
+      1: (type3: level_monster_type3_t);
+      2: (type4: level_monster_type4_t);
+      3: (type5: level_monster_type5_t);
+      4: (type6: level_monster_type6_t);
+      5: (type7: level_monster_type7_t);
+      6: (type8: level_monster_type8_t);
+      7: (type9: level_monster_type9_t);
+      8: (type10: level_monster_type10_t);
+      9: (type11: level_monster_type11_t);
+      10: (type12: level_monster_type12_t);
   end;
   level_monster_p = ^level_monster_t;
 
 type
   level_t = packed record
-    TileAttributes0: array[0..255] of Byte;
-    TileAttributes1: array[0..255] of Byte;
-    TileAttributes2: array[0..255] of Byte;
+    tile_attributes0: array[0..255] of Byte;
+    tile_attributes1: array[0..255] of Byte;
+    tile_attributes2: array[0..255] of Byte;
 
-    ScrollingTop: Byte;
+    scrolling_top: Byte;
 
-    StartXPos: Word;
-    StartYPos: Word;
+    start_x_pos: uint16_t;
+    start_y_pos: uint16_t;
 
-    TileMapW: Word;
+    tilemap_w: uint16_t;
 
-    ScrollingMask: Word;
+    scrolling_mask: uint16_t;
 
-    FrontTilesLut: array[0..255] of Word;
+    front_tiles_lut: array[0..255] of uint16_t;
 
-    GatesTbl: array[0..MAX_LEVEL_GATES - 1] of level_gate_t;
-    ColumnsTbl: array[0..MAX_LEVEL_COLUMNS - 1] of level_column_t;
-    MonstersTbl: array[0..MAX_LEVEL_MONSTERS - 1] of level_monster_t;
+    gates_tbl: array[0..MAX_LEVEL_GATES - 1] of level_gate_t;
+    columns_tbl: array[0..MAX_LEVEL_COLUMNS - 1] of level_column_t;
+    monsters_tbl: array[0..MAX_LEVEL_MONSTERS - 1] of level_monster_t;
 
-    MonstersCount: Byte;
+    monsters_count: Byte;
 
-    ItemsSprNumOffset: Word;
-    MonstersSprNumOffset: Word;
+    items_spr_num_offset: uint16_t;
+    monsters_spr_num_offset: uint16_t;
 
-    BonusesTbl: array[0..MAX_LEVEL_BONUSES - 1] of level_bonus_t;
+    bonuses_tbl: array[0..MAX_LEVEL_BONUSES - 1] of level_bonus_t;
 
-    TileAttributes3: array[0..255] of Byte;
+    tile_attributes3: array[0..255] of Byte;
 
-    ItemsTbl: array[0..MAX_LEVEL_ITEMS - 1] of level_item_t;
-    PlatformsTbl: array[0..MAX_LEVEL_PLATFORMS - 1] of level_platform_t;
+    items_tbl: array[0..MAX_LEVEL_ITEMS - 1] of level_item_t;
+    platforms_tbl: array[0..MAX_LEVEL_PLATFORMS - 1] of level_platform_t;
 
-    BossXMin: Word;
-    BossXMax: Word;
-    BossSpeed: Byte;
+    boss_xmin: uint16_t;
+    boss_xmax: uint16_t;
+    boss_speed: Byte;
 
-    BossEnergy: SmallInt;
-    BossState: Byte;
+    boss_energy: SmallInt;
+    boss_state: Byte;
 
-    BossXPos: Word;
-    BossYPos: Word;
+    boss_x_pos: uint16_t;
+    boss_y_pos: uint16_t;
   end;
   level_p = ^level_t;
 
 type
   resource_t = packed record
-    DosDemo: Boolean;
+    dos_demo: Boolean;
 
-    Maps: PByte;
-    Motif: PByte;
-    AllFonts: PByte;
-    Sprites: PByte;
+    maps: uint8_pa;
+    motif: uint8_pa;
+    allfonts: uint8_pa;
+    sprites: uint8_pa;
 
-    FrontDat: PByte;
-    FrontLen: Integer;
+    frontdat: uint8_pa;
+    frontlen: Integer;
 
-    UnionDat: PByte;
-    UnionLen: Integer;
+    uniondat: uint8_pa;
+    unionlen: Integer;
 
-    Keyb: PByte;
-    KeybLen: Integer;
+    keyb: uint8_pa;
+    keyblen: Integer;
 
-    LevelDat: PByte;
-    LevelLen: Integer;
+    leveldat: uint8_pa;
+    levellen: Integer;
 
-    VGA : PByte;
-    Background: PByte;
+    vga: uint8_pa;
+    background: uint8_pa;
 
-    Level: level_t;
-    Restart: level_t;
+    level: level_t;
+    restart: level_t;
 
-    Samples: PByte;
+    samples: uint8_pa;
 
-    SprMonstersOffset: Word;
-    SprMonstersCount: Word;
+    spr_monsters_offset: uint16_t;
+    spr_monsters_count: uint16_t;
   end;
   resource_p = ^resource_t;
 
 var
-  gRes: resource_t;
-  gUncompressedSize: Integer;
+  r_res: resource_t;
+  g_uncompressed_size: Integer;
 
 procedure res_init(const path: string; vgaSize: Integer);
 
 procedure res_fini;
 
-procedure load_leveldat(p: PByte; level: level_p);
+procedure load_leveldat(p: uint8_pa; level: level_p);
 
-function load_file(const filename: string): PByte;
+function load_file(const filename: string): uint8_pa;
 
 implementation
 
@@ -319,7 +319,7 @@ begin
 end;
 
 { Stand-in for the SQZ unpacker: reads the whole file as-is. See notes. }
-function unpack(const fileName: string; out size: Integer): PByte;
+function unpack(const fileName: string; out size: Integer): uint8_pa;
 var
   fs: TFileStream;
   p: Pointer;
@@ -330,7 +330,7 @@ begin
     p := nil;
     GetMem(p, size);
     fs.ReadBuffer(p^, size);
-    Result := PByte(p);
+    Result := uint8_pa(p);
   finally
     fs.Free;
   end;
@@ -339,13 +339,13 @@ end;
 { ---- Helpers for the C macros and pointer operations ---- }
 
 { READ_LE_UINT16 }
-function readLeUint16(p: PByte): Word;
+function readLeUint16(p: PByte): uint16_t;
 begin
-  Result := Word(uint8_pa(p)[0]) or (Word(uint8_pa(p)[1]) shl 8);
+  Result := uint16_t(uint8_pa(p)[0]) or (uint16_t(uint8_pa(p)[1]) shl 8);
 end;
 
 { READ_LE_UINT16(p); p += 2 }
-function takeU16(var p: PByte): Word;
+function takeU16(var p: PByte): uint16_t;
 begin
   Result := readLeUint16(p);
   Inc(p, 2);
@@ -359,34 +359,34 @@ begin
 end;
 
 { malloc(size) }
-function allocBuf(size: Integer): PByte;
+function allocBuf(size: Integer): uint8_pa;
 var
   p: Pointer;
 begin
   p := nil;
   GetMem(p, size);
-  Result := PByte(p);
+  Result := uint8_pa(p);
 end;
 
 { free(p); p = 0 }
-procedure freeBuf(var p: PByte);
+procedure freeBuf(var p: uint8_pa);
 begin
   FreeMem(p);
   p := nil;
 end;
 
-function load_file(const filename: string): PByte;
+function load_file(const filename: string): uint8_pa;
 var
   fp: string;
 begin
   if fopenNocase(datapath, filename, fp) then
   begin
-    printDebug(Format('Loading ''%s''...', [filename]));
-    Result := unpack(fp, gUncompressedSize);
-    printDebug(Format('Uncompressed size %d', [gUncompressedSize]));
+    print_debug(DBG_RESOURCE, 'Loading ''%s''...', [filename]);
+    Result := unpack(fp, g_uncompressed_size);
+    print_debug(DBG_RESOURCE, 'Uncompressed size %d', [g_uncompressed_size]);
     Exit;
   end;
-  printError(Format('Unable to open ''%s''', [filename]));
+  print_error('Unable to open ''%s''', [filename]);
   Result := nil;
 end;
 
@@ -396,7 +396,7 @@ var
 begin
   if fopenNocase(datapath, 'JOYSTICK.SQZ', fp) then
   begin
-    gRes.dosDemo := True;
+    r_res.dos_demo := True;
   end;
 end;
 
@@ -406,122 +406,122 @@ begin
 
   detectDosDemo;
 
-  gRes.maps := load_file('MAP.SQZ');
-  gRes.motif := load_file('MOTIF.SQZ');
-  gRes.allfonts := load_file('ALLFONTS.SQZ');
-  gRes.sprites := load_file('SPRITES.SQZ');
-  gRes.frontdat := load_file('FRONT.SQZ');
-  gRes.frontlen := gUncompressedSize;
-  gRes.uniondat := load_file('UNION.SQZ');
-  gRes.unionlen := gUncompressedSize;
-  gRes.keyb := load_file('KEYB.SQZ');
-  gRes.keyblen := gUncompressedSize;
+  r_res.maps := load_file('MAP.SQZ');
+  r_res.motif := load_file('MOTIF.SQZ');
+  r_res.allfonts := load_file('ALLFONTS.SQZ');
+  r_res.sprites := load_file('SPRITES.SQZ');
+  r_res.frontdat := load_file('FRONT.SQZ');
+  r_res.frontlen := g_uncompressed_size;
+  r_res.uniondat := load_file('UNION.SQZ');
+  r_res.unionlen := g_uncompressed_size;
+  r_res.keyb := load_file('KEYB.SQZ');
+  r_res.keyblen := g_uncompressed_size;
 
-  gRes.vga := allocBuf(vgaSize);
-  if gRes.vga = nil then
+  r_res.vga := allocBuf(vgaSize);
+  if r_res.vga = nil then
   begin
-    printError(Format('Failed to allocate vga buffer, %d bytes', [vgaSize]));
+    print_error('Failed to allocate vga buffer, %d bytes', [vgaSize]);
   end;
 
-  gRes.background := allocBuf(BACKGROUND_SIZE);
-  if gRes.background = nil then
+  r_res.background := allocBuf(BACKGROUND_SIZE);
+  if r_res.background = nil then
   begin
-    printError(Format('Failed to allocate background buffer, %d bytes', [BACKGROUND_SIZE]));
+    print_error('Failed to allocate background buffer, %d bytes', [BACKGROUND_SIZE]);
   end;
 
-  if not gRes.dosDemo then
+  if not r_res.dos_demo then
   begin
-    gRes.samples := load_file('SAMPLE.SQZ');
+    r_res.samples := load_file('SAMPLE.SQZ');
   end;
 
-  gRes.sprMonstersOffset := 312;
-  if gRes.dosDemo then
-    gRes.sprMonstersCount := 446
+  r_res.spr_monsters_offset := 312;
+  if r_res.dos_demo then
+    r_res.spr_monsters_count := 446
   else
-    gRes.sprMonstersCount := 461;
+    r_res.spr_monsters_count := 461;
 end;
 
 procedure res_fini;
 begin
-  freeBuf(gRes.maps);
-  freeBuf(gRes.motif);
-  freeBuf(gRes.allfonts);
-  freeBuf(gRes.sprites);
-  freeBuf(gRes.frontdat);
-  freeBuf(gRes.uniondat);
-  freeBuf(gRes.vga);
-  freeBuf(gRes.background);
-  freeBuf(gRes.samples);
+  freeBuf(r_res.maps);
+  freeBuf(r_res.motif);
+  freeBuf(r_res.allfonts);
+  freeBuf(r_res.sprites);
+  freeBuf(r_res.frontdat);
+  freeBuf(r_res.uniondat);
+  freeBuf(r_res.vga);
+  freeBuf(r_res.background);
+  freeBuf(r_res.samples);
 end;
 
-procedure load_leveldat(p: PByte; level: level_p);
+procedure load_leveldat(p: uint8_pa; level: level_p);
 var
   i: Integer;
   gate: level_gate_p;
   column: level_column_p;
-  monsterAttr: PByte;
-  monstersCount: Integer;
+  monsterAttr: uint8_pa;
+  monsters_count: Integer;
   len: Byte;
   type_: Byte;
-  sprNum: Word;
+  spr_num: uint16_t;
   m: level_monster_p;
   bonus: level_bonus_p;
   item: level_item_p;
   plat: level_platform_p;
   total: Integer;
 begin
-  Move(p^, gRes.level.tileAttributes0, 256); Inc(p, 256);
-  Move(p^, gRes.level.tileAttributes1, 256); Inc(p, 256);
-  Move(p^, gRes.level.tileAttributes2, 256); Inc(p, 256);
-  gRes.level.scrollingTop := takeU16(p);
-  gRes.level.startXPos := takeU16(p);
-  gRes.level.startYPos := takeU16(p);
-  gRes.level.tilemapW := takeU16(p);
-  gRes.level.scrollingMask := takeU8(p);
+  Move(p^, r_res.level.tile_attributes0, 256); p := @p[256];
+  Move(p^, r_res.level.tile_attributes1, 256); p := @p[256];
+  Move(p^, r_res.level.tile_attributes2, 256); p := @p[256];
+  r_res.level.scrolling_top := takeU16(PByte(p));
+  r_res.level.start_x_pos := takeU16(PByte(p));
+  r_res.level.start_y_pos := takeU16(PByte(p));
+  r_res.level.tilemap_w := takeU16(PByte(p));
+  r_res.level.scrolling_mask := takeU8(PByte(p));
   for i := 0 to 255 do
   begin
-    gRes.level.frontTilesLut[i] := takeU16(p);
+    r_res.level.front_tiles_lut[i] := takeU16(PByte(p));
   end;
   for i := 0 to MAX_LEVEL_GATES - 1 do
   begin
-    gate := @gRes.level.gatesTbl[i];
-    gate^.enterPos := takeU16(p);
-    gate^.tilemapPos := takeU16(p);
-    gate^.dstPos := takeU16(p);
-    gate^.scrollFlag := takeU8(p);
+    gate := @r_res.level.gates_tbl[i];
+    gate^.enter_pos := takeU16(PByte(p));
+    gate^.tilemap_pos := takeU16(PByte(p));
+    gate^.dst_pos := takeU16(PByte(p));
+    gate^.scroll_flag := takeU8(PByte(p));
   end;
   for i := 0 to MAX_LEVEL_COLUMNS - 1 do
   begin
-    column := @gRes.level.columnsTbl[i];
-    column^.tilemapPos := takeU16(p);
-    column^.w := takeU8(p);
-    column^.h := takeU8(p);
-    column^.triggerPos := takeU16(p);
-    column^.tilesOffsetBuf := takeU16(p);
-    column^.yTarget := takeU8(p);
-    column^.unk9 := takeU8(p);
+    column := @r_res.level.columns_tbl[i];
+    column^.tilemap_pos := takeU16(PByte(p));
+    column^.w := takeU8(PByte(p));
+    column^.h := takeU8(PByte(p));
+    column^.trigger_pos := takeU16(PByte(p));
+    column^.tiles_offset_buf := takeU16(PByte(p));
+    column^.y_target := takeU8(PByte(p));
+    column^.unk9 := takeU8(PByte(p));
   end;
   monsterAttr := p;
-  monstersCount := 0;
-  while p^ < 50 do
+  monsters_count := 0;
+  while p[0] < 50 do
   begin
-    len := uint8_pa(p)[0];
-    type_ := uint8_pa(p)[1] and $7F;
-    sprNum := readLeUint16(@uint8_pa(p)[2]);
-    printDebug(Format('monster %d len %d type %d spr %d', [monstersCount, len, type_, sprNum]));
-    Assert(monstersCount < MAX_LEVEL_MONSTERS);
-    m := @gRes.level.monstersTbl[monstersCount];
-    Inc(monstersCount);
+    len := p[0];
+    type_ := p[1] and $7F;
+    spr_num := readLeUint16(@p[2]);
+    print_debug(DBG_RESOURCE, 'monster %d len %d type %d spr %d', [monsters_count, len, type_, spr_num]);
+    Assert(monsters_count < MAX_LEVEL_MONSTERS);
+    m := @r_res.level.monsters_tbl[monsters_count];
+    Inc(monsters_count);
     m^.len := len;
-    m^.MonsterType := uint8_pa(p)[1];
-    m^.sprNum := sprNum;
+    m^.monster_type := uint8_pa(p)[1];
+    m^.spr_num := spr_num;
     m^.flags := uint8_pa(p)[4];
     m^.energy := uint8_pa(p)[5];
-    m^.respawnTicks := uint8_pa(p)[6];
-    m^.currentTick := uint8_pa(p)[7];
+    m^.respawn_ticks := uint8_pa(p)[6];
+    m^.current_tick := uint8_pa(p)[7];
     m^.score := uint8_pa(p)[8];
-    m^.xPos := readLeUint16(@uint8_pa(p)[$9]);
-    m^.yPos := readLeUint16(@uint8_pa(p)[$B]);
+    m^.x_pos := readLeUint16(@uint8_pa(p)[$9]);
+    m^.y_pos := readLeUint16(@uint8_pa(p)[$B]);
     case type_ of
       { movement }
       0:
@@ -604,52 +604,52 @@ begin
           m^.type12.unkD := uint8_pa(p)[$D];
         end;
     else
-      printWarning(Format('Unhandled monster type %d len %d', [type_, len]));
+      print_warning('Unhandled monster type %d len %d', [type_, len]);
     end;
     Inc(p, len);
   end;
-  gRes.level.monstersCount := monstersCount;
-  p := @uint8_pa(monsterAttr)[$800];
-  gRes.level.itemsSprNumOffset := takeU16(p);
-  gRes.level.monstersSprNumOffset := takeU16(p);
+  r_res.level.monsters_count := monsters_count;
+  p := @monsterAttr[$800];
+  r_res.level.items_spr_num_offset := takeU16(p);
+  r_res.level.monsters_spr_num_offset := takeU16(p);
   for i := 0 to MAX_LEVEL_BONUSES - 1 do
   begin
-    bonus := @gRes.level.bonusesTbl[i];
-    bonus^.tileNum0 := takeU8(p);
-    bonus^.tileNum1 := takeU8(p);
+    bonus := @r_res.level.bonuses_tbl[i];
+    bonus^.tile_num0 := takeU8(p);
+    bonus^.tile_num1 := takeU8(p);
     bonus^.count := takeU8(p);
     bonus^.pos := takeU16(p);
   end;
-  Move(p^, gRes.level.tileAttributes3, 256); Inc(p, 256);
+  Move(p^, r_res.level.tile_attributes3, 256); Inc(p, 256);
   for i := 0 to MAX_LEVEL_ITEMS - 1 do
   begin
-    item := @gRes.level.itemsTbl[i];
-    item^.xPos := takeU16(p);
-    item^.yPos := takeU16(p);
-    item^.sprNum := takeU16(p);
-    item^.yDelta := takeU8(p);
+    item := @r_res.level.items_tbl[i];
+    item^.x_pos := takeU16(p);
+    item^.y_pos := takeU16(p);
+    item^.spr_num := takeU16(p);
+    item^.y_delta := takeU8(p);
   end;
   for i := 0 to MAX_LEVEL_PLATFORMS - 1 do
   begin
-    plat := @gRes.level.platformsTbl[i];
-    plat^.xPos := takeU16(p);
-    plat^.yPos := takeU16(p);
-    plat^.sprNum := takeU16(p);
+    plat := @r_res.level.platforms_tbl[i];
+    plat^.x_pos := takeU16(p);
+    plat^.y_pos := takeU16(p);
+    plat^.spr_num := takeU16(p);
     plat^.flags := takeU8(p);
     type_ := plat^.flags and 15;
     if type_ = 8 then
     begin
-      plat^.type8.yVelocity := takeU8(p);
+      plat^.type8.y_velocity := takeU8(p);
       plat^.type8.unk8 := takeU8(p);
       plat^.type8.unk9 := takeU8(p);
       plat^.type8.state := takeU8(p);
-      plat^.type8.yDelta := takeU16(p);
+      plat^.type8.y_delta := takeU16(p);
       plat^.type8.counter := takeU8(p);
       Inc(p);
     end
     else
     begin
-      plat^.other.maxVelocity := takeU8(p);
+      plat^.other.max_velocity := takeU8(p);
       Inc(p);
       plat^.other.unk9 := takeU8(p);
       plat^.other.unkA := takeU16(p);
@@ -657,15 +657,15 @@ begin
       plat^.other.velocity := takeU8(p);
     end;
   end;
-  gRes.level.bossXmin := takeU16(p);
-  gRes.level.bossXmax := takeU16(p);
-  gRes.level.bossSpeed := takeU8(p);
-  gRes.level.bossEnergy := takeU16(p);
-  gRes.level.bossState := takeU8(p);
-  gRes.level.bossXPos := takeU16(p);
-  gRes.level.bossYPos := takeU16(p);
-  total := Integer(NativeInt(p) - NativeInt(gRes.leveldat));
-  printDebug(Format('level total offset %d', [total]));
+  r_res.level.boss_xmin := takeU16(p);
+  r_res.level.boss_xmax := takeU16(p);
+  r_res.level.boss_speed := takeU8(p);
+  r_res.level.boss_energy := takeU16(p);
+  r_res.level.boss_state := takeU8(p);
+  r_res.level.boss_x_pos := takeU16(p);
+  r_res.level.boss_y_pos := takeU16(p);
+  total := Integer(NativeInt(p) - NativeInt(r_res.leveldat));
+  print_debug(DBG_RESOURCE, 'level total offset %d', [total]);
 end;
 
 

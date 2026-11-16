@@ -38,11 +38,11 @@ type
   { struct options_t }
   options_t = packed record
     cheats: uint32_t;
-    start_level: Integer;
-    start_xpos16: Integer;
-    start_ypos16: Integer;
-    screen_w: Integer;
-    screen_h: Integer;
+    start_level: int32_t;
+    start_xpos16: int32_t;
+    start_ypos16: int32_t;
+    screen_w: int32_t;
+    screen_h: int32_t;
     dos_scrolling: Boolean;
     jump_button: Boolean;
     { 'bb' only options }
@@ -58,7 +58,7 @@ type
   { struct game_t }
   game_t = packed record
     name: PChar;
-    res_init: procedure(dataPath: PChar; vgaSize: Integer);
+    res_init: procedure(dataPath: PChar; vgaSize: int32_t);
     res_fini: procedure;
     snd_init: procedure;
     snd_fini: procedure;
@@ -114,7 +114,7 @@ type
   thing_p = ^thing_t;
 
   object_data_t = packed record
-    case Integer of
+    case int32_t of
       0: (p: player_t);          { objects[1] }
       1: (c: club_projectile_t);  { objects[2..5] }
       2: (m: monster_t);         { objects[11..22] }
@@ -139,8 +139,8 @@ type
     x_pos: int16_t;
     y_pos: int16_t;
     spr_num: uint16_t;
-    yDelta: int16_t;
-    xDelta: int16_t;
+    y_delta: int16_t;
+    x_delta: int16_t;
     dir: int8_t;
   end;
   boss_level5_leaf_p = ^boss_level5_leaf_t;
@@ -149,7 +149,7 @@ type
   orb_t = packed record
     x_pos: uint16_t;
     y_pos: uint16_t;
-    indexTbl: uint8_t; { cos_/sin_tbl }
+    index_tbl: uint8_t; { cos_/sin_tbl }
     radius: uint8_t;
   end;
   orb_p = ^orb_t;
@@ -158,61 +158,25 @@ type
   fly_t = packed record
     x_pos: uint16_t;
     y_pos: uint16_t;
-    xDelta: int8_t;
-    yDelta: int8_t;
+    x_delta: int8_t;
+    y_delta: int8_t;
     unk6: uint8_t;
     unk7: uint8_t;
   end;
   fly_p = ^fly_t;
 
-  { struct sys_t (g_sys, defined in sys.h which is not provided; modelled with
-    procedural fields so the call sites keep the same shape) }
-  sysinput_t = packed record
-    direction: Integer;
-    space: Boolean;
-    jump: Boolean;
-    quit: Boolean;
-    digit1: Boolean;
-    digit2: Boolean;
-  end;
-  sysinput_p = ^sysinput_t;
-
-  sys_t = packed record
-    input: sysinput_t;
-    processEvents: procedure;
-    getTimestamp: function: LongWord;
-    sleep: procedure(ms: Integer);
-    setScreenPalette: procedure(palette: uint8_p; first, count, shift: Integer);
-    copyBitmap: procedure(src: uint8_p; w, h: Integer);
-    updateScreen: procedure;
-    fadeInPalette: procedure;
-    fadeOutPalette: procedure;
-    renderSetSpritesClippingRect: procedure(x, y, w, h: Integer);
-  end;
-  sys_p = ^sys_t;
-
-  { struct res_t (g_res, defined elsewhere; fields used by this file) }
-  res_t = packed record
-    vga: uint8_p;
-    background: uint8_p;
-    uniondat: uint8_p;
-    unionlen: Integer;
-    dosDemo: Boolean;
-  end;
-  res_p = ^res_t;
-
   vars_input_t = packed record
-    keyLeft, keyRight, keyDown, keyUp, keySpace, keyJump: uint8_t;
-    keyVdir, keyHdir: uint8_t;
-    demoOffset: uint16_t;
-    demoMask, demoCounter: uint8_t;
+    key_left, key_right, key_down, key_up, key_space, key_jump: uint8_t;
+    key_vdir, key_hdir: uint8_t;
+    demo_offset: uint16_t;
+    demo_mask, demo_counter: uint8_t;
   end;
   vars_input_p = ^vars_input_t;
 
   { struct vars_t }
   vars_t = packed record
-    starttime: LongWord;
-    timestamp: LongWord;
+    starttime: uint32_t;
+    timestamp: uint32_t;
     random: record
       a, b, c: uint8_t;
       d, e: uint16_t;
@@ -220,7 +184,7 @@ type
     input: vars_input_t;
 
     levelNum: uint8_t;
-    score: LongWord;
+    score: uint32_t;
     scoreExtraLife: uint16_t;
 
     levelCompleteSecretsCount: uint16_t;
@@ -371,7 +335,7 @@ type
       paletteCounter: uint8_t;
     end;
     panel: record
-      score: LongWord;
+      score: uint32_t;
       lifes: uint8_t;
       energy: uint8_t;
       bonusLettersMask: uint8_t;

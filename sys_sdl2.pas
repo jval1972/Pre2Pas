@@ -429,12 +429,12 @@ begin
   _shake_dy := dy;
 end;
 
-procedure handle_keyevent(int keysym, bool keydown, struct input_t *input, bool *paused);
+procedure handle_keyevent(int keysym, bool key_down, struct input_t *input, bool *paused);
 begin
   case keysym  of
   begin
     SDLK_LEFT:
-    if keydown then
+    if key_down then
     begin
       input.direction := input.direction or INPUT_DIRECTION_LEFT;
     end;
@@ -444,7 +444,7 @@ begin
   end;
     break;
   SDLK_RIGHT:
-    if keydown then
+    if key_down then
     begin
       input.direction := input.direction or INPUT_DIRECTION_RIGHT;
     end;
@@ -454,7 +454,7 @@ begin
   end;
     break;
   SDLK_UP:
-    if keydown then
+    if key_down then
     begin
       input.direction := input.direction or INPUT_DIRECTION_UP;
     end;
@@ -464,7 +464,7 @@ begin
   end;
     break;
   SDLK_DOWN:
-    if keydown then
+    if key_down then
     begin
       input.direction := input.direction or INPUT_DIRECTION_DOWN;
     end;
@@ -475,29 +475,29 @@ begin
     break;
   SDLK_RETURN:
   SDLK_SPACE:
-    input.space := keydown;
+    input.space := key_down;
     break;
   SDLK_LSHIFT:
   SDLK_RSHIFT:
-    input.jump := keydown;
+    input.jump := key_down;
     break;
   SDLK_ESCAPE:
-    if keydown then
+    if key_down then
     begin
       g_sys.input.quit := true;
     end;
     break;
   SDLK_1:
-    input.digit1 := keydown;
+    input.digit1 := key_down;
     break;
   SDLK_2:
-    input.digit2 := keydown;
+    input.digit2 := key_down;
     break;
   SDLK_3:
-    input.digit3 := keydown;
+    input.digit3 := key_down;
     break;
   SDLK_p:
-    if not keydown then
+    if not key_down then
     begin
       *paused :=  not *paused;
     end;
