@@ -37,6 +37,15 @@ function READ_LE_UINT16(p: PByte): Word;
 
 procedure WRITE_LE_UINT16(p: PByte; value: Word);
 
+procedure print_debug(debug_channel: int32_t; const msg: string;
+  const args: array of const);
+
+procedure print_warning(const msg: string; const args: array of const);
+
+procedure print_error(const msg: string; const args: array of const);
+
+procedure print_info(const msg: string; const args: array of const);
+
 implementation
 
 // Placeholder for the g_sys.print_log callback from the original C code.
@@ -58,7 +67,6 @@ begin
   Result := UpperCase(S);
 end;
 
-{$IFNDEF NDEBUG}
 procedure print_debug(debug_channel: int32_t; const msg: string;
   const args: array of const);
 var
@@ -71,7 +79,6 @@ begin
     g_sys_print_log(Output, buf);
   end;
 end;
-{$ENDIF}
 
 procedure print_warning(const msg: string; const args: array of const);
 var
