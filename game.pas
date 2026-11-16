@@ -7,372 +7,7 @@ interface
   other C files are provided as stubs (see conversion notes). }
 
 uses
-  SysUtils, DateUtils;
-
-const
-  { intern.h macros and constants }
-  PANEL_H = 24;
-  TILEMAP_SCROLL_W = 64;
-  CHEATS_NO_HIT = 1 shl 0;
-  CHEATS_UNLIMITED_LIFES = 1 shl 1;
-  CHEATS_UNLIMITED_ENERGY = 1 shl 2;
-  CHEATS_NO_WIND = 1 shl 3;
-  MONSTERS_COUNT = 12;
-  OBJECTS_COUNT = 116;              
-
-  { sys.h values (not provided in the C source; assumed bit values) }
-  inputDirectionLeft = 1;
-  inputDirectionRight = 2;
-  inputDirectionUp = 4;
-  inputDirectionDown = 8;
-
-  { debug category used by print_debug (value assumed) }
-  dbgGame = 1;
-
-type
-  { struct options_t }
-  options_t = packed record
-    cheats: LongWord;
-    startLevel: Integer;
-    startXpos16: Integer;
-    startYpos16: Integer;
-    screenW: Integer;
-    screenH: Integer;
-    dosScrolling: Boolean;
-    jumpButton: Boolean;
-    { 'bb' only options }
-    amigaCopperBars: Boolean;
-    amigaColors: Boolean;
-    amigaStatusBar: Boolean;
-    cgaColors: Boolean;
-    { 'p2' only options }
-    hybridColor: Boolean;
-  end;
-  options_p = ^options_t;
-
-  { struct game_t }
-  game_t = packed record
-    name: PChar;
-    resInit: procedure(dataPath: PChar; vgaSize: Integer);
-    resFini: procedure;
-    sndInit: procedure;
-    sndFini: procedure;
-    run: procedure;
-  end;
-  game_p = ^game_t;
-
-  { struct club_anim_t }
-  club_anim_t = packed record
-    anim: PByte; { uint16_t[4] : player spr, club spr, x, y }
-    a: Byte;
-    power: Byte; { damage }
-    c: Byte;
-  end;
-  club_anim_p = ^club_anim_t;
-
-  { struct player_t }
-  player_t = packed record
-    hdir: SmallInt;          { left:-1 right:1 }
-    currentAnimNum: Byte;
-    anim: PByte;
-    yVelocity: SmallInt;
-    specialAnimNum: Byte;    { idle, exhausted }
-  end;
-  player_p = ^player_t;
-
-  { struct club_projectile_t }
-  club_projectile_t = packed record
-    anim: PByte;
-    yVelocity: SmallInt;
-  end;
-  club_projectile_p = ^club_projectile_t;
-
-  { struct monster_t }
-  monster_t = packed record
-    flags: Byte;
-    ref: Pointer;
-    xVelocity: SmallInt;
-    yVelocity: SmallInt;
-    anim: PByte;
-    state: Byte;
-    energy: ShortInt;
-    hitJumpCounter: Byte;
-  end;
-  monster_p = ^monster_t;
-
-  { struct thing_t }
-  thing_t = packed record
-    ref: Pointer;
-    counter: SmallInt;
-    yVelocity: SmallInt;
-  end;
-  thing_p = ^thing_t;
-
-  object_data_t = packed record
-    case Integer of
-      0: (p: player_t);          { objects[1] }
-      1: (c: club_projectile_t);  { objects[2..5] }
-      2: (m: monster_t);         { objects[11..22] }
-      3: (t: thing_t);           { objects[23..74] }
-  end;
-  object_data_p = ^object_data_t;
-
-  { struct object_t }
-  object_t = packed record
-    xPos: SmallInt;
-    yPos: SmallInt;
-    sprNum: Word;
-    xVelocity: SmallInt;
-    xFriction: Byte;
-    data: object_data_t;
-    hitCounter: Byte;
-  end;
-  object_p = ^object_t;
-
-  { struct boss_level5_leaf_t }
-  boss_level5_leaf_t = packed record
-    xPos: SmallInt;
-    yPos: SmallInt;
-    sprNum: Word;
-    yDelta: SmallInt;
-    xDelta: SmallInt;
-    dir: ShortInt;
-  end;
-  boss_level5_leaf_p = ^boss_level5_leaf_t;
-
-  { struct orb_t }
-  orb_t = packed record
-    xPos: Word;
-    yPos: Word;
-    indexTbl: Byte; { cos_/sin_tbl }
-    radius: Byte;
-  end;
-  orb_p = ^orb_t;
-  
-  { struct fly_t }
-  fly_t = packed record
-    xPos: Word;
-    yPos: Word;
-    xDelta: ShortInt;
-    yDelta: ShortInt;
-    unk6: Byte;
-    unk7: Byte;
-  end;
-  fly_p = ^fly_t;
-
-  { struct sys_t (g_sys, defined in sys.h which is not provided; modelled with
-    procedural fields so the call sites keep the same shape) }
-  sysinput_t = packed record
-    direction: Integer;
-    space: Boolean;
-    jump: Boolean;
-    quit: Boolean;
-    digit1: Boolean;
-    digit2: Boolean;
-  end;
-  sysinput_p = ^sysinput_t;
-
-  sys_t = packed record
-    input: sysinput_t;
-    processEvents: procedure;
-    getTimestamp: function: LongWord;
-    sleep: procedure(ms: Integer);
-    setScreenPalette: procedure(palette: PByte; first, count, shift: Integer);
-    copyBitmap: procedure(src: PByte; w, h: Integer);
-    updateScreen: procedure;
-    fadeInPalette: procedure;
-    fadeOutPalette: procedure;
-    renderSetSpritesClippingRect: procedure(x, y, w, h: Integer);
-  end;
-  sys_p = ^sys_t;
-
-  { struct res_t (g_res, defined elsewhere; fields used by this file) }
-  res_t = packed record
-    vga: PByte;
-    background: PByte;
-    uniondat: PByte;
-    unionlen: Integer;
-    dosDemo: Boolean;
-  end;
-  res_p = ^res_t;
-
-  vars_input_t = packed record
-    keyLeft, keyRight, keyDown, keyUp, keySpace, keyJump: Byte;
-    keyVdir, keyHdir: Byte;
-    demoOffset: Word;
-    demoMask, demoCounter: Byte;
-  end;
-  vars_input_p = ^vars_input_t;
-
-  { struct vars_t }
-  vars_t = packed record
-    starttime: LongWord;
-    timestamp: LongWord;
-    random: record
-      a, b, c: Byte;
-      d, e: Word;
-    end;
-    input: vars_input_t;
-
-    levelNum: Byte;
-    score: LongWord;
-    scoreExtraLife: Word;
-
-    levelCompleteSecretsCount: Word;
-    levelCompleteBonusesCount: Word;
-    levelCurrentSecretsCount: Word;
-    levelCurrentBonusesCount: Word;
-
-    levelCompletedFlag: Byte;
-    restartLevelFlag: Byte;
-
-    levelDrawCounter: Word;
-
-    shakeScreenCounter: Byte;
-    shakeScreenVoffset: Word;
-
-    playerLifes: Byte;
-    playerEnergy: ShortInt;
-    playerDeathFlag: Byte;
-    playerFlyingFlag: Boolean;
-    playerFlyingCounter: Byte;
-    playerFlyingAnimIndex: Byte;
-    playerBonusLettersMask: Byte;
-    playerUtensilsMask: Byte;
-    playerGravityFlag: Byte; { 0, 1 or 2 }
-    playerRunupCounter: Byte;
-    playerMovingCounter: Byte;
-    playerAnim0x40Flag: Byte;
-    playerAnim2Counter: Byte;
-    playerPrevYPos: SmallInt;
-    playerBonusLettersBlinkingCounter: Byte;
-    playerNojumpCounter: Byte;
-    playerJumpingCounter: Byte;
-    playerActionCounter: Byte;
-    playerHitMonsterCounter: SmallInt;
-    playerJumpMonsterFlag: Byte;
-    playerClubType: Byte;
-    playerClubPower: Byte;
-    playerClubPowerupDuration: Byte;
-    playerClubAnimDuration: Byte;
-    playerUsingClubFlag: Boolean;
-    playerUpdateCounter: Word;
-    playerCurrentAnimType: Byte;
-    playerTileFlags: Byte;
-
-    levelItemsCountTbl: array[0..139] of Byte; { bonuses and items collected in the level }
-    levelItemsTotalCount: Byte;
-    levelBonusesCountTbl: array[0..79] of Byte;
-    bonusEnergyCounter: ShortInt;
-
-    currentPlatformDx: SmallInt;
-    currentPlatformDy: SmallInt;
-    decorTile0Offset: Word; { decor tile below the player }
-
-    flyTbl: array[0..19] of fly_t;
-    orbTbl: array[0..19] of orb_t; { spider webs }
-    currentHitObject: object_p;
-    objectsTbl: array[0..OBJECTS_COUNT - 1] of object_t;
-
-    levelXscrollCenterFlag: Byte;
-    levelYscrollCenterFlag: Byte;
-    levelForceXScrollFlag: Byte;
-    tilemapAdjustPlayerPosFlag: Boolean;
-    tilemapNoscrollFlag: Byte;
-    tilemapYscrollDiff: SmallInt;
-    tilemapStartXPos: Word;
-    tilemapStartYPos: Word; { tilemap restart position }
-    tileAttr2Flags: Byte; { current tilemap tile types (eg. front) }
-
-    levelAnimatedTilesCounter: Byte; { animated tiles update counter }
-    levelAnimatedTilesCurrentTbl: PByte; { pointer to current tile_tbl }
-    tileTbl1: array[0..255] of Byte; { animated tile state 1 }
-    tileTbl2: array[0..255] of Byte; { animated tile state 2 }
-    tileTbl3: array[0..255] of Byte; { animated tile state 3 }
-    animatedTileFlagTbl: array[0..255] of Byte; { 1 if tile is animated }
-
-    columnsTilesBuf: array[0..255] of Byte;
-
-    tilemap: record
-      x, y: SmallInt;
-      prevX, prevY: SmallInt;
-      scrollDx, scrollDy: ShortInt;
-      redrawFlag2: Byte; { tilemap needs redraw }
-      redrawFlag1: Byte; { force redraw even if tilemap origin did not change }
-      h: Byte;
-      size: Word; { tilemap size h*256 }
-    end;
-    monster: record
-      currentObject: object_p;
-      type10Dist: Byte;
-      hitMask: Byte;
-      collideYDist: SmallInt;
-      type0Hdir: Byte;
-    end;
-    boss: record { gorilla }
-      drawCounter: Word;
-      changeCounter: Byte;
-      xVelocity: SmallInt;
-      yVelocity: SmallInt;
-      hdir: Boolean; { facing to the right }
-      xDist: SmallInt; { horizontal distance from player }
-      stateCounter: SmallInt;
-      animNum: Byte;
-      prevAnim: PByte;
-      nextAnim: PByte;
-      currentAnim: PByte;
-      parts: array[0..4] of record
-        xPos: SmallInt;
-        yPos: SmallInt;
-        sprNum: Word;
-      end;
-      obj1: object_p;
-      obj2: object_p;
-      obj3: object_p;
-    end;
-    bossLevel5: record { tree }
-      unk1: Byte;
-      energy: Byte;
-      state: Byte; { 3: boss dead }
-      spr103Pos: Byte;
-      spr106Pos: Byte;
-      unk6: Byte;
-      tickCounter: Byte;
-      idleCounter: Byte;
-      leafTbl: array[0..4] of boss_level5_leaf_t;
-    end;
-    bossLevel9: record { minotaur }
-      energy: SmallInt;
-      seqCounter: Byte;
-      hitCounter: Byte;
-      seq: PByte;
-      anim: PWord;
-    end;
-    currentBonus: record { bonus added }
-      xPos: SmallInt;
-      yPos: SmallInt;
-      sprNum: Word;
-    end;
-    snow: record
-      value: Word; { wind }
-      counter: Word;
-      pattern: PWord;
-      randomTbl: array[0..255] of Word;
-    end;
-    light: record
-      state: Byte; { 1: lights off, 0: lights on }
-      paletteFlag1: Byte; { palette day time }
-      paletteFlag2: Byte; { palette night time }
-      paletteCounter: Byte;
-    end;
-    panel: record
-      score: LongWord;
-      lifes: Byte;
-      energy: Byte;
-      bonusLettersMask: Byte;
-    end;
-  end;
-  vars_p = ^vars_t;
+  SysUtils, DateUtils, gamedefs, sys_h;
 
 var
   { extern struct options_t g_options; (defined outside this file) }
@@ -388,38 +23,38 @@ var
   gameP2: game_t;
 
   { staticres.c data: defined outside this file, zero-initialised here }
-  palettesTbl: array[0..15] of PByte;
-  creditsPaletteData: array[0..47] of Byte;
-  lightPaletteData: array[0..47] of Byte;
-  presentPaletteData: array[0..767] of Byte;
-  menuPaletteData: array[0..47] of Byte;
-  gameoverPaletteData: array[0..47] of Byte;
-  sprOffsTbl: array[0..921] of Byte;
-  sprSizeTbl: array[0..921] of Byte;
-  scoreTbl: array[0..16] of Word;
-  scoreSprLut: array[0..109] of Byte;
-  objectAnimTbl: array[0..0] of PByte; { size not given in the C declaration }
+  palettesTbl: array[0..15] of uint8_p;
+  creditsPaletteData: array[0..47] of uint8_t;
+  lightPaletteData: array[0..47] of uint8_t;
+  presentPaletteData: array[0..767] of uint8_t;
+  menuPaletteData: array[0..47] of uint8_t;
+  gameoverPaletteData: array[0..47] of uint8_t;
+  sprOffsTbl: array[0..921] of uint8_t;
+  sprSizeTbl: array[0..921] of uint8_t;
+  scoreTbl: array[0..16] of uint16_t;
+  scoreSprLut: array[0..109] of uint8_t;
+  objectAnimTbl: array[0..0] of uint8_p; { size not given in the C declaration }
   clubAnimTbl: array[0..3] of club_anim_t;
-  playerAnimLut: array[0..31] of Byte;
-  playerFlyingAnimData: array[0..99] of Byte;
-  vscrollOffsetsData: array[0..131] of Byte;
-  cosTbl: array[0..255] of Byte;
-  sinTbl: array[0..255] of Byte;
-  monsterSprTbl: array[0..47] of Word;
-  monsterAnimTbl: array[0..1099] of Byte;
-  bossMinotaurSeqData: array[0..85] of Byte;
-  bossGorillaData: array[0..189] of Word;
-  bossGorillaSprTbl: array[0..137] of Word;
-  snowPattern1Data: array[0..0] of Word;
-  snowPattern2Data: array[0..9] of Word;
-  demoAnimData: array[0..25] of Byte;
-  gameoverAnim1Data: array[0..17] of Byte;
-  gameoverAnim2Data: array[0..33] of Byte;
-  gameoverAnim3Data: array[0..19] of Byte;
+  playerAnimLut: array[0..31] of uint8_t;
+  playerFlyingAnimData: array[0..99] of uint8_t;
+  vscrollOffsetsData: array[0..131] of uint8_t;
+  cosTbl: array[0..255] of uint8_t;
+  sinTbl: array[0..255] of uint8_t;
+  monsterSprTbl: array[0..47] of uint16_t;
+  monsterAnimTbl: array[0..1099] of uint8_t;
+  bossMinotaurSeqData: array[0..85] of uint8_t;
+  bossGorillaData: array[0..189] of uint16_t;
+  bossGorillaSprTbl: array[0..137] of uint16_t;
+  snowPattern1Data: array[0..0] of uint16_t;
+  snowPattern2Data: array[0..9] of uint16_t;
+  demoAnimData: array[0..25] of uint8_t;
+  gameoverAnim1Data: array[0..17] of uint8_t;
+  gameoverAnim2Data: array[0..33] of uint8_t;
+  gameoverAnim3Data: array[0..19] of uint8_t;
 
 const
   { JOYSTICK palette data from game.c }
-  joystickPaletteData: array[0..47] of Byte = (
+  joystickPaletteData: array[0..47] of uint8_t = (
     $08,$14,$22,$10,$00,$00,$18,$00,$00,$20,$00,$08,$06,$0F,$1A,$28,
     $10,$08,$28,$18,$08,$30,$20,$08,$30,$28,$08,$38,$30,$10,$38,$30,
     $18,$38,$30,$20,$38,$30,$28,$38,$30,$30,$38,$38,$38,$00,$00,$00
@@ -441,12 +76,12 @@ uses
 { C macro: GAME_SCREEN_W / GAME_SCREEN_H }
 function GAME_SCREEN_W: Integer;
 begin
-  Result := gOptions.screenW;
+  Result := gOptions.screen_w;
 end;
 
 function GAME_SCREEN_H: Integer;
 begin
-  Result := gOptions.screenH;
+  Result := gOptions.screen_h;
 end;
 
 { C macro: TILEMAP_SCREEN_W / TILEMAP_SCREEN_H }
@@ -466,17 +101,17 @@ procedure update_input;
 begin
   gSys.processEvents;
 
-  gVars.input.keyLeft  := ifByte((gSys.input.direction and inputDirectionLeft) <> 0);
-  gVars.input.keyRight := ifByte((gSys.input.direction and inputDirectionRight) <> 0);
-  gVars.input.keyUp    := ifByte((gSys.input.direction and inputDirectionUp) <> 0);
-  gVars.input.keyDown  := ifByte((gSys.input.direction and inputDirectionDown) <> 0);
+  gVars.input.keyLeft  := ifByte((gSys.input.direction and INPUT_DIRECTION_LEFT) <> 0);
+  gVars.input.keyRight := ifByte((gSys.input.direction and INPUT_DIRECTION_RIGHT) <> 0);
+  gVars.input.keyUp    := ifByte((gSys.input.direction and INPUT_DIRECTION_UP) <> 0);
+  gVars.input.keyDown  := ifByte((gSys.input.direction and INPUT_DIRECTION_DOWN) <> 0);
   gVars.input.keySpace := ifByte(gSys.input.space);
   gVars.input.keyJump  := ifByte(gSys.input.jump);
 end;
 
 procedure wait_input(timeout: Integer);
 var
-  endTime: LongWord; { C variable 'end' renamed: 'end' is a reserved word in Pascal }
+  endTime: LongWord; { C variable 'end' renamed: 'end' is a reserved uint16_t in Pascal }
 begin
   endTime := gSys.getTimestamp() + LongWord(timeout * 10);
   while gSys.getTimestamp() < endTime do
@@ -490,7 +125,7 @@ end;
 
 procedure do_programmed_in_1992_screen;
 var
-  year: Word;
+  year: uint16_t;
   offset: Integer;
   str: string;
 begin
@@ -541,7 +176,7 @@ begin
   gSys.updateScreen;
 end;
 
-procedure update_screen_img(src: PByte; present: Integer);
+procedure update_screen_img(src: uint8_p; present: Integer);
 begin
   gSys.copyBitmap(src, 320, 200);
   if present <> 0 then
@@ -550,7 +185,7 @@ end;
 
 procedure do_titus_screen;
 var
-  data: PByte;
+  data: uint8_p;
 begin
   data := load_file(PChar('TITUS.SQZ'));
   if data <> nil then
@@ -564,7 +199,7 @@ begin
   end;
 end;
 
-function fade_palettes(target: PByte; current: PByte): Boolean;
+function fade_palettes(target: uint8_p; current: uint8_p): Boolean;
 var
   flag: Boolean;
   i: Integer;
@@ -597,8 +232,8 @@ end;
 
 procedure do_present_screen;
 var
-  data: PByte;
-  palette: array[0..767] of Byte;
+  data: uint8_p;
+  palette: array[0..767] of uint8_t;
 begin
   data := load_file(PChar('PRESENT.SQZ'));
   if data <> nil then
@@ -630,7 +265,7 @@ end;
 
 procedure do_demo_screen;
 var
-  data: PByte;
+  data: uint8_p;
 begin
   data := load_file(PChar('JOYSTICK.SQZ'));
   if data <> nil then
@@ -646,7 +281,7 @@ end;
 
 procedure do_castle_screen;
 var
-  data: PByte;
+  data: uint8_p;
 begin
   data := load_file(PChar('CASTLE.SQZ'));
   if data <> nil then
@@ -661,7 +296,7 @@ end;
 
 procedure do_gameover_screen;
 var
-  data: PByte;
+  data: uint8_p;
 begin
   data := load_file(PChar('GAMEOVER.SQZ'));
   if data <> nil then
@@ -677,7 +312,7 @@ end;
 
 procedure do_menu2;
 var
-  data: PByte;
+  data: uint8_p;
 begin
   data := load_file(PChar('MENU2.SQZ'));
   if data <> nil then
@@ -695,7 +330,7 @@ end;
 
 function do_menu: Boolean;
 var
-  data: PByte;
+  data: uint8_p;
   start: LongWord;
 begin
   Result := False;
@@ -755,7 +390,7 @@ end;
 
 procedure do_theend_screen;
 var
-  data: PByte;
+  data: uint8_p;
 begin
   data := load_file(PChar('THEEND.SQZ'));
   if data <> nil then
@@ -790,7 +425,7 @@ begin
   gVars.random.d := 58765;
 end;
 
-function random_get_number: Byte;
+function random_get_number: uint8_t;
 begin
   gVars.random.d := gVars.random.d + gVars.random.a;
   gVars.random.a := gVars.random.a + 3 + (gVars.random.d shr 8);
@@ -805,40 +440,40 @@ begin
   Result := gVars.random.b;
 end;
 
-function ror16(x: Word; c: Integer): Word;
+function ror16(x: uint16_t; c: Integer): uint16_t;
 begin
-  Result := Word((x shr c) or (x shl (16 - c)));
+  Result := uint16_t((x shr c) or (x shl (16 - c)));
 end;
 
-function random_get_number2: Word;
+function random_get_number2: uint16_t;
 var
-  x: Word;
+  x: uint16_t;
 begin
-  x := Word(gVars.random.e + $9248);
+  x := uint16_t(gVars.random.e + $9248);
   gVars.random.e := ror16(x, 3);
   Result := gVars.random.e;
 end;
 
-function rol16(x: Word; c: Integer): Word;
+function rol16(x: uint16_t; c: Integer): uint16_t;
 begin
-  Result := Word((x shl c) or (x shr (16 - c)));
+  Result := uint16_t((x shl c) or (x shr (16 - c)));
 end;
 
 { original code returns a machine specific value, based on BIOS and CPU }
-function random_get_number3(x: Word): Word;
+function random_get_number3(x: uint16_t): uint16_t;
 begin
   x := x xor $55A3;
-  x := Word(x * $B297); { to match dosbox }
+  x := uint16_t(x * $B297); { to match dosbox }
   Result := rol16(x, 3);
 end;
 
 procedure game_run;
 var
-  levelNum: Byte;
+  levelNum: uint8_t;
 begin
   video_init;
   video_convert_tiles(gRes.uniondat, gRes.unionlen);
-  gVars.levelNum := Byte(gOptions.startLevel);
+  gVars.levelNum := uint8_t(gOptions.start_level);
   do_programmed_in_1992_screen;
   if (not gSys.input.space) and (not gSys.input.quit) then
   begin
@@ -878,7 +513,7 @@ begin
         Break;
       end;
       do_level;
-      print_debug(dbgGame, 'previous level %d current %d', levelNum, gVars.levelNum);
+      print_debug(DBG_GAME, 'previous level %d current %d', levelNum, gVars.levelNum);
     until not ((not gRes.dosDemo) and (gVars.levelNum <> levelNum));
   end;
 end;
