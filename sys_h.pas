@@ -16,14 +16,17 @@
 #define RENDER_SPR_FG    2 (* foreground tiles *)
 #define RENDER_SPR_COUNT 3
 
-struct input_t
-begin
-  uint8_t direction;
-  quit: boolean;
-  space: boolean;
-  jump: boolean;
-  digit1, digit2, digit3: boolean;
-end;
+type
+  input_t = packed record
+    direction: uint8_t;
+    quit: Boolean;
+    space: Boolean;
+    jump: Boolean;
+    digit1: Boolean;
+    digit2: Boolean;
+    digit3: Boolean;
+  end;
+  input_p = ^input_t;
 
 typedef void (sys_audio_cb^)(void *, uint8_t *data, int len);
 
