@@ -1,4 +1,9 @@
-#include 'game.h'
+unit staticres;
+
+interface
+
+uses
+  basetype, game;
 
 const
   palette_data_2df0: array[0..47] of uint8_t = (
@@ -8,7 +13,6 @@ const
     $3C, $38, $34
   );
 
-const
   palette_data_2e50: array[0..47] of uint8_t = (
     $00, $00, $00, $38, $28, $20, $28, $18, $10, $20, $10, $08, $10, $28, $38,
     $28, $00, $08, $00, $00, $00, $38, $30, $08, $00, $18, $10, $08, $20, $0C,
@@ -16,7 +20,6 @@ const
     $38, $38, $38
   );
 
-const
   palette_data_2dc0: array[0..47] of uint8_t = (
     $00, $00, $00, $38, $28, $20, $28, $18, $10, $20, $10, $08, $28, $34, $3C,
     $28, $00, $08, $04, $04, $04, $38, $30, $08, $00, $14, $18, $00, $20, $1C,
@@ -24,7 +27,6 @@ const
     $38, $3C, $38
   );
 
-const
   palette_data_2d90: array[0..47] of uint8_t = (
     $00, $00, $00, $38, $28, $20, $28, $18, $10, $20, $10, $08, $10, $28, $38,
     $28, $00, $08, $04, $04, $04, $38, $30, $08, $00, $14, $14, $00, $20, $14,
@@ -32,7 +34,6 @@ const
     $2C, $34, $3C
   );
 
-const
   palette_data_2d00: array[0..47] of uint8_t = (
     $00, $00, $00, $38, $28, $20, $28, $18, $10, $20, $10, $08, $10, $28, $38,
     $28, $00, $08, $04, $04, $00, $38, $30, $08, $18, $00, $00, $28, $04, $00,
@@ -40,7 +41,6 @@ const
     $34, $38, $3C
   );
 
-const
   palette_data_2d60: array[0..47] of uint8_t = (
     $00, $00, $00, $3C, $24, $14, $2C, $0C, $00, $1C, $08, $04, $3C, $30, $28,
     $28, $00, $08, $04, $04, $04, $3C, $2C, $08, $08, $18, $00, $18, $20, $0C,
@@ -48,7 +48,6 @@ const
     $3C, $34, $38
   );
 
-const
   palette_data_2ca0: array[0..47] of uint8_t = (
     $00, $00, $00, $38, $28, $20, $28, $18, $10, $20, $10, $08, $18, $18, $24,
     $28, $00, $08, $00, $00, $00, $38, $30, $08, $18, $1C, $2C, $18, $24, $2C,
@@ -56,7 +55,6 @@ const
     $3C, $3C, $38
   );
 
-const
   palette_data_2d30: array[0..47] of uint8_t = (
     $00, $00, $00, $38, $28, $20, $28, $18, $10, $20, $10, $08, $10, $28, $38,
     $28, $00, $08, $04, $04, $04, $38, $30, $08, $00, $10, $10, $00, $20, $10,
@@ -64,7 +62,6 @@ const
     $3C, $3C, $3C
   );
 
-const
   palette_data_2cd0: array[0..47] of uint8_t = (
     $00, $00, $00, $38, $28, $20, $28, $18, $10, $20, $10, $08, $0C, $08, $14,
     $28, $00, $08, $00, $00, $00, $38, $30, $08, $00, $0E, $00, $00, $14, $00,
@@ -72,7 +69,6 @@ const
     $3C, $3C, $38
   );
 
-const
   palette_data_2e80: array[0..47] of uint8_t = (
     $00, $00, $00, $38, $28, $20, $28, $18, $10, $20, $10, $08, $10, $28, $38,
     $28, $00, $08, $00, $00, $00, $38, $30, $08, $00, $14, $00, $00, $20, $00,
@@ -80,34 +76,13 @@ const
     $38, $38, $38
   );
 
-const
   palette_data_2eb0: array[0..47] of uint8_t = (
     $00, $00, $00, $38, $28, $20, $28, $18, $10, $20, $10, $08, $10, $28, $38,
     $28, $00, $08, $00, $00, $00, $38, $30, $08, $00, $14, $00, $00, $20, $00,
     $08, $30, $08, $34, $20, $14, $14, $18, $1C, $1C, $20, $24, $28, $28, $2C,
     $38, $38, $38
   );
-const uint8_t *palettes_tbl[] :=
-begin
-  palette_data_2df0,
-  palette_data_2e50,
-  palette_data_2dc0,
-  palette_data_2d90,
-  palette_data_2d00,
-  palette_data_2d60,
-  palette_data_2ca0,
-  palette_data_2d30,
-  palette_data_2cd0,
-  palette_data_2cd0,
-  palette_data_2e80,
-  palette_data_2e80,
-  palette_data_2e80,
-  palette_data_2eb0,
-  palette_data_2cd0,
-  palette_data_2ca0,
-end;
 
-const
   credits_palette_data: array[0..47] of uint8_t = (
     $00, $00, $00, $00, $00, $00, $00, $3C, $00, $00, $3C, $00, $00, $3C, $00,
     $3C, $3C, $1C, $3C, $3C, $0C, $3C, $38, $00, $38, $30, $00, $34, $2C, $00,
@@ -115,7 +90,6 @@ const
     $14, $10, $00
   );
 
-const
   light_palette_data: array[0..47] of uint8_t = (
     $00, $00, $00, $0F, $12, $18, $0C, $0F, $15, $09, $0C, $12, $00, $0F, $12,
     $0C, $0C, $12, $00, $00, $00, $00, $15, $18, $00, $0C, $0C, $00, $0F, $0F,
@@ -123,7 +97,6 @@ const
     $0F, $15, $1B
   );
 
-const
   present_palette_data: array[0..767] of uint8_t = (
     $00, $00, $00, $38, $3F, $2E, $36, $3A, $24, $35, $35, $1B, $30, $2A, $14,
     $2B, $1F, $0D, $26, $14, $08, $21, $0A, $03, $1C, $00, $00, $06, $00, $00,
@@ -179,7 +152,6 @@ const
     $3F, $3F, $3F
   );
 
-const
   menu_palette_data: array[0..47] of uint8_t = (
     $08, $10, $1C, $00, $04, $04, $0C, $14, $20, $10, $18, $20, $38, $30, $08,
     $38, $30, $08, $38, $30, $08, $38, $30, $08, $34, $20, $14, $34, $20, $14,
@@ -187,7 +159,6 @@ const
     $00, $00, $00
   );
 
-const
   gameover_palette_data: array[0..47] of uint8_t = (
     $00, $00, $00, $38, $28, $20, $28, $18, $10, $20, $10, $08, $04, $00, $1C,
     $28, $00, $08, $00, $04, $10, $38, $30, $08, $00, $14, $00, $00, $20, $00,
@@ -195,7 +166,6 @@ const
     $38, $38, $38
   );
 
-const
   spr_offs_tbl: array[0..921] of uint8_t = (
     $14, $24, $10, $23, $0C, $24, $10, $24, $10, $25, $10, $25, $0F, $24, $10,
     $23, $0F, $23, $0F, $23, $0C, $23, $10, $26, $14, $1F, $18, $1F, $10, $1F,
@@ -261,7 +231,6 @@ const
     $22, $10, $1A, $17, $17, $00, $00
   );
 
-const
   spr_size_tbl: array[0..921] of uint8_t = (
     $28, $24, $20, $23, $18, $24, $20, $22, $20, $25, $20, $25, $20, $24, $20,
     $23, $20, $23, $20, $23, $18, $23, $20, $26, $28, $1F, $30, $1F, $20, $1F,
@@ -327,13 +296,11 @@ const
     $22, $20, $1A, $30, $17, $00, $00
   );
 
-const
   score_tbl: array[0..16] of uint16_t = (
     $000A, $0014, $001E, $0032, $003C, $0046, $004B, $0050, $0064, $00C8, $01F4,
     $0320, $03E8, $07D0, $0BB8, $1770, $2710
   );
 
-const
   score_spr_lut: array[0..109] of uint8_t = (
     $10, $0F, $0D, $0E, $0C, $0C, $0D, $0E, $00, $00, $00, $00, $00, $00, $00,
     $00, $00, $00, $03, $03, $02, $02, $01, $01, $03, $02, $03, $03, $03, $02,
@@ -345,29 +312,24 @@ const
     $0B, $0A, $08, $09, $00
   );
 
-const
   object_anim_7d93: array[0..3] of uint8_t = (
     $09, $00, $FE, $FF
   );
 
-const
   object_anim_7d9b: array[0..25] of uint8_t = (
     $00, $00, $00, $00, $01, $00, $01, $00, $02, $00, $02, $00, $03, $00, $03,
     $00, $04, $00, $04, $00, $05, $00, $05, $00, $E8, $FF
   );
 
-const
   object_anim_7dcf: array[0..11] of uint8_t = (
     $0B, $00, $0B, $00, $0B, $00, $0B, $00, $0C, $00, $FE, $FF
   );
 
-const
   object_anim_7ddb: array[0..15] of uint8_t = (
     $22, $00, $22, $00, $23, $00, $23, $00, $24, $00, $24, $00, $24, $40, $F2,
     $FF
   );
 
-const
   object_anim_7deb: array[0..49] of uint8_t = (
     $15, $00, $15, $00, $15, $00, $15, $00, $16, $00, $16, $00, $16, $00, $16,
     $00, $17, $00, $17, $00, $17, $00, $17, $00, $18, $00, $18, $00, $18, $00,
@@ -375,30 +337,25 @@ const
     $00, $14, $00, $D0, $FF
   );
 
-const
   object_anim_7e1d: array[0..21] of uint8_t = (
     $12, $00, $12, $00, $12, $00, $12, $00, $12, $00, $11, $00, $11, $00, $11,
     $00, $11, $00, $11, $00, $EC, $FF
   );
 
-const
   object_anim_7e33: array[0..19] of uint8_t = (
     $25, $00, $25, $00, $25, $00, $26, $00, $26, $00, $26, $00, $0E, $00, $0E,
     $00, $0E, $40, $EE, $FF
   );
 
-const
   object_anim_7e47: array[0..19] of uint8_t = (
     $0F, $00, $0F, $00, $0F, $00, $23, $00, $23, $00, $23, $00, $10, $00, $10,
     $00, $10, $40, $EE, $FF
   );
 
-const
   object_anim_7e5b: array[0..3] of uint8_t = (
     $21, $00, $FE, $FF
   );
 
-const
   object_anim_7e71: array[0..49] of uint8_t = (
     $06, $00, $06, $00, $06, $00, $07, $00, $07, $00, $07, $00, $06, $00, $06,
     $00, $06, $00, $06, $00, $07, $00, $07, $00, $07, $00, $07, $00, $06, $00,
@@ -406,49 +363,30 @@ const
     $00, $07, $00, $EC, $FF
   );
 
-const
   object_anim_7ea3: array[0..33] of uint8_t = (
     $09, $00, $09, $00, $09, $00, $09, $00, $0A, $00, $0A, $00, $0A, $00, $0A,
     $00, $09, $00, $09, $00, $09, $00, $09, $00, $08, $00, $08, $00, $08, $00,
     $08, $00, $E0, $FF
   );
 
-const
   object_anim_7e5f: array[0..17] of uint8_t = (
     $19, $00, $19, $00, $1A, $00, $1A, $00, $1B, $00, $1B, $00, $1C, $00, $1C,
     $00, $F8, $FF
   );
 
-const
   object_anim_7ec5: array[0..13] of uint8_t = (
     $1D, $00, $1D, $00, $1D, $00, $1F, $00, $1F, $00, $1F, $00, $F4, $FF
   );
 
-const
   object_anim_7d97: array[0..3] of uint8_t = (
     $2F, $00, $FE, $FF
   );
 
-const
   object_anim_7db5: array[0..25] of uint8_t = (
     $27, $00, $27, $00, $28, $00, $28, $00, $29, $00, $29, $00, $2A, $00, $2A,
     $00, $2B, $00, $2B, $00, $2C, $00, $2C, $00, $E8, $FF
   );
-const uint8_t *object_anim_tbl[] :=
-begin
-  object_anim_7d93, object_anim_7d9b, object_anim_7dcf, object_anim_7ddb,
-  object_anim_7deb, object_anim_7e1d, object_anim_7e33, object_anim_7e47,
-  object_anim_7e5b,                0,                0,                0,
-                0,                0,                0,                0,
-  object_anim_7e71, object_anim_7ea3, object_anim_7e5f, object_anim_7ec5,
-                0,                0,                0,                0,
-                0,                0,                0,                0,
-                0,                0,                0,                0,
-  object_anim_7d97, object_anim_7db5,                0, object_anim_7d97,
-  object_anim_7d97, object_anim_7d97, object_anim_7d97, object_anim_7d97,
-end;
 
-const
   club_anim_data: array[0..275] of uint8_t = (
     $22, $00, $3A, $00, $0B, $00, $10, $00, $23, $00, $3B, $00, $07, $00, $19,
     $00, $24, $00, $3C, $00, $E9, $FF, $02, $00, $25, $00, $3D, $00, $0B, $00,
@@ -470,22 +408,13 @@ const
     $01, $FA, $FF, $EF, $FF, $AA, $55, $D0, $00, $E0, $FF, $12, $01, $13, $01,
     $14, $01, $15, $01, $F8, $FF
   );
-const struct club_anim_t club_anim_tbl[] :=
-begin
-  begin ) and (club_anim_data[$00],  2, $19, 0  end;,
-  begin ) and (club_anim_data[$42],  6, $1e, 0  end;,
-  begin ) and (club_anim_data[$84],  6, $14, 1  end;,
-  begin ) and (club_anim_data[$cc], 12, $1e, 3  end;,
-end;
 
-const
   player_anim_lut: array[0..31] of uint8_t = (
     $00, $03, $05, $07, $02, $06, $00, $00, $01, $03, $04, $07, $02, $06, $01,
     $00, $01, $03, $04, $07, $02, $06, $00, $00, $00, $00, $00, $00, $00, $00,
     $00, $00
   );
 
-const
   player_flying_anim_data: array[0..99] of uint8_t = (
     $7C, $00, $7B, $00, $7A, $00, $79, $00, $7D, $00, $7E, $00, $7F, $00, $27,
     $00, $77, $00, $FE, $EF, $28, $00, $77, $00, $00, $F0, $29, $00, $77, $00,
@@ -496,7 +425,6 @@ const
     $F3, $E1, $34, $00, $79, $00, $F3, $E1, $00, $00
   );
 
-const
   vscroll_offsets_data: array[0..131] of uint8_t = (
     $01, $01, $01, $01, $01, $01, $02, $02, $02, $02, $02, $02, $02, $02, $02,
     $02, $02, $02, $02, $02, $02, $02, $02, $02, $03, $03, $03, $03, $03, $03,
@@ -509,7 +437,6 @@ const
     $10, $10, $10, $10, $10, $10, $10, $10, $10, $10, $10, $10
   );
 
-const
   cos_tbl: array[0..255] of uint8_t = (
     $00, $01, $03, $04, $06, $07, $09, $0A, $0C, $0E, $0F, $11, $12, $14, $15,
     $17, $18, $19, $1B, $1C, $1E, $1F, $20, $22, $23, $24, $26, $27, $28, $29,
@@ -531,7 +458,6 @@ const
     $FE
   );
 
-const
   sin_tbl: array[0..255] of uint8_t = (
     $40, $3F, $3F, $3F, $3F, $3F, $3F, $3F, $3E, $3E, $3E, $3D, $3D, $3C, $3C,
     $3B, $3B, $3A, $39, $39, $38, $37, $36, $36, $35, $34, $33, $32, $31, $30,
@@ -553,7 +479,6 @@ const
     $3F
   );
 
-const
   monster_spr_tbl: array[0..47] of uint16_t = (
     $0138, $013C, $0056, $013E, $0149, $006F, $014A, $0153, $006D, $0154, $0155,
     $005D, $0156, $0158, $005C, $0159, $015C, $0068, $015D, $0162, $0064, $0163,
@@ -562,7 +487,6 @@ const
     $005E, $0192, $0194, $00A1
   );
 
-const
   monster_anim_tbl: array[0..1099] of uint8_t = (
     $FF, $FF, $91, $00, $91, $00, $92, $00, $92, $00, $93, $00, $93, $00, $F4,
     $FF, $01, $7D, $00, $00, $28, $00, $FE, $FF, $26, $00, $26, $00, $26, $00,
@@ -640,7 +564,6 @@ const
     $00, $57, $00, $58, $00
   );
 
-const
   boss_minotaur_seq_data: array[0..85] of uint8_t = (
     $01, $01, $01, $01, $01, $01, $01, $01, $01, $01, $01, $01, $04, $04, $04,
     $04, $04, $04, $04, $04, $04, $04, $04, $04, $E8, $03, $03, $03, $FD, $03,
@@ -650,7 +573,6 @@ const
     $01, $01, $00, $00, $00, $FF, $00, $00, $00, $00, $EA
   );
 
-const
   boss_gorilla_data: array[0..189] of uint16_t = (
     $01A2, $019A, $0195, $019F, $01A0, $A60F, $A603, $A5FD, $A5F7, $A609, $01A2,
     $019A, $0196, $019D, $01A0, $A60F, $A603, $A5FD, $A5F7, $A609, $01A2, $019A,
@@ -672,7 +594,6 @@ const
     $A5FD, $A609, $A5F7
   );
 
-const
   boss_gorilla_spr_tbl: array[0..137] of uint16_t = (
     $01A2, $0199, $E9F8, $01A2, $019A, $EBFB, $01A2, $019B, $E8F6, $01A1, $0199,
     $DBF6, $01A1, $019A, $DD01, $01A1, $019B, $DAF3, $01A3, $0199, $F0ED, $01A3,
@@ -688,37 +609,133 @@ const
     $819E, $EA29, $019A, $01A0, $1309, $019B, $819D, $F91A, $019B, $819E, $F329,
     $019B, $01A0, $1E0C, $019A, $81A0, $16EC
   );
-const uint16_t snow_pattern1_data[] :=
-begin
-  $FFFF
-end;
 
-const
+  snow_pattern1_data: array[0..0] of uint16_t = (
+    $FFFF
+  );
+
   snow_pattern2_data: array[0..9] of uint16_t = (
     $01B8, $0001, $0028, $0370, $0006, $0064, $0528, $0001, $00FF, $FFFF
   );
 
-const
   demo_anim_data: array[0..25] of uint8_t = (
     $00, $00, $00, $00, $01, $00, $01, $00, $02, $00, $02, $00, $03, $00, $03,
     $00, $04, $00, $04, $00, $05, $00, $05, $00, $E8, $FF
   );
 
-const
   gameover_anim1_data: array[0..17] of uint8_t = (
     $01, $00, $01, $00, $02, $00, $02, $00, $03, $00, $03, $00, $02, $00, $02,
     $00, $F0, $FF
   );
 
-const
   gameover_anim2_data: array[0..33] of uint8_t = (
     $26, $00, $26, $00, $26, $00, $26, $00, $25, $00, $25, $00, $25, $00, $25,
     $00, $27, $00, $27, $00, $27, $00, $27, $00, $25, $00, $25, $00, $25, $00,
     $25, $00, $E0, $FF
   );
 
-const
   gameover_anim3_data: array[0..19] of uint8_t = (
     $81, $00, $81, $00, $81, $00, $82, $00, $82, $00, $82, $00, $83, $00, $83,
     $00, $83, $00, $EE, $FF
   );
+
+var
+  palettes_tbl: array[0..15] of uint8_pa;
+  object_anim_tbl: array[0..39] of uint8_pa;
+  club_anim_tbl: atrray[0..3] of club_anim_t;
+
+implementation
+
+procedure InitPalettes;
+begin
+  palettes_tbl[0] := @palette_data_2df0;
+  palettes_tbl[1] := @palette_data_2e50,
+  palettes_tbl[2] := @palette_data_2dc0,
+  palettes_tbl[3] := @palette_data_2d90,
+  palettes_tbl[4] := @palette_data_2d00,
+  palettes_tbl[5] := @palette_data_2d60,
+  palettes_tbl[6] := @palette_data_2ca0,
+  palettes_tbl[7] := @palette_data_2d30,
+  palettes_tbl[8] := @palette_data_2cd0,
+  palettes_tbl[9] := @palette_data_2cd0,
+  palettes_tbl[10] := @palette_data_2e80,
+  palettes_tbl[11] := @palette_data_2e80,
+  palettes_tbl[12] := @palette_data_2e80,
+  palettes_tbl[13] := @palette_data_2eb0,
+  palettes_tbl[14] := @palette_data_2cd0,
+  palettes_tbl[15] := @palette_data_2ca0,
+end;
+
+procedure InitAnimTables;
+begin
+  object_anim_tbl[0] := @object_anim_7d93;
+  object_anim_tbl[1] := @object_anim_7d9b;
+  object_anim_tbl[2] := @object_anim_7dcf;
+  object_anim_tbl[3] := @object_anim_7ddb;
+  object_anim_tbl[4] := @object_anim_7deb;
+  object_anim_tbl[5] := @object_anim_7e1d;
+  object_anim_tbl[6] := @object_anim_7e33;
+  object_anim_tbl[7] := @object_anim_7e47;
+  object_anim_tbl[8] := @object_anim_7e5b;
+  object_anim_tbl[9] := nil;
+  object_anim_tbl[10] := nil;
+  object_anim_tbl[11] := nil;
+  object_anim_tbl[12] := nil;
+  object_anim_tbl[13] := nil;
+  object_anim_tbl[14] := nil;
+  object_anim_tbl[15] := nil;
+  object_anim_tbl[16] := @object_anim_7e71;
+  object_anim_tbl[17] := @object_anim_7ea3;
+  object_anim_tbl[18] := @object_anim_7e5f;
+  object_anim_tbl[19] := @object_anim_7ec5;
+  object_anim_tbl[20] := nil;
+  object_anim_tbl[21] := nil;
+  object_anim_tbl[22] := nil;
+  object_anim_tbl[23] := nil;
+  object_anim_tbl[24] := nil;
+  object_anim_tbl[25] := nil;
+  object_anim_tbl[26] := nil;
+  object_anim_tbl[27] := nil;
+  object_anim_tbl[28] := nil;
+  object_anim_tbl[29] := nil;
+  object_anim_tbl[30] := nil;
+  object_anim_tbl[31] := nil;
+  object_anim_tbl[32] := @object_anim_7d97;
+  object_anim_tbl[33] := @object_anim_7db5;
+  object_anim_tbl[34] := nil;
+  object_anim_tbl[35] := @object_anim_7d97;
+  object_anim_tbl[36] := @object_anim_7d97;
+  object_anim_tbl[37] := @object_anim_7d97;
+  object_anim_tbl[38] := @object_anim_7d97;
+  object_anim_tbl[39] := @object_anim_7d97;
+
+  club_anim_tbl[0].anim := @club_anim_data[$00]
+  club_anim_tbl[0].a := 2;
+  club_anim_tbl[0].power := $19;
+  club_anim_tbl[0].c := 0;
+
+  club_anim_tbl[1].anim := @club_anim_data[$42];
+  club_anim_tbl[1].a := 6;
+  club_anim_tbl[1].power := $1e;
+  club_anim_tbl[1].c := 0;
+
+  club_anim_tbl[2].anim := @club_anim_data[$84];
+  club_anim_tbl[2].a := 6;
+  club_anim_tbl[2].power := $14;
+  club_anim_tbl[2].c := 1;
+
+  club_anim_tbl[3].anim := @club_anim_data[$cc];
+  club_anim_tbl[3].a := 12;
+  club_anim_tbl[3].power := $1e;
+  club_anim_tbl[3].c := 3;
+end;
+
+
+initialization
+
+  InitPalettes;
+  InitAnimTables;
+
+finalization
+
+end.
