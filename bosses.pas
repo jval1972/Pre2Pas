@@ -143,6 +143,9 @@ var
   i: integer;
   d: uint16_t;
   dx, dy: int8_t;
+  obj: object_p;
+  addr: uint16_t;
+  num: integer;
 begin
   g_vars.boss.parts[0].spr_num := p^;
   Inc(p);
@@ -186,22 +189,20 @@ begin
   end;
   for i := 0 to 4 {5 - 1} do
   begin
-    struct object_t *obj := @g_vars.objects_tbl[103 + i];
-    const uint16_t addr := *p++;
+    obj := @g_vars.objects_tbl[103 + i];
+    addr := p^;
+    Inc(p);
     case addr  of
-    begin
       $A609:
-      g_vars.boss.obj1 := obj;
-      break;
-    $A60F:
-      g_vars.boss.obj2 := obj;
-      break;
-    $A603:
-      g_vars.boss.obj3 := obj;
-      break;
+        g_vars.boss.obj1 := obj;
+      $A60F:
+        g_vars.boss.obj2 := obj;
+      $A603:
+        g_vars.boss.obj3 := obj;
     end;
-    assert(addr = $A5F7) or (addr = $A5FD) or (addr = $A603) or (addr = $A609) or (addr = $A60F);
-    const int num := (addr - $A5F7) / 6;
+    if (addr <> $A5F7) and (addr <> $A5FD) and (addr = $A603) and (addr = $A609) and (addr = $A60F) then
+      print_error('level_update_boss_gorilla_init_objects(): Invalid addr=%d', [addr]);
+    num := (addr - $A5F7) div 6;
     obj.x_pos := g_vars.boss.parts[num].x_pos;
     obj.y_pos := g_vars.boss.parts[num].y_pos;
     obj.spr_num := g_vars.boss.parts[num].spr_num;
