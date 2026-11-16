@@ -3,7 +3,7 @@ unit staticres;
 interface
 
 uses
-  basetype, game;
+  basetypes, gamedefs;
 
 const
   palette_data_2df0: array[0..47] of uint8_t = (
@@ -642,28 +642,28 @@ const
 var
   palettes_tbl: array[0..15] of uint8_pa;
   object_anim_tbl: array[0..39] of uint8_pa;
-  club_anim_tbl: atrray[0..3] of club_anim_t;
+  club_anim_tbl: array[0..3] of club_anim_t;
 
 implementation
 
 procedure InitPalettes;
 begin
   palettes_tbl[0] := @palette_data_2df0;
-  palettes_tbl[1] := @palette_data_2e50,
-  palettes_tbl[2] := @palette_data_2dc0,
-  palettes_tbl[3] := @palette_data_2d90,
-  palettes_tbl[4] := @palette_data_2d00,
-  palettes_tbl[5] := @palette_data_2d60,
-  palettes_tbl[6] := @palette_data_2ca0,
-  palettes_tbl[7] := @palette_data_2d30,
-  palettes_tbl[8] := @palette_data_2cd0,
-  palettes_tbl[9] := @palette_data_2cd0,
-  palettes_tbl[10] := @palette_data_2e80,
-  palettes_tbl[11] := @palette_data_2e80,
-  palettes_tbl[12] := @palette_data_2e80,
-  palettes_tbl[13] := @palette_data_2eb0,
-  palettes_tbl[14] := @palette_data_2cd0,
-  palettes_tbl[15] := @palette_data_2ca0,
+  palettes_tbl[1] := @palette_data_2e50;
+  palettes_tbl[2] := @palette_data_2dc0;
+  palettes_tbl[3] := @palette_data_2d90;
+  palettes_tbl[4] := @palette_data_2d00;
+  palettes_tbl[5] := @palette_data_2d60;
+  palettes_tbl[6] := @palette_data_2ca0;
+  palettes_tbl[7] := @palette_data_2d30;
+  palettes_tbl[8] := @palette_data_2cd0;
+  palettes_tbl[9] := @palette_data_2cd0;
+  palettes_tbl[10] := @palette_data_2e80;
+  palettes_tbl[11] := @palette_data_2e80;
+  palettes_tbl[12] := @palette_data_2e80;
+  palettes_tbl[13] := @palette_data_2eb0;
+  palettes_tbl[14] := @palette_data_2cd0;
+  palettes_tbl[15] := @palette_data_2ca0;
 end;
 
 procedure InitAnimTables;
@@ -709,7 +709,7 @@ begin
   object_anim_tbl[38] := @object_anim_7d97;
   object_anim_tbl[39] := @object_anim_7d97;
 
-  club_anim_tbl[0].anim := @club_anim_data[$00]
+  club_anim_tbl[0].anim := @club_anim_data[$00];
   club_anim_tbl[0].a := 2;
   club_anim_tbl[0].power := $19;
   club_anim_tbl[0].c := 0;
@@ -732,7 +732,6 @@ end;
 
 
 initialization
-
   InitPalettes;
   InitAnimTables;
 
