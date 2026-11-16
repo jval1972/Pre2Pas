@@ -1,79 +1,76 @@
+unit monsters;
 
-(* monsters logic *)
+interface
 
-#include 'game.h'
-#include 'resource.h'
-#include 'util.h'
+uses
+  basetype, game, resources, util;
 
-procedure monster_reset(struct object_t *obj, struct level_monster_t *m);
+procedure monster_reset(const obj, m: object_p);
 begin
   m.current_tick := 0;
   obj.spr_num := $FFFF;
-  m.flags &:=  not 4;
-  if ((m.flags) and (2) = 0) then
-  begin
+  m.flags := m.flags and not 4;
+  if m.flags and 2 = 0 then
     m.spr_num := $FFFF;
-  end;
 end;
 
-procedure monster_func1_helper(struct object_t *obj, int16_t x_pos, int16_t y_pos);
+procedure monster_func1_helper(const obj: object_p; const x_pos, y_pos: int16_t);
+var
+  m: level_monster_p;
+  dx, dy: integer;
 begin
-  struct level_monster_t *m := obj.data.m.ref;
   if obj.data.m.state = $FF then
-  begin
     exit;
-  end;
-  if (obj.spr_num) and ($2000) then
-  begin
+
+  if obj.spr_num and $2000 <> 0 then
     exit;
-  end;
-  const int dx := abs(x_pos - g_vars.objects_tbl[1].x_pos);
+
+  dx := abs(x_pos - g_vars.objects_tbl[1].x_pos);
   if dx <= TILEMAP_SCREEN_W then
   begin
-    const int dy := abs(y_pos - g_vars.objects_tbl[1].y_pos);
-    if (dy <= TILEMAP_SCREEN_H + (300 - 176)) then
-    begin
+    dy := abs(y_pos - g_vars.objects_tbl[1].y_pos);
+    if dy <= TILEMAP_SCREEN_H + (300 - 176) then
       exit;
-    end;
   end;
+
+  m := obj.data.m.ref;
   if obj.data.m.state < 10 then
   begin
     obj.spr_num := $FFFF;
-    m.flags &:=  not 4;
+    m.flags := m.flags and not 4;
     m.current_tick := 0;
   end;
   else
-  begin
     monster_reset(obj, m);
-  end;
 end;
 
-static bool monster_next_tick(struct level_monster_t *m)
+function monster_next_tick(const m: level_monster_p): boolean;
 begin
   if m.current_tick < UCHAR_MAX then
-  begin
     Inc(m.current_tick);  
-  end;
-  return ((m.current_tick shr 2) < m.respawn_ticks);
+
+  Result := m.current_tick shr 2 < m.respawn_ticks;
 end;
 
-procedure monster_change_next_anim(struct object_t *obj);
+procedure monster_change_next_anim(const obj: object_p);
+var
+  p: uint8_p;
 begin
-  const uint8_t *p := obj.data.m.anim;
-  while ((int16_t)READ_LE_UINT16(p) >= 0) do
-  begin
-    p := p + 2;
-  end;
-  obj.data.m.anim := p + 2;
+  p := obj.data.m.anim;
+  while int16_t(READ_LE_UINT16(p)) >= 0 do
+    Inc(p, 2);
+  Inc(p, 2);
+  obj.data.m.anim := p;
 end;
 
-procedure monster_change_prev_anim(struct object_t *obj);
+procedure monster_change_prev_anim(const obj: object_p);
+var
+  p: uint8_p;
 begin
-  const uint8_t *p := obj.data.m.anim;
-do
-  begin
-    p := p - 2;
-  end; while ((int16_t)READ_LE_UINT16(p) >= 0);
+  p := obj.data.m.anim;
+  repeat
+    Dec(p, 2);
+  until int16_t(READ_LE_UINT16(p)) < 0;
   obj.data.m.anim := p;
 end;
 
