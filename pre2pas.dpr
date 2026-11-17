@@ -19,7 +19,8 @@ uses
   sys_h in 'sys_h.pas',
   sys_sdl2 in 'sys_sdl2.pas',
   unpack in 'unpack.pas',
-  gamedefs in 'gamedefs.pas';
+  gamedefs in 'gamedefs.pas',
+  quicksort in 'quicksort.pas';
 
 begin
 end.
