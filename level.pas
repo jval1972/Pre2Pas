@@ -232,18 +232,23 @@ begin
 end;
 
 procedure load_level_data_init_secret_bonus_tiles;
+var
+  i, count: integer;
+  bonus: level_bonus_p;
+  offset: uint16_t;
+  tile_num: uint8_t; 
 begin
-  count := 0: integer;
+  count := 0;
   for i := 0 to MAX_LEVEL_BONUSES - 1 do
   begin
-    struct level_bonus_t *bonus := @g_res.level.bonuses_tbl[i];
-    const uint16_t offset := bonus.pos;
+    bonus := @g_res.level.bonuses_tbl[i];
+    offset := bonus.pos;
     if offset <> $FFFF then
     begin
-      const uint8_t tile_num := level_get_tile(offset);
+      tile_num := level_get_tile(offset);
       level_set_tile(offset, bonus.tile_num0);
       bonus.tile_num1 := tile_num;
-      Inc(count); 
+      Inc(count);
     end;
   end;
   g_vars.level_complete_secrets_count := count;
