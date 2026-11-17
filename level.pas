@@ -201,12 +201,15 @@ begin
 end;
 
 procedure load_level_data_fix_monsters_spr_num;
+var
+  i: integer;
+  num: uint16_t;
 begin
   if g_res.level.items_spr_num_offset <> $FFFF then
   begin
     for i := 0 to g_res.level.monsters_count - 1 do
     begin
-      uint16_t num := g_res.level.monsters_tbl[i].spr_num;
+      num := g_res.level.monsters_tbl[i].spr_num;
       if num <> $FFFF then
       begin
         if num >= g_res.level.monsters_spr_num_offset then
@@ -214,10 +217,10 @@ begin
           num := num - g_res.level.monsters_spr_num_offset;
           num := num + g_res.spr_monsters_offset;
           g_res.level.monsters_tbl[i].spr_num := num;
-  end
-  else if num >= g_res.level.items_spr_num_offset then
-  begin
-    num := num - g_res.level.items_spr_num_offset;
+        end
+        else if num >= g_res.level.items_spr_num_offset then
+        begin
+          num := num - g_res.level.items_spr_num_offset;
           num := num + 53;
           g_res.level.monsters_tbl[i].spr_num := num;
         end;
