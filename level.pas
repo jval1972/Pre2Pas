@@ -8,7 +8,7 @@ procedure level_player_death_animation;
 implementation
 
 uses
-  util;
+  util, io;
 
 var
   _score_8_digits: Boolean := true; (* maximum score 99.999.999 *)
@@ -71,16 +71,19 @@ begin
   result := tilemap_size + 512 + offset;
 end;
 
-static bool level_check_tilemap_offset(uint16_t offset)
+function level_check_tilemap_offset(offset: uint16_t): Boolean;
+var
+  x, y: uint8_t;
 begin
-  const uint8_t x := offset and 255;
-  const uint8_t y := offset shr 8;
+  x := offset and 255;
+  y := offset shr 8;
   if y >= g_vars.tilemap.h then
   begin
-    print_debug(DBG_GAME, 'invalid tilemap offset %d (%d,%d)', (int16_t)offset, x, y);
-    return false;
+    print_debug(DBG_GAME, 'invalid tilemap offset %d (%d,%d)', [offset, x, y]);
+    Result := false;
+    Exit;
   end;
-  return true;
+  Result := True;
 end;
 
 uint8_t level_get_tile(uint16_t offset)
