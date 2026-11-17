@@ -18,7 +18,7 @@ var
   g_sys: sys_t;
   r_res: res_t;
   { EXPORT_SYMBOL struct game_t game_p2 }
-  gameP2: game_t;
+  game_p2: game_t;
 
 const
   { JOYSTICK palette data from game.c }
@@ -510,15 +510,15 @@ begin
   r_res.unionlen := 0;
   r_res.dos_demo := False;
 
-  gameP2.name := PChar('Prehistorik 2');
-  gameP2.resInit := res_init;
-  gameP2.resFini := res_fini;
-  gameP2.sndInit := sound_init;
-  gameP2.sndFini := sound_fini;
-  gameP2.run := game_run;
+  game_p2.name := PChar('Prehistorik 2');
+  game_p2.resInit := res_init;
+  game_p2.resFini := res_fini;
+  game_p2.sndInit := sound_init;
+  game_p2.sndFini := sound_fini;
+  game_p2.run := game_run;
 
-  gameP2.run;
+  game_p2.run;
 
-  Writeln(string(gameP2.name), ' finished');
+  Writeln(string(game_p2.name), ' finished');
 end.
 
