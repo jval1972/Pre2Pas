@@ -337,20 +337,27 @@ begin
 end;
 
 procedure level_reset_columns_tiles;
+var
+  y, w, h: Integer;
+  p: uint8_pa;
+  offset: uint16_t;
 begin
-  const uint8_t *p := g_vars.columns_tiles_buf;
+  p := @g_vars.columns_tiles_buf;
   while true do
   begin
-    uint16_t offset := READ_LE_UINT16(p); p +:= 2;
+    offset := READ_LE_UINT16(p);
+    p := @p[2];
     if offset = $FFFF then
-    begin
       break;
-    end;
-    const int h := *p++;
-    const int w := *p++;
+
+    h := p[0];
+    p := @p[1];
+    w := p[0];
+    p := @p[1];
     for y := 0 to h - 1 do
     begin
-      memcpy(g_res.leveldat + offset, p, w); p +:= w;
+      memcpy(@g_res.leveldat[offset], p, w);
+      p := @p[w];
       offset := offset + $100;
     end;
   end;
