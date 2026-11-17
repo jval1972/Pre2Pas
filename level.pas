@@ -1,20 +1,15 @@
+unit level;
 
-(* level main loop *)
+interface
 
-#include 'game.h'
-#include 'resource.h'
-#include 'sys.h'
-#include 'util.h'
+implementation
 
-static const bool _score_8_digits := true; (* maximum score 99.999.999 *)
-
-static const bool _demo_inputs := false;
-
-static const bool _expert := true;
-
-static const bool _redraw_panel := true;
-
-static const uint16_t _undefined := $55AA;
+var
+  _score_8_digits: Boolean := true; (* maximum score 99.999.999 *)
+  _demo_inputs: Boolean := false;
+  _expert: Boolean := true;
+  bool _redraw_panel: Boolean := true;
+  _undefined: Boolean := $55AA;
 
 procedure level_completed_bonuses_animation;
 procedure level_player_death_animation;
