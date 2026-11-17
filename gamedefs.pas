@@ -317,7 +317,7 @@ type
       seq: uint8_p;
       anim: PWord;
     end;
-    currentBonus: record { bonus added }
+    current_bonus: record { bonus added }
       x_pos: int16_t;
       y_pos: int16_t;
       spr_num: uint16_t;
