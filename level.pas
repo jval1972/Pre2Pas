@@ -8,7 +8,7 @@ procedure level_player_death_animation;
 implementation
 
 uses
-  util, io;
+  util, io, gamedefs;
 
 var
   _score_8_digits: Boolean := true; (* maximum score 99.999.999 *)
@@ -101,27 +101,34 @@ begin
 end;
 
 procedure load_level_data_init_animated_tiles;
+var
+  i, j: integer;
 begin
-  for i := 0 to 255 {256 - 1} do
+  i := 0;
+  while i < 256 do
   begin
-    if ((g_res.level.tile_attributes2[i]) and ($80) = 0) then (* not animated *)
+    if (g_res.level.tile_attributes2[i] and $80 = 0) then (* not animated *)
     begin
       g_vars.tile_tbl1[i] := i;
       g_vars.tile_tbl2[i] := i;
       g_vars.tile_tbl3[i] := i;
       g_vars.animated_tile_flag_tbl[i] := 0;
-    end;
-  else
-  begin
-    j := i: integer;
+      Inc(i);
+    end
+    else
+    begin
+      j := i;
+
       g_vars.tile_tbl1[i] := j;
       g_vars.tile_tbl2[i + 2] := j;
       g_vars.tile_tbl3[i + 1] := j;
-      Inc(j); 
+      Inc(j);
+
       g_vars.tile_tbl1[i + 1] := j;
       g_vars.tile_tbl2[i] := j;
       g_vars.tile_tbl3[i + 2] := j;
-      Inc(j); 
+      Inc(j);
+
       g_vars.tile_tbl1[i + 2] := j;
       g_vars.tile_tbl2[i + 1] := j;
       g_vars.tile_tbl3[i] := j;
@@ -130,7 +137,7 @@ begin
       g_vars.animated_tile_flag_tbl[i + 1] := 1;
       g_vars.animated_tile_flag_tbl[i + 2] := 1;
 
-      i := i + 2;
+      Inc(i, 3);
     end;
   end;
   g_vars.level_animated_tiles_current_tbl := g_vars.tile_tbl1;
