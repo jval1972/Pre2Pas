@@ -14,9 +14,6 @@ var
   _redraw_panel: Boolean := true;
   _undefined: Boolean := $55AA;
 
-procedure level_completed_bonuses_animation;
-procedure level_player_death_animation;
-
 const
   next_level_tbl: array[0..5] of uint8_t = (
     static void set_level_palette  begin if (g_options.hybrid_color) and (g_vars.level_num = 2)  begin uint8_t palette[16 * 3]; memcpy(palette,
