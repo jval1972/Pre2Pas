@@ -21,16 +21,6 @@ var
   gameP2: game_t;
 
   { staticres.c data: defined outside this file, zero-initialised here }
-  palettesTbl: array[0..15] of uint8_p;
-  creditsPaletteData: array[0..47] of uint8_t;
-  lightPaletteData: array[0..47] of uint8_t;
-  presentPaletteData: array[0..767] of uint8_t;
-  menuPaletteData: array[0..47] of uint8_t;
-  gameoverPaletteData: array[0..47] of uint8_t;
-  sprOffsTbl: array[0..921] of uint8_t;
-  sprSizeTbl: array[0..921] of uint8_t;
-  scoreTbl: array[0..16] of uint16_t;
-  scoreSprLut: array[0..109] of uint8_t;
   objectAnimTbl: array[0..0] of uint8_p; { size not given in the C declaration }
   clubAnimTbl: array[0..3] of club_anim_t;
   playerAnimLut: array[0..31] of uint8_t;
@@ -131,7 +121,7 @@ begin
   if year < 1996 then { || t->tm_year + 1900 >= 2067 }
     Exit;
   video_clear;
-  g_sys.setScreenPalette(@creditsPaletteData[0], 0, 16, 6);
+  g_sys.setScreenPalette(@credits_palette_data[0], 0, 16, 6);
   offset := $960;
   video_draw_string(offset, 5, PChar('YEAAA > > >'));
   str := Copy(Format('MY GAME IS STILL WORKING IN %04d <<', [year]), 1, 63); { snprintf into char[64] }
@@ -151,7 +141,7 @@ procedure do_credits;
 var
   offset: Integer;
 begin
-  g_sys.setScreenPalette(@creditsPaletteData[0], 0, 16, 6);
+  g_sys.setScreenPalette(@credits_palette_data[0], 0, 16, 6);
   offset := $140;
   video_draw_string(offset, 1, PChar('CODER> DESIGNER AND ARTIST DIRECTOR>'));
   offset := offset + $230;
@@ -249,7 +239,7 @@ begin
       update_screen_img(ptrAdd(data, 768), 0);
       g_sys.fadeInPalette;
       Move(data^, palette[0], 256 * 3);
-      while fade_palettes(@presentPaletteData[0], @palette[0]) and (not g_sys.input.quit) do
+      while fade_palettes(@present_palette_data[0], @palette[0]) and (not g_sys.input.quit) do
       begin
         g_sys.setScreenPalette(@palette[0], 0, 256, 6);
         update_screen_img(ptrAdd(data, 768), 1);
@@ -300,7 +290,7 @@ begin
   if data <> nil then
   begin
     video_copy_img(data);
-    g_sys.setScreenPalette(@gameoverPaletteData[0], 0, 16, 6);
+    g_sys.setScreenPalette(@gameover_palette_data[0], 0, 16, 6);
     update_screen_img(r_res.background, 0);
     do_gameover_animation;
     g_sys.fadeOutPalette;
@@ -467,11 +457,11 @@ end;
 
 procedure game_run;
 var
-  levelNum: uint8_t;
+  level_num: uint8_t;
 begin
   video_init;
   video_convert_tiles(r_res.uniondat, r_res.unionlen);
-  g_vars.levelNum := uint8_t(g_options.start_level);
+  g_vars.level_num := uint8_t(g_options.start_level);
   do_programmed_in_1992_screen;
   if (not g_sys.input.space) and (not g_sys.input.quit) then
   begin
@@ -486,10 +476,10 @@ begin
   begin
     if True then
     begin
-      g_vars.playerLifes := 2;
-      g_vars.playerBonusLettersMask := 0;
-      g_vars.playerClubPower := 20;
-      g_vars.playerClubType := 0;
+      g_vars.player_lifes := 2;
+      g_vars.player_bonus_letters_mask := 0;
+      g_vars.player_club_power := 20;
+      g_vars.player_club_type := 0;
       if r_res.dos_demo then
       begin
         do_demo_screen;
@@ -504,15 +494,15 @@ begin
       end;
     end;
     repeat
-      levelNum := g_vars.levelNum;
-      if (g_vars.levelNum >= 8) and (g_vars.levelNum < 10) and False then { !g_vars.level_expert_flag }
+      level_num := g_vars.level_num;
+      if (g_vars.level_num >= 8) and (g_vars.level_num < 10) and False then { !g_vars.level_expert_flag }
       begin
         do_castle_screen;
         Break;
       end;
       do_level;
-      print_debug(DBG_GAME, 'previous level %d current %d', levelNum, g_vars.levelNum);
-    until not ((not r_res.dos_demo) and (g_vars.levelNum <> levelNum));
+      print_debug(DBG_GAME, 'previous level %d current %d', level_num, g_vars.level_num);
+    until not ((not r_res.dos_demo) and (g_vars.level_num <> level_num));
   end;
 end;
 

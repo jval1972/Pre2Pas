@@ -183,113 +183,113 @@ type
     end;
     input: vars_input_t;
 
-    levelNum: uint8_t;
+    level_num: uint8_t;
     score: uint32_t;
-    scoreExtraLife: uint16_t;
+    score_extra_life: uint16_t;
 
-    levelCompleteSecretsCount: uint16_t;
-    levelCompleteBonusesCount: uint16_t;
-    levelCurrentSecretsCount: uint16_t;
-    levelCurrentBonusesCount: uint16_t;
+    level_complete_secrets_count: uint16_t;
+    level_complete_bonuses_count: uint16_t;
+    level_current_secrets_count: uint16_t;
+    level_current_bonuses_count: uint16_t;
 
-    levelCompletedFlag: uint8_t;
-    restartLevelFlag: uint8_t;
+    level_completed_flag: uint8_t;
+    restart_level_flag: uint8_t;
 
-    levelDrawCounter: uint16_t;
+    level_draw_counter: uint16_t;
 
-    shakeScreenCounter: uint8_t;
-    shakeScreenVoffset: uint16_t;
+    shake_screen_counter: uint8_t;
+    shake_screen_voffset: uint16_t;
 
-    playerLifes: uint8_t;
-    playerEnergy: int8_t;
-    playerDeathFlag: uint8_t;
-    playerFlyingFlag: Boolean;
-    playerFlyingCounter: uint8_t;
-    playerFlyingAnimIndex: uint8_t;
-    playerBonusLettersMask: uint8_t;
-    playerUtensilsMask: uint8_t;
-    playerGravityFlag: uint8_t; { 0, 1 or 2 }
-    playerRunupCounter: uint8_t;
-    playerMovingCounter: uint8_t;
-    playerAnim0x40Flag: uint8_t;
-    playerAnim2Counter: uint8_t;
-    playerPrevYPos: int16_t;
-    playerBonusLettersBlinkingCounter: uint8_t;
-    playerNojumpCounter: uint8_t;
-    playerJumpingCounter: uint8_t;
-    playerActionCounter: uint8_t;
-    playerHitMonsterCounter: int16_t;
-    playerJumpMonsterFlag: uint8_t;
-    playerClubType: uint8_t;
-    playerClubPower: uint8_t;
-    playerClubPowerupDuration: uint8_t;
-    playerClubAnimDuration: uint8_t;
-    playerUsingClubFlag: Boolean;
-    playerUpdateCounter: uint16_t;
-    playerCurrentAnimType: uint8_t;
-    playerTileFlags: uint8_t;
+    player_lifes: uint8_t;
+    player_energy: int8_t;
+    player_death_flag: uint8_t;
+    player_flying_flag: Boolean;
+    player_flying_counter: uint8_t;
+    player_flying_anim_index: uint8_t;
+    player_bonus_letters_mask: uint8_t;
+    player_utensils_mask: uint8_t;
+    player_gravity_flag: uint8_t; { 0, 1 or 2 }
+    player_runup_counter: uint8_t;
+    player_moving_counter: uint8_t;
+    player_anim_0x40_flag: uint8_t;
+    player_anim2_counter: uint8_t;
+    player_prev_y_pos: int16_t;
+    player_bonus_letters_blinking_counter: uint8_t;
+    player_nojump_counter: uint8_t;
+    player_jumping_counter: uint8_t;
+    player_action_counter: uint8_t;
+    player_hit_monster_counter: int16_t;
+    player_jump_monster_flag: uint8_t;
+    player_club_type: uint8_t;
+    player_club_power: uint8_t;
+    player_club_powerup_duration: uint8_t;
+    player_club_anim_duration: uint8_t;
+    player_using_club_flag: Boolean;
+    player_update_counter: uint16_t;
+    player_current_anim_type: uint8_t;
+    player_tile_flags: uint8_t;
 
-    levelItemsCountTbl: array[0..139] of uint8_t; { bonuses and items collected in the level }
-    levelItemsTotalCount: uint8_t;
-    levelBonusesCountTbl: array[0..79] of uint8_t;
-    bonusEnergyCounter: int8_t;
+    level_items_count_tbl: array[0..139] of uint8_t; { bonuses and items collected in the level }
+    level_items_total_count: uint8_t;
+    level_bonuses_count_tbl: array[0..79] of uint8_t;
+    bonus_energy_counter: int8_t;
 
-    currentPlatformDx: int16_t;
-    currentPlatformDy: int16_t;
-    decorTile0Offset: uint16_t; { decor tile below the player }
+    current_platform_dx: int16_t;
+    current_platform_dy: int16_t;
+    decor_tile0_offset: uint16_t; { decor tile below the player }
 
-    flyTbl: array[0..19] of fly_t;
-    orbTbl: array[0..19] of orb_t; { spider webs }
-    currentHitObject: object_p;
-    objectsTbl: array[0..OBJECTS_COUNT - 1] of object_t;
+    fly_tbl: array[0..19] of fly_t;
+    orb_tbl: array[0..19] of orb_t; { spider webs }
+    current_hit_object: object_p;
+    objects_tbl: array[0..OBJECTS_COUNT - 1] of object_t;
 
-    levelXscrollCenterFlag: uint8_t;
-    levelYscrollCenterFlag: uint8_t;
-    levelForceXScrollFlag: uint8_t;
-    tilemapAdjustPlayerPosFlag: Boolean;
-    tilemapNoscrollFlag: uint8_t;
-    tilemapYscrollDiff: int16_t;
-    tilemapStartXPos: uint16_t;
-    tilemapStartYPos: uint16_t; { tilemap restart position }
-    tileAttr2Flags: uint8_t; { current tilemap tile types (eg. front) }
+    level_xscroll_center_flag: uint8_t;
+    level_yscroll_center_flag: uint8_t;
+    level_force_x_scroll_flag: uint8_t;
+    tilemap_adjust_player_pos_flag: Boolean;
+    tilemap_noscroll_flag: uint8_t;
+    tilemap_yscroll_diff: int16_t;
+    tilemap_start_x_pos: uint16_t;
+    tilemap_start_y_pos: uint16_t; { tilemap restart position }
+    tile_attr2_flags: uint8_t; { current tilemap tile types (eg. front) }
 
-    levelAnimatedTilesCounter: uint8_t; { animated tiles update counter }
-    levelAnimatedTilesCurrentTbl: uint8_p; { pointer to current tile_tbl }
-    tileTbl1: array[0..255] of uint8_t; { animated tile state 1 }
-    tileTbl2: array[0..255] of uint8_t; { animated tile state 2 }
-    tileTbl3: array[0..255] of uint8_t; { animated tile state 3 }
-    animatedTileFlagTbl: array[0..255] of uint8_t; { 1 if tile is animated }
+    level_animated_tiles_counter: uint8_t; { animated tiles update counter }
+    level_animated_tiles_current_tbl: uint8_p; { pointer to current tile_tbl }
+    tile_tbl1: array[0..255] of uint8_t; { animated tile state 1 }
+    tile_tbl2: array[0..255] of uint8_t; { animated tile state 2 }
+    tile_tbl3: array[0..255] of uint8_t; { animated tile state 3 }
+    animated_tile_flag_tbl: array[0..255] of uint8_t; { 1 if tile is animated }
 
-    columnsTilesBuf: array[0..255] of uint8_t;
+    columns_tiles_buf: array[0..255] of uint8_t;
 
     tilemap: record
       x, y: int16_t;
-      prevX, prevY: int16_t;
-      scrollDx, scrollDy: int8_t;
-      redrawFlag2: uint8_t; { tilemap needs redraw }
-      redrawFlag1: uint8_t; { force redraw even if tilemap origin did not change }
+      prev_x, prev_y: int16_t;
+      scroll_dx, scroll_dy: int8_t;
+      redraw_flag2: uint8_t; { tilemap needs redraw }
+      redraw_flag1: uint8_t; { force redraw even if tilemap origin did not change }
       h: uint8_t;
       size: uint16_t; { tilemap size h*256 }
     end;
     monster: record
-      currentObject: object_p;
-      type10Dist: uint8_t;
-      hitMask: uint8_t;
-      collideYDist: int16_t;
-      type0Hdir: uint8_t;
+      current_object: object_p;
+      type10_dist: uint8_t;
+      hit_mask: uint8_t;
+      collide_y_dist: int16_t;
+      type0_hdir: uint8_t;
     end;
     boss: record { gorilla }
-      drawCounter: uint16_t;
-      changeCounter: uint8_t;
+      draw_counter: uint16_t;
+      change_counter: uint8_t;
       x_velocity: int16_t;
       y_velocity: int16_t;
       hdir: Boolean; { facing to the right }
-      xDist: int16_t; { horizontal distance from player }
-      stateCounter: int16_t;
-      animNum: uint8_t;
-      prevAnim: uint8_p;
-      nextAnim: uint8_p;
-      currentAnim: uint8_p;
+      x_dist: int16_t; { horizontal distance from player }
+      state_counter: int16_t;
+      anim_num: uint8_t;
+      prev_anim: uint8_p;
+      next_anim: uint8_p;
+      current_anim: uint8_p;
       parts: array[0..4] of record
         x_pos: int16_t;
         y_pos: int16_t;
@@ -299,20 +299,20 @@ type
       obj2: object_p;
       obj3: object_p;
     end;
-    bossLevel5: record { tree }
+    boss_level5: record { tree }
       unk1: uint8_t;
       energy: uint8_t;
       state: uint8_t; { 3: boss dead }
-      spr103Pos: uint8_t;
-      spr106Pos: uint8_t;
+      spr103_pos: uint8_t;
+      spr106_pos: uint8_t;
       unk6: uint8_t;
-      tickCounter: uint8_t;
-      idleCounter: uint8_t;
-      leafTbl: array[0..4] of boss_level5_leaf_t;
+      tick_counter: uint8_t;
+      idle_counter: uint8_t;
+      leaf_tbl: array[0..4] of boss_level5_leaf_t;
     end;
-    bossLevel9: record { minotaur }
+    boss_level9: record { minotaur }
       energy: int16_t;
-      seqCounter: uint8_t;
+      seq_counter: uint8_t;
       hit_counter: uint8_t;
       seq: uint8_p;
       anim: PWord;
@@ -326,19 +326,19 @@ type
       value: uint16_t; { wind }
       counter: uint16_t;
       pattern: PWord;
-      randomTbl: array[0..255] of uint16_t;
+      random_tbl: array[0..255] of uint16_t;
     end;
     light: record
       state: uint8_t; { 1: lights off, 0: lights on }
-      paletteFlag1: uint8_t; { palette day time }
-      paletteFlag2: uint8_t; { palette night time }
-      paletteCounter: uint8_t;
+      palette_flag1: uint8_t; { palette day time }
+      palette_flag2: uint8_t; { palette night time }
+      palette_counter: uint8_t;
     end;
     panel: record
       score: uint32_t;
       lifes: uint8_t;
       energy: uint8_t;
-      bonusLettersMask: uint8_t;
+      bonus_letters_mask: uint8_t;
     end;
   end;
   vars_p = ^vars_t;

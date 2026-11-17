@@ -113,7 +113,7 @@ type
 
   level_monster_type6_t = packed record
     XRange: Byte;
-    Pos: PByte;
+    Pos: uint8_p;
   end;
   level_monster_type6_p = ^level_monster_type6_t;
 
@@ -135,7 +135,7 @@ type
     unkD: SmallInt;
     unkF: SmallInt;
     XStep: ShortInt;
-    XDist: Byte;
+    x_dist: Byte;
   end;
   level_monster_type9_p = ^level_monster_type9_t;
 
@@ -276,7 +276,7 @@ procedure res_init(const path: string; vgaSize: Integer);
 
 procedure res_fini;
 
-procedure load_leveldat(p: uint8_pa; level: level_p);
+procedure load_leveldat(p: uint8_p; level: level_p);
 
 function load_file(const filename: string): uint8_pa;
 
@@ -339,20 +339,20 @@ end;
 { ---- Helpers for the C macros and pointer operations ---- }
 
 { READ_LE_UINT16 }
-function readLeUint16(p: PByte): uint16_t;
+function readLeUint16(p: uint8_p): uint16_t;
 begin
   Result := uint16_t(uint8_pa(p)[0]) or (uint16_t(uint8_pa(p)[1]) shl 8);
 end;
 
 { READ_LE_UINT16(p); p += 2 }
-function takeU16(var p: PByte): uint16_t;
+function takeU16(var p: uint8_p): uint16_t;
 begin
   Result := readLeUint16(p);
   Inc(p, 2);
 end;
 
 { *p++ for a byte }
-function takeU8(var p: PByte): Byte;
+function takeU8(var p: uint8_p): Byte;
 begin
   Result := p^;
   Inc(p);
@@ -454,7 +454,7 @@ begin
   freeBuf(r_res.samples);
 end;
 
-procedure load_leveldat(p: uint8_pa; level: level_p);
+procedure load_leveldat(p: uint8_p; level: level_p);
 var
   i: Integer;
   gate: level_gate_p;
@@ -470,44 +470,44 @@ var
   plat: level_platform_p;
   total: Integer;
 begin
-  Move(p^, r_res.level.tile_attributes0, 256); p := @p[256];
-  Move(p^, r_res.level.tile_attributes1, 256); p := @p[256];
-  Move(p^, r_res.level.tile_attributes2, 256); p := @p[256];
-  r_res.level.scrolling_top := takeU16(PByte(p));
-  r_res.level.start_x_pos := takeU16(PByte(p));
-  r_res.level.start_y_pos := takeU16(PByte(p));
-  r_res.level.tilemap_w := takeU16(PByte(p));
-  r_res.level.scrolling_mask := takeU8(PByte(p));
+  Move(p^, r_res.level.tile_attributes0, 256); Inc(p, 256);
+  Move(p^, r_res.level.tile_attributes1, 256); Inc(p, 256);
+  Move(p^, r_res.level.tile_attributes2, 256); Inc(p, 256);
+  r_res.level.scrolling_top := takeU16(p);
+  r_res.level.start_x_pos := takeU16(p);
+  r_res.level.start_y_pos := takeU16(p);
+  r_res.level.tilemap_w := takeU16(p);
+  r_res.level.scrolling_mask := takeU8(p);
   for i := 0 to 255 do
   begin
-    r_res.level.front_tiles_lut[i] := takeU16(PByte(p));
+    r_res.level.front_tiles_lut[i] := takeU16(p);
   end;
   for i := 0 to MAX_LEVEL_GATES - 1 do
   begin
     gate := @r_res.level.gates_tbl[i];
-    gate^.enter_pos := takeU16(PByte(p));
-    gate^.tilemap_pos := takeU16(PByte(p));
-    gate^.dst_pos := takeU16(PByte(p));
-    gate^.scroll_flag := takeU8(PByte(p));
+    gate^.enter_pos := takeU16(p);
+    gate^.tilemap_pos := takeU16(p);
+    gate^.dst_pos := takeU16(p);
+    gate^.scroll_flag := takeU8(p);
   end;
   for i := 0 to MAX_LEVEL_COLUMNS - 1 do
   begin
     column := @r_res.level.columns_tbl[i];
-    column^.tilemap_pos := takeU16(PByte(p));
-    column^.w := takeU8(PByte(p));
-    column^.h := takeU8(PByte(p));
-    column^.trigger_pos := takeU16(PByte(p));
-    column^.tiles_offset_buf := takeU16(PByte(p));
-    column^.y_target := takeU8(PByte(p));
-    column^.unk9 := takeU8(PByte(p));
+    column^.tilemap_pos := takeU16(p);
+    column^.w := takeU8(p);
+    column^.h := takeU8(p);
+    column^.trigger_pos := takeU16(p);
+    column^.tiles_offset_buf := takeU16(p);
+    column^.y_target := takeU8(p);
+    column^.unk9 := takeU8(p);
   end;
-  monsterAttr := p;
+  monsterAttr := uint8_pa(p);
   monsters_count := 0;
-  while p[0] < 50 do
+  while p^ < 50 do
   begin
-    len := p[0];
-    type_ := p[1] and $7F;
-    spr_num := readLeUint16(@p[2]);
+    len := uint8_pa(p)[0];
+    type_ := uint8_pa(p)[1] and $7F;
+    spr_num := readLeUint16(@uint8_pa(p)[2]);
     print_debug(DBG_RESOURCE, 'monster %d len %d type %d spr %d', [monsters_count, len, type_, spr_num]);
     Assert(monsters_count < MAX_LEVEL_MONSTERS);
     m := @r_res.level.monsters_tbl[monsters_count];
@@ -584,7 +584,7 @@ begin
           m^.type9.unkD := readLeUint16(@uint8_pa(p)[$D]);
           m^.type9.unkF := readLeUint16(@uint8_pa(p)[$F]);
           m^.type9.xStep := uint8_pa(p)[$11];
-          m^.type9.xDist := uint8_pa(p)[$12];
+          m^.type9.x_dist := uint8_pa(p)[$12];
         end;
       10: { come out of the ground }
         begin
@@ -620,7 +620,8 @@ begin
     bonus^.count := takeU8(p);
     bonus^.pos := takeU16(p);
   end;
-  Move(p^, r_res.level.tile_attributes3, 256); Inc(p, 256);
+  Move(p^, r_res.level.tile_attributes3, 256);
+  Inc(p, 256);
   for i := 0 to MAX_LEVEL_ITEMS - 1 do
   begin
     item := @r_res.level.items_tbl[i];
