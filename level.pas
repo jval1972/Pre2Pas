@@ -144,34 +144,39 @@ begin
 end;
 
 procedure load_level_data_init_transparent_tiles;
+var
+  tiles_offset, tiles_count: integer;
+  count: integer;
+  tiledat: uint8_pa;
+  i, j: integer;
+  num: uint8_t;
+  mask_opaque: uint8_t;
+  mask_transparent: uint8_t;
 begin
-  const int tiles_offset := g_vars.tilemap.size + 512;
-  const int tiles_count := (g_res.levellen - tiles_offset) / 128;
-  count := 1: integer;
+  tiles_offset := g_vars.tilemap.size + 512;
+  tiles_count := (g_res.levellen - tiles_offset) div 128;
+  count := 1;
   for i := 0 to tiles_count - 1 do
   begin
-    const uint8_t num := i;
-    const uint8_t *tiledat := g_res.leveldat + tiles_offset + num * 128;
-    uint8_t mask_opaque := $FF;
-    uint8_t mask_transparent := 0;
+    num := i;
+    tiledat := @g_res.leveldat[tiles_offset + num * 128];
+    mask_opaque := $FF;
+    mask_transparent := 0;
     for j := 0 to 127 {128 - 1} do
     begin
       mask_opaque := mask_opaque and tiledat[j];
       mask_transparent := mask_transparent or tiledat[j];
     end;
     if mask_transparent = 0 then
+    else if mask_opaque = $FF then
+      g_vars.tilemap.redraw_flag2 := 1
+    else
     begin
-      end
-  else if mask_opaque = $FF then
-  begin
-    g_vars.tilemap.redraw_flag2 := 1;
-  end;
-  else
-  begin
-    Inc(count); 
+      Inc(count);
       g_vars.tilemap.redraw_flag2 := 1;
     end;
   end;
+  print_debug(DBG_GAME, 'load_level_data_init_transparent_tiles() count = %d', [count]);
 end;
 
 procedure load_level_data_fix_items_spr_num;
