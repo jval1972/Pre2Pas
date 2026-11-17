@@ -94,12 +94,10 @@ begin
     Result := 0;
 end;
 
-procedure level_set_tile(uint16_t offset, uint8_t tile_num);
+procedure level_set_tile(offset: uint16_t; tile_num: uint8_t);
 begin
-  if (level_check_tilemap_offset(offset)) then
-  begin
+  if level_check_tilemap_offset(offset) then
     g_res.leveldat[offset] := tile_num;
-  end;
 end;
 
 procedure load_level_data_init_animated_tiles;
