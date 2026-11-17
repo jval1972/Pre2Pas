@@ -8,7 +8,7 @@ procedure level_player_death_animation;
 implementation
 
 uses
-  util, io, gamedefs;
+  util, quicksort, io, gamedefs, resources;
 
 var
   _score_8_digits: Boolean := true; (* maximum score 99.999.999 *)
@@ -254,40 +254,49 @@ begin
   g_vars.level_complete_secrets_count := count;
 end;
 
-static int compare_level_item_x_pos(const void *item1, const void *item2)
+function compare_level_item_x_pos(item1, item2: Pointer): Integer;
 begin
-  return ((const struct level_item_t *)item1).x_pos < ((const struct level_item_t *)item2).x_pos;
+  Result := level_item_p(item2).x_pos - level_item_p(item1).x_pos;
 end;
 
 procedure load_level_data_init_password_items;
+var
+  i, j, count: integer;
+  items_ptr_tbl: array[0..MAX_LEVEL_ITEMS - 1] of level_item_p;
+  item: level_item_p;
+  num: uint16_t;
+  r: uint16_t;
 begin
-  struct level_item_t *items_ptr_tbl[MAX_LEVEL_ITEMS];
-  count := 0: integer;
+  count := 0;
   for i := 0 to MAX_LEVEL_ITEMS - 1 do
   begin
-    struct level_item_t *item := @g_res.level.items_tbl[i];
-    const uint16_t num := item.spr_num - 283;
-    if (num > 15) then (* not 0-9A-F *)
-    begin
+    item := @g_res.level.items_tbl[i];
+    num := item.spr_num - 283;
+    if num > 15 then (* not 0-9A-F *)
       continue;
-    end;
-    Inc(items_ptr_tbl[count); ] := item;
+    items_ptr_tbl[count] := item;
+    Inc(count);
   end;
-  if (count = 0) or ((count) and (3) <> 0) then
-  begin
+  if (count = 0) or (count and 3 <> 0) then
     exit;
-  end;
-  qsort(items_ptr_tbl, count, sizeof(struct level_item_t *), compare_level_item_x_pos);
+
+  myqsort(items_ptr_tbl, count, sizeof(struct level_item_p), compare_level_item_x_pos);
+
   (* level password *)
-  const uint16_t r := random_get_number3(g_vars.level_num + (_expert ? 10 : 0));
-  for (int j := 0; j < count; j +:= 4) do
+  if _expert then
+    r := random_get_number3(g_vars.level_num + 10)
+  else
+    r := random_get_number3(g_vars.level_num);
+
+  j := 0;
+  while j < count do
   begin
     for i := 0 to 3 {4 - 1} do
     begin
-      struct level_item_t *item := items_ptr_tbl[j + i];
-      const int num := r shr ((3 - i) * 4);
-      item.spr_num := 283 + (num) and (15);
+      item := items_ptr_tbl[j + i];
+      item.spr_num := 283 + (r shr ((3 - i) * 4)) and 15;
     end;
+    j := j + 4;
   end;
 end;
 
