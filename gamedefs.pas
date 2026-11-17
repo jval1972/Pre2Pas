@@ -314,8 +314,8 @@ type
       energy: int16_t;
       seq_counter: uint8_t;
       hit_counter: uint8_t;
-      seq: uint8_p;
-      anim: PWord;
+      seq: uint8_pa;
+      anim: uint16_pa;
     end;
     current_bonus: record { bonus added }
       x_pos: int16_t;
