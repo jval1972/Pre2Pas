@@ -301,30 +301,39 @@ begin
 end;
 
 procedure load_level_data_init_columns;
+var
+  i, w, h: integer;
+  p: uint8_pa;
+  column: level_column_p;
+  offset: uint16_t;
 begin
-  uint8_t *p := g_vars.columns_tiles_buf;
+  p := g_vars.columns_tiles_buf;
   for i := 0 to MAX_LEVEL_COLUMNS - 1 do
   begin
-    struct level_column_t *column := @g_res.level.columns_tbl[i];
+    column := @g_res.level.columns_tbl[i];
     if column.tilemap_pos = $FFFF then
-    begin
       continue;
-    end;
-    uint16_t offset := column.tilemap_pos - (column.y_target shl 8);
-    const int h := column.y_target + column.h;
-    const int w := column.w;
-    WRITE_LE_UINT16(p, offset); p +:= 2;
-    *p++:= h;
-    *p++:= w;
+
+    offset := column.tilemap_pos - (column.y_target shl 8);
+    h := column.y_target + column.h;
+    w := column.w;
+    WRITE_LE_UINT16(@p[0], offset);
+    p := @p[2];
+    p[0] := h;
+    p := @p[1];
+    p[0] := w;
+    p := @p[1];
     for y := 0 to h - 1 do
     begin
-      memcpy(p, g_res.leveldat + offset, w); p +:= w;
+      memcpy(p, g_res.leveldat + offset, w);
+      p := @p[w];
       offset := offset + $100;
     end;
-    column.tiles_offset_buf := p - g_vars.columns_tiles_buf - w;
+    column.tiles_offset_buf := @p[-g_vars.columns_tiles_buf - w];
   end;
-  WRITE_LE_UINT16(p, $FFFF); p +:= 2;
-  assert(p - g_vars.columns_tiles_buf <= sizeof(g_vars.columns_tiles_buf));
+  WRITE_LE_UINT16(@p[0], $FFFF);
+  p := @p[2];
+  assert(CPOINTER(p) - CPOINTER(g_vars.columns_tiles_buf) <= SizeOf(g_vars.columns_tiles_buf));
 end;
 
 procedure level_reset_columns_tiles;
