@@ -11,7 +11,7 @@ var
   _score_8_digits: Boolean := true; (* maximum score 99.999.999 *)
   _demo_inputs: Boolean := false;
   _expert: Boolean := true;
-  bool _redraw_panel: Boolean := true;
+  _redraw_panel: Boolean := true;
   _undefined: Boolean := $55AA;
 
 procedure level_completed_bonuses_animation;
