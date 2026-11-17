@@ -1,20 +1,24 @@
+unit sys_h;
 
-#ifndef SYS_H__
-#define SYS_H__
+interface
 
-#include 'intern.h'
+uses
+  basetypes;
 
-#define INPUT_DIRECTION_LEFT  (1 shl 0)
-#define INPUT_DIRECTION_RIGHT (1 shl 1)
-#define INPUT_DIRECTION_UP    (1 shl 2)
-#define INPUT_DIRECTION_DOWN  (1 shl 3)
+const
+  INPUT_DIRECTION_LEFT = 1 shl 0;
+  INPUT_DIRECTION_RIGHT = 1 shl 1;
+  INPUT_DIRECTION_UP = 1 shl 2;
+  INPUT_DIRECTION_DOWN = 1 shl 3;
 
-#define SYS_AUDIO_FREQ 22050
+const
+  SYS_AUDIO_FREQ = 22050;
 
-#define RENDER_SPR_GAME  0 (* player sprites *)
-#define RENDER_SPR_LEVEL 1 (* level sprites *)
-#define RENDER_SPR_FG    2 (* foreground tiles *)
-#define RENDER_SPR_COUNT 3
+const
+  RENDER_SPR_GAME = 0;  (* player sprites *)
+  RENDER_SPR_LEVEL = 1; (* level sprites *)
+  RENDER_SPR_FG = 2;    (* foreground tiles *)
+  RENDER_SPR_COUNT = 3;
 
 type
   input_t = packed record
@@ -28,51 +32,53 @@ type
   end;
   input_p = ^input_t;
 
-typedef void (sys_audio_cb^)(void *, uint8_t *data, int len);
+type
+  sys_audio_cb_proc = procedure (p: pointer; data: uint8_pa; len: integer);
 
-struct sys_rect_t
-begin
-  x, y: integer;
-  w, h: integer;
-end;
-
-enum sys_transition_e
-begin
-  TRANSITION_SQUARE,
-  TRANSITION_CURTAIN
-end;
-
-struct sys_t
-begin
-  struct input_t  input;
-procedure (init^);
-procedure (fini^);
-procedure (set_screen_size^)(int w, int h, const char *caption, int scale, const char *filter, bool fullscreen);
-procedure (set_screen_palette^)(const uint8_t *colors, int offset, int count, int depth);
-procedure (set_palette_amiga^)(const uint16_t *colors, int offset);
-procedure (set_copper_bars^)(const uint16_t *data);
-procedure (set_palette_color^)(int i, const uint8_t *colors);
-procedure (fade_in_palette^);
-procedure (fade_out_palette^);
-procedure (copy_bitmap^)(const uint8_t *p, int w, int h);
-procedure (update_screen^);
-procedure (shake_screen^)(int dx, int dy);
-procedure (transition_screen^)(enum sys_transition_e type, bool open);
-procedure (process_events^);
-procedure (sleep^)(int duration);
-  uint32_t  (get_timestamp^);
-procedure (start_audio^)(sys_audio_cb callback, void *param);
-procedure (stop_audio^);
-procedure (lock_audio^);
-procedure (unlock_audio^);
-procedure (render_load_sprites^)(int spr_type, int count, const struct sys_rect_t *r, const uint8_t *data, int w, int h, uint8_t color_key, bool update_pal);
-procedure (render_unload_sprites^)(int spr_type);
-procedure (render_add_sprite^)(int spr_type, int frame, int x, int y, int xflip);
-procedure (render_clear_sprites^);
-procedure (render_set_sprites_clipping_rect^)(int x, int y, int w, int h);
-procedure (print_log^)(FILE *fp, const char *s);
+type
+  sys_rect_t = record
+    x, y: integer;
+    w, h: integer;
   end;
+  sys_rect_p = ^sys_rect_t;
 
-extern struct sys_t g_sys;
+  sys_transition_e = (
+    TRANSITION_SQUARE,
+    TRANSITION_CURTAIN
+  );
 
-{$ENDIF} (* SYS_H__ *)
+type
+  sys_t = record
+    input: input_t;
+    init: procedure;
+    fini: procedure;
+    set_screen_size: procedure (w, h: integer; const caption: string; scale: integer; const filter: string; fullscreen: Boolean);
+    set_screen_palette: procedure (const colors: uint8_pa; offset, count, depth: integer);
+    set_palette_amiga: procedure (const colors: uint16_pa; offset: integer);
+    set_copper_bars: procedure (const data: uint16_pa);
+    set_palette_color: procedure (i: integer; const colors: uint8_pa);
+    fade_in_palette: procedure;
+    fade_out_palette: procedure;
+    copy_bitmap: procedure (const p: uint8_pa; w, h: integer);
+    update_screen: procedure;
+    shake_screen: procedure (dx, dy: integer);
+    transition_screen: procedure (ttype: sys_transition_e; open: Boolean);
+    process_events: procedure;
+    sleep: procedure (duration: integer);
+    get_timestamp: function: uint32_t;
+    start_audio: procedure (callback: sys_audio_cb_proc; param: pointer);
+    stop_audio: procedure;
+    lock_audio: procedure;
+    unlock_audio: procedure;
+    render_load_sprites: procedure (spr_type, count: integer; const r: sys_rect_p; const data: uint8_pa; w, h: integer; color_key: uint8_t; update_pal: Boolean);
+    render_unload_sprites: procedure (spr_type: integer);
+    render_add_sprite: procedure (spr_type, frame, x, y, xflip: integer);
+    render_clear_sprites: procedure;
+    render_set_sprites_clipping_rect: procedure (x, y, w, h: integer);
+    print_log: procedure (var fp: file; const s: string);
+  end;
+  sys_p = ^sys_t;
+
+implementation
+
+end.
