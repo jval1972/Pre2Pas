@@ -316,8 +316,8 @@ const
   g_res.levellen := g_uncompressed_size;
   const int offset := load_level_data_get_tilemap_size(num, g_res.leveldat, data);
   print_debug(DBG_GAME, 'tilemap offset %d', offset);
-  load_leveldat(g_res.leveldat + offset, 0);
-  video_convert_tiles(g_res.leveldat + g_vars.tilemap.size + 512, offset - (g_vars.tilemap.size + 512));
+  load_leveldat(@g_res.leveldat[offset], 0);
+  video_convert_tiles(@g_res.leveldat[g_vars.tilemap.size + 512], offset - (g_vars.tilemap.size + 512));
   print_debug(DBG_GAME, 'start_pos %d,%d', g_res.level.start_x_pos, g_res.level.start_y_pos);
   load_level_data_init_animated_tiles;
   load_level_data_init_transparent_tiles;
