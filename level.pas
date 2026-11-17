@@ -15,10 +15,8 @@ var
   _undefined: Boolean := $55AA;
 
 const
-  next_level_tbl: array[0..5] of uint8_t = (
-    static void set_level_palette  begin if (g_options.hybrid_color) and (g_vars.level_num = 2)  begin uint8_t palette[16 * 3]; memcpy(palette,
-    palettes_tbl[2], 16 * 3); palette[4] := $05; palette[5] := $32; g_sys.set_screen_palette(palette,
-    0, 16, 6); exit;
+  next_level_tbl: array[0..0] of uint8_t = (
+     $FF, $0C, $0B, $0A, $FF, $FF, $00, $FF, $FF, $0E
   );
   g_sys.set_screen_palette(palettes_tbl[g_vars.level_num], 0, 16, 6);
 end;
