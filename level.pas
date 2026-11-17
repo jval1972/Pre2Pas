@@ -180,23 +180,23 @@ begin
 end;
 
 procedure load_level_data_fix_items_spr_num;
+var
+  i: integer;
+  offset: int16_t;
+  num: uint16_t;
 begin
-  const int16_t offset := g_res.level.items_spr_num_offset;
+  offset := g_res.level.items_spr_num_offset;
   for i := 0 to MAX_LEVEL_ITEMS - 1 do
   begin
-    const uint16_t num := g_res.level.items_tbl[i].spr_num;
+    num := g_res.level.items_tbl[i].spr_num;
     if num <> $FFFF then
-    begin
       g_res.level.items_tbl[i].spr_num := num - offset + 53;
-    end;
   end;
   for i := 0 to MAX_LEVEL_PLATFORMS - 1 do
   begin
-    const uint16_t num := g_res.level.platforms_tbl[i].spr_num;
+    num := g_res.level.platforms_tbl[i].spr_num;
     if num <> $FFFF then
-    begin
       g_res.level.platforms_tbl[i].spr_num := num - offset + 53;
-    end;
   end;
 end;
 
