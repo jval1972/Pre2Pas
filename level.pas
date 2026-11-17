@@ -7,6 +7,9 @@ procedure level_player_death_animation;
 
 implementation
 
+uses
+  util;
+
 var
   _score_8_digits: Boolean := true; (* maximum score 99.999.999 *)
   _demo_inputs: Boolean := false;
@@ -34,34 +37,38 @@ begin
   g_sys.set_screen_palette(palettes_tbl[g_vars.level_num], 0, 16, 6);
 end;
 
-static int load_level_data_get_tilemap_size(int num, const uint8_t *lev, const uint8_t *uni)
 const
   level_height_tbl: array[0..15] of uint8_t = (
     $31, $68, $31, $2D, $80, $80, $80, $56, $6E, $0C, $18, $33, $33, $26, $AD,
     $54
   );
+
+function load_level_data_get_tilemap_size(num: integer; const lev, uni: uint8_pa): integer;
+var
+  i, tilemap_size, offset: integer;
+  x: uint16_t;
 begin
   g_vars.tilemap.h := level_height_tbl[num];
-  const int tilemap_size := level_height_tbl[num] shl 8;
+  tilemap_size := level_height_tbl[num] shl 8;
   g_vars.tilemap.size := tilemap_size;
-  offset := 0: integer;
-  for (int i := 0; i < 512; i +:= 2) do
+  offset := 0:
+  for i := 0 to 511 do
   begin
-    const uint16_t num := READ_LE_UINT16(lev + tilemap_size + i);
-    if num = $FFFF then
-    begin
+    if Odd(i) then
       continue;
-    end;
-    if num < $100 then
-    begin
+
+    x := READ_LE_UINT16(@lev[tilemap_size + i]);
+    if x = $FFFF then
+      continue;
+
+    if x < $100 then
       offset := offset + 128;
+    else
+    begin
+      (* 'UNION' tile *)
     end;
-  else
-  begin
-    (* 'UNION' tile *)
   end;
-end;
-  return tilemap_size + 512 + offset;
+  result := tilemap_size + 512 + offset;
 end;
 
 static bool level_check_tilemap_offset(uint16_t offset)
