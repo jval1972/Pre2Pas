@@ -177,7 +177,7 @@ type
   vars_t = packed record
     starttime: uint32_t;
     timestamp: uint32_t;
-    random: record
+    randomizer: record
       a, b, c: uint8_t;
       d, e: uint16_t;
     end;

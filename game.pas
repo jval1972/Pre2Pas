@@ -387,25 +387,25 @@ end;
 
 procedure random_reset;
 begin
-  g_vars.random.a := 5;
-  g_vars.random.b := 34;
-  g_vars.random.c := 134;
-  g_vars.random.d := 58765;
+  g_vars.randomizer.a := 5;
+  g_vars.randomizer.b := 34;
+  g_vars.randomizer.c := 134;
+  g_vars.randomizer.d := 58765;
 end;
 
 function random_get_number: uint8_t;
 begin
-  g_vars.random.d := g_vars.random.d + g_vars.random.a;
-  g_vars.random.a := g_vars.random.a + 3 + (g_vars.random.d shr 8);
+  g_vars.randomizer.d := g_vars.randomizer.d + g_vars.randomizer.a;
+  g_vars.randomizer.a := g_vars.randomizer.a + 3 + (g_vars.randomizer.d shr 8);
 
-  g_vars.random.b := g_vars.random.b + g_vars.random.c;
-  g_vars.random.b := g_vars.random.b * 2;
-  g_vars.random.b := g_vars.random.b + g_vars.random.a;
+  g_vars.randomizer.b := g_vars.randomizer.b + g_vars.randomizer.c;
+  g_vars.randomizer.b := g_vars.randomizer.b * 2;
+  g_vars.randomizer.b := g_vars.randomizer.b + g_vars.randomizer.a;
 
-  g_vars.random.c := g_vars.random.c xor g_vars.random.a;
-  g_vars.random.c := g_vars.random.c xor g_vars.random.b;
+  g_vars.randomizer.c := g_vars.randomizer.c xor g_vars.randomizer.a;
+  g_vars.randomizer.c := g_vars.randomizer.c xor g_vars.randomizer.b;
 
-  Result := g_vars.random.b;
+  Result := g_vars.randomizer.b;
 end;
 
 function ror16(x: uint16_t; c: Integer): uint16_t;
@@ -417,9 +417,9 @@ function random_get_number2: uint16_t;
 var
   x: uint16_t;
 begin
-  x := uint16_t(g_vars.random.e + $9248);
-  g_vars.random.e := ror16(x, 3);
-  Result := g_vars.random.e;
+  x := uint16_t(g_vars.randomizer.e + $9248);
+  g_vars.randomizer.e := ror16(x, 3);
+  Result := g_vars.randomizer.e;
 end;
 
 function rol16(x: uint16_t; c: Integer): uint16_t;
@@ -450,8 +450,8 @@ begin
     do_present_screen;
   end;
   g_sys.renderSetSpritesClippingRect(0, 0, TILEMAP_SCREEN_W, TILEMAP_SCREEN_H);
-  g_vars.random.e := $1234;
   g_vars.starttime := g_sys.getTimestamp();
+  g_vars.randomizer.e := $1234;
   while not g_sys.input.quit do
   begin
     if True then
