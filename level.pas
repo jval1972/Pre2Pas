@@ -35,8 +35,12 @@ begin
 end;
 
 static int load_level_data_get_tilemap_size(int num, const uint8_t *lev, const uint8_t *uni)
+const
+  level_height_tbl: array[0..15] of uint8_t = (
+    $31, $68, $31, $2D, $80, $80, $80, $56, $6E, $0C, $18, $33, $33, $26, $AD,
+    $54
+  );
 begin
-  static const uint8_t level_height_tbl[] :=  begin  $31, $68, $31, $2D, $80, $80, $80, $56, $6E, $0C, $18, $33, $33, $26, $AD, $54  end;
   g_vars.tilemap.h := level_height_tbl[num];
   const int tilemap_size := level_height_tbl[num] shl 8;
   g_vars.tilemap.size := tilemap_size;
