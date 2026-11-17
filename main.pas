@@ -1,11 +1,4 @@
-
-#include <getopt.h>
-#include <sys/stat.h>
-#include 'sys.h'
-#include 'mixer.h'
-#include 'util.h'
-
-struct options_t g_options;
+unit main;
 
 static const char *DEFAULT_DATA_PATH := '.';
 
