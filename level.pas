@@ -86,13 +86,12 @@ begin
   Result := True;
 end;
 
-uint8_t level_get_tile(uint16_t offset)
+function level_get_tile(offset: uint16_t): uint8_t;
 begin
-  if (level_check_tilemap_offset(offset)) then
-  begin
-    return g_res.leveldat[offset];
-  end;
-  return 0;
+  if level_check_tilemap_offset(offset) then
+    Result := g_res.leveldat[offset]
+  else
+    Result := 0;
 end;
 
 procedure level_set_tile(uint16_t offset, uint8_t tile_num);
