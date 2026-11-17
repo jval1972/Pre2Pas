@@ -20,26 +20,6 @@ var
   { EXPORT_SYMBOL struct game_t game_p2 }
   gameP2: game_t;
 
-  { staticres.c data: defined outside this file, zero-initialised here }
-  objectAnimTbl: array[0..0] of uint8_p; { size not given in the C declaration }
-  clubAnimTbl: array[0..3] of club_anim_t;
-  playerAnimLut: array[0..31] of uint8_t;
-  playerFlyingAnimData: array[0..99] of uint8_t;
-  vscrollOffsetsData: array[0..131] of uint8_t;
-  cosTbl: array[0..255] of uint8_t;
-  sinTbl: array[0..255] of uint8_t;
-  monsterSprTbl: array[0..47] of uint16_t;
-  monsterAnimTbl: array[0..1099] of uint8_t;
-  bossMinotaurSeqData: array[0..85] of uint8_t;
-  bossGorillaData: array[0..189] of uint16_t;
-  bossGorillaSprTbl: array[0..137] of uint16_t;
-  snowPattern1Data: array[0..0] of uint16_t;
-  snowPattern2Data: array[0..9] of uint16_t;
-  demoAnimData: array[0..25] of uint8_t;
-  gameoverAnim1Data: array[0..17] of uint8_t;
-  gameoverAnim2Data: array[0..33] of uint8_t;
-  gameoverAnim3Data: array[0..19] of uint8_t;
-
 const
   { JOYSTICK palette data from game.c }
   joystickPaletteData: array[0..47] of uint8_t = (
