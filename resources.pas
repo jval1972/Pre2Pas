@@ -269,7 +269,7 @@ type
   resource_p = ^resource_t;
 
 var
-  r_res: resource_t;
+  g_res: resource_t;
   g_uncompressed_size: Integer;
 
 procedure res_init(const path: string; vgaSize: Integer);
@@ -396,7 +396,7 @@ var
 begin
   if fopenNocase(datapath, 'JOYSTICK.SQZ', fp) then
   begin
-    r_res.dos_demo := True;
+    g_res.dos_demo := True;
   end;
 end;
 
@@ -406,52 +406,52 @@ begin
 
   detectDosDemo;
 
-  r_res.maps := load_file('MAP.SQZ');
-  r_res.motif := load_file('MOTIF.SQZ');
-  r_res.allfonts := load_file('ALLFONTS.SQZ');
-  r_res.sprites := load_file('SPRITES.SQZ');
-  r_res.frontdat := load_file('FRONT.SQZ');
-  r_res.frontlen := g_uncompressed_size;
-  r_res.uniondat := load_file('UNION.SQZ');
-  r_res.unionlen := g_uncompressed_size;
-  r_res.keyb := load_file('KEYB.SQZ');
-  r_res.keyblen := g_uncompressed_size;
+  g_res.maps := load_file('MAP.SQZ');
+  g_res.motif := load_file('MOTIF.SQZ');
+  g_res.allfonts := load_file('ALLFONTS.SQZ');
+  g_res.sprites := load_file('SPRITES.SQZ');
+  g_res.frontdat := load_file('FRONT.SQZ');
+  g_res.frontlen := g_uncompressed_size;
+  g_res.uniondat := load_file('UNION.SQZ');
+  g_res.unionlen := g_uncompressed_size;
+  g_res.keyb := load_file('KEYB.SQZ');
+  g_res.keyblen := g_uncompressed_size;
 
-  r_res.vga := allocBuf(vgaSize);
-  if r_res.vga = nil then
+  g_res.vga := allocBuf(vgaSize);
+  if g_res.vga = nil then
   begin
     print_error('Failed to allocate vga buffer, %d bytes', [vgaSize]);
   end;
 
-  r_res.background := allocBuf(BACKGROUND_SIZE);
-  if r_res.background = nil then
+  g_res.background := allocBuf(BACKGROUND_SIZE);
+  if g_res.background = nil then
   begin
     print_error('Failed to allocate background buffer, %d bytes', [BACKGROUND_SIZE]);
   end;
 
-  if not r_res.dos_demo then
+  if not g_res.dos_demo then
   begin
-    r_res.samples := load_file('SAMPLE.SQZ');
+    g_res.samples := load_file('SAMPLE.SQZ');
   end;
 
-  r_res.spr_monsters_offset := 312;
-  if r_res.dos_demo then
-    r_res.spr_monsters_count := 446
+  g_res.spr_monsters_offset := 312;
+  if g_res.dos_demo then
+    g_res.spr_monsters_count := 446
   else
-    r_res.spr_monsters_count := 461;
+    g_res.spr_monsters_count := 461;
 end;
 
 procedure res_fini;
 begin
-  freeBuf(r_res.maps);
-  freeBuf(r_res.motif);
-  freeBuf(r_res.allfonts);
-  freeBuf(r_res.sprites);
-  freeBuf(r_res.frontdat);
-  freeBuf(r_res.uniondat);
-  freeBuf(r_res.vga);
-  freeBuf(r_res.background);
-  freeBuf(r_res.samples);
+  freeBuf(g_res.maps);
+  freeBuf(g_res.motif);
+  freeBuf(g_res.allfonts);
+  freeBuf(g_res.sprites);
+  freeBuf(g_res.frontdat);
+  freeBuf(g_res.uniondat);
+  freeBuf(g_res.vga);
+  freeBuf(g_res.background);
+  freeBuf(g_res.samples);
 end;
 
 procedure load_leveldat(p: uint8_p; level: level_p);
@@ -470,21 +470,21 @@ var
   plat: level_platform_p;
   total: Integer;
 begin
-  Move(p^, r_res.level.tile_attributes0, 256); Inc(p, 256);
-  Move(p^, r_res.level.tile_attributes1, 256); Inc(p, 256);
-  Move(p^, r_res.level.tile_attributes2, 256); Inc(p, 256);
-  r_res.level.scrolling_top := takeU16(p);
-  r_res.level.start_x_pos := takeU16(p);
-  r_res.level.start_y_pos := takeU16(p);
-  r_res.level.tilemap_w := takeU16(p);
-  r_res.level.scrolling_mask := takeU8(p);
+  Move(p^, g_res.level.tile_attributes0, 256); Inc(p, 256);
+  Move(p^, g_res.level.tile_attributes1, 256); Inc(p, 256);
+  Move(p^, g_res.level.tile_attributes2, 256); Inc(p, 256);
+  g_res.level.scrolling_top := takeU16(p);
+  g_res.level.start_x_pos := takeU16(p);
+  g_res.level.start_y_pos := takeU16(p);
+  g_res.level.tilemap_w := takeU16(p);
+  g_res.level.scrolling_mask := takeU8(p);
   for i := 0 to 255 do
   begin
-    r_res.level.front_tiles_lut[i] := takeU16(p);
+    g_res.level.front_tiles_lut[i] := takeU16(p);
   end;
   for i := 0 to MAX_LEVEL_GATES - 1 do
   begin
-    gate := @r_res.level.gates_tbl[i];
+    gate := @g_res.level.gates_tbl[i];
     gate^.enter_pos := takeU16(p);
     gate^.tilemap_pos := takeU16(p);
     gate^.dst_pos := takeU16(p);
@@ -492,7 +492,7 @@ begin
   end;
   for i := 0 to MAX_LEVEL_COLUMNS - 1 do
   begin
-    column := @r_res.level.columns_tbl[i];
+    column := @g_res.level.columns_tbl[i];
     column^.tilemap_pos := takeU16(p);
     column^.w := takeU8(p);
     column^.h := takeU8(p);
@@ -510,7 +510,7 @@ begin
     spr_num := readLeUint16(@uint8_pa(p)[2]);
     print_debug(DBG_RESOURCE, 'monster %d len %d type %d spr %d', [monsters_count, len, type_, spr_num]);
     Assert(monsters_count < MAX_LEVEL_MONSTERS);
-    m := @r_res.level.monsters_tbl[monsters_count];
+    m := @g_res.level.monsters_tbl[monsters_count];
     Inc(monsters_count);
     m^.len := len;
     m^.monster_type := uint8_pa(p)[1];
@@ -608,23 +608,23 @@ begin
     end;
     Inc(p, len);
   end;
-  r_res.level.monsters_count := monsters_count;
+  g_res.level.monsters_count := monsters_count;
   p := @monsterAttr[$800];
-  r_res.level.items_spr_num_offset := takeU16(p);
-  r_res.level.monsters_spr_num_offset := takeU16(p);
+  g_res.level.items_spr_num_offset := takeU16(p);
+  g_res.level.monsters_spr_num_offset := takeU16(p);
   for i := 0 to MAX_LEVEL_BONUSES - 1 do
   begin
-    bonus := @r_res.level.bonuses_tbl[i];
+    bonus := @g_res.level.bonuses_tbl[i];
     bonus^.tile_num0 := takeU8(p);
     bonus^.tile_num1 := takeU8(p);
     bonus^.count := takeU8(p);
     bonus^.pos := takeU16(p);
   end;
-  Move(p^, r_res.level.tile_attributes3, 256);
+  Move(p^, g_res.level.tile_attributes3, 256);
   Inc(p, 256);
   for i := 0 to MAX_LEVEL_ITEMS - 1 do
   begin
-    item := @r_res.level.items_tbl[i];
+    item := @g_res.level.items_tbl[i];
     item^.x_pos := takeU16(p);
     item^.y_pos := takeU16(p);
     item^.spr_num := takeU16(p);
@@ -632,7 +632,7 @@ begin
   end;
   for i := 0 to MAX_LEVEL_PLATFORMS - 1 do
   begin
-    plat := @r_res.level.platforms_tbl[i];
+    plat := @g_res.level.platforms_tbl[i];
     plat^.x_pos := takeU16(p);
     plat^.y_pos := takeU16(p);
     plat^.spr_num := takeU16(p);
@@ -658,14 +658,14 @@ begin
       plat^.other.velocity := takeU8(p);
     end;
   end;
-  r_res.level.boss_xmin := takeU16(p);
-  r_res.level.boss_xmax := takeU16(p);
-  r_res.level.boss_speed := takeU8(p);
-  r_res.level.boss_energy := takeU16(p);
-  r_res.level.boss_state := takeU8(p);
-  r_res.level.boss_x_pos := takeU16(p);
-  r_res.level.boss_y_pos := takeU16(p);
-  total := Integer(NativeInt(p) - NativeInt(r_res.leveldat));
+  g_res.level.boss_xmin := takeU16(p);
+  g_res.level.boss_xmax := takeU16(p);
+  g_res.level.boss_speed := takeU8(p);
+  g_res.level.boss_energy := takeU16(p);
+  g_res.level.boss_state := takeU8(p);
+  g_res.level.boss_x_pos := takeU16(p);
+  g_res.level.boss_y_pos := takeU16(p);
+  total := Integer(NativeInt(p) - NativeInt(g_res.leveldat));
   print_debug(DBG_RESOURCE, 'level total offset %d', [total]);
 end;
 

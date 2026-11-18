@@ -110,7 +110,7 @@ begin
   video_draw_string(offset, 1, PChar('PROGRAMMED IN 1992 ON AT >286 12MHZ>'));
   offset := offset + $1E0;
   video_draw_string(offset, 3, PChar('> > > ENJOY OLDIES<<'));
-  g_sys.copy_bitmap(r_res.vga, 320, 200);
+  g_sys.copy_bitmap(g_res.vga, 320, 200);
   g_sys.update_screen;
   wait_input(100);
   video_clear;
@@ -139,7 +139,7 @@ begin
   video_draw_string(offset, 2, PChar('CRISTELLE> GIL ESPECHE AND CORINNE>'));
   offset := offset + $1E0;
   video_draw_string(offset, 0, PChar('SEBASTIEN BECHET AND OLIVIER AKA DELTA>'));
-  g_sys.copy_bitmap(r_res.vga, 320, 200);
+  g_sys.copy_bitmap(g_res.vga, 320, 200);
   g_sys.update_screen;
 end;
 
@@ -239,7 +239,7 @@ begin
   begin
     video_copy_img(data);
     g_sys.set_screen_palette(@joystickPaletteData[0], 0, 16, 6);
-    update_screen_img(r_res.background, 0);
+    update_screen_img(g_res.background, 0);
     g_sys.fade_in_palette;
     FreeMem(Pointer(data));
     wait_input(1000);
@@ -270,7 +270,7 @@ begin
   begin
     video_copy_img(data);
     g_sys.set_screen_palette(@gameover_palette_data[0], 0, 16, 6);
-    update_screen_img(r_res.background, 0);
+    update_screen_img(g_res.background, 0);
     do_gameover_animation;
     g_sys.fade_out_palette;
     FreeMem(Pointer(data));
@@ -287,7 +287,7 @@ begin
     video_copy_img(data);
     video_copy_background;
     g_sys.set_screen_palette(@data[32000], 0, 16, 6);
-    g_sys.copy_bitmap(r_res.vga, game_screen_w, GAME_SCREEN_H);
+    g_sys.copy_bitmap(g_res.vga, game_screen_w, GAME_SCREEN_H);
     g_sys.fade_in_palette;
     do_demo_animation;
     g_sys.fade_out_palette;
@@ -324,7 +324,7 @@ begin
         Break;
       end;
       g_sys.sleep(30);
-      if (not r_res.dos_demo) and (g_sys.get_timestamp() - start >= 15 * 1000) then
+      if (not g_res.dos_demo) and (g_sys.get_timestamp() - start >= 15 * 1000) then
       begin
         g_sys.fade_out_palette;
         Result := True;
@@ -437,7 +437,7 @@ var
   level_num: uint8_t;
 begin
   video_init;
-  video_convert_tiles(r_res.uniondat, r_res.unionlen);
+  video_convert_tiles(g_res.uniondat, g_res.unionlen);
   g_vars.level_num := uint8_t(g_options.start_level);
   do_programmed_in_1992_screen;
   if (not g_sys.input.space) and (not g_sys.input.quit) then
@@ -457,7 +457,7 @@ begin
       g_vars.player_bonus_letters_mask := 0;
       g_vars.player_club_power := 20;
       g_vars.player_club_type := 0;
-      if r_res.dos_demo then
+      if g_res.dos_demo then
       begin
         do_demo_screen;
       end;
@@ -479,7 +479,7 @@ begin
       end;
       do_level;
       print_debug(DBG_GAME, 'previous level %d current %d', level_num, g_vars.level_num);
-    until not ((not r_res.dos_demo) and (g_vars.level_num <> level_num));
+    until not ((not g_res.dos_demo) and (g_vars.level_num <> level_num));
   end;
 end;
 
@@ -501,11 +501,11 @@ begin
   g_sys.fade_out_palette := sysFadeOutPalette;
   g_sys.render_set_sprites_clipping_rect := sysRenderSetSpritesClippingRect;
 
-  r_res.vga := nil;
-  r_res.background := nil;
-  r_res.uniondat := nil;
-  r_res.unionlen := 0;
-  r_res.dos_demo := False;
+  g_res.vga := nil;
+  g_res.background := nil;
+  g_res.uniondat := nil;
+  g_res.unionlen := 0;
+  g_res.dos_demo := False;
 
   game_p2.name := PChar('Prehistorik 2');
   game_p2.resInit := res_init;
