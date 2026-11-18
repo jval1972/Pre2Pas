@@ -13,7 +13,13 @@ const
 
 implementation
 
-static int _offset_x_center, _offset_y_center;
+uses
+  game;
+
+var
+  _spr_pos_flags: integer;
+
+  _offset_x_center, _offset_y_center: integer;
 
 procedure video_init;
 begin
