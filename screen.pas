@@ -14,7 +14,7 @@ const
 implementation
 
 uses
-  util, game;
+  util, io, game, gamedefs, resources, staticres, sys_h;
 
 var
   _spr_pos_flags: integer;
@@ -100,7 +100,7 @@ var
   code: uint8_t;
 begin
   offset := offset + hspace;
-  dst := @dst[g_res.vga + offset * 8];
+  dst := @dst[g_res.vga[offset * 8]];
   for i := 1 to Length(s) do
   begin
     code := Ord(s[i]);
@@ -122,7 +122,7 @@ var
 begin
   fnt := @g_res.allfonts[48 * 41 + 160 * 23];
   y := (offset * 8) div 320 + (GAME_SCREEN_H - 200);
-  x := (offset * 8) mod 320 + (GAME_SCREEN_W - 320) / 2;
+  x := (offset * 8) mod 320 + (GAME_SCREEN_W - 320) div 2;
   decode_planar(@fnt[num * 96], @g_res.vga[y * GAME_SCREEN_W + x], GAME_SCREEN_W, 16, 12, 0);
 end;
 
@@ -135,6 +135,14 @@ begin
   y := (offset * 8) div 320;
   x := (offset * 8)  mod  320;
   decode_planar(@fnt[num * 88], @g_res.vga[y * GAME_SCREEN_W + x], GAME_SCREEN_W, 16, 11, 0);
+end;
+
+procedure video_draw_sprite(const num, x, y: integer; const flag: integer);
+begin
+  if _spr_pos_flags <> 0 then
+    g_sys.render_add_sprite(RENDER_SPR_GAME, num, x + _offset_x_center, y + _offset_y_center, flag)
+  else
+    g_sys.render_add_sprite(RENDER_SPR_GAME, num, x, y, flag);
 end;
 
 procedure video_draw_character_spr(const offset: integer; const chr: uint8_t);
@@ -181,8 +189,8 @@ begin
     memset(g_res.vga, 0, GAME_SCREEN_W * GAME_SCREEN_H);
     for y := 0 to MinI(200, GAME_SCREEN_H) - 1 do
     begin
-      x := 0
-      while x < GAME_SCREEN_W; do
+      x := 0;
+      while x < GAME_SCREEN_W do
       begin
         memcpy(@g_res.vga[y * GAME_SCREEN_W + x], @g_res.background[y * 320], MinI(320, GAME_SCREEN_W - x));
         x := x + 320
@@ -200,11 +208,11 @@ begin
   decode_planar(src, @g_res.vga[h * GAME_SCREEN_W + x], GAME_SCREEN_W, 320, 23, $FF);
 end;
 
-procedure video_draw_tile(src: uint8_pa; const x_offset, y_offset: integer);
+procedure video_draw_tile(src: uint8_pa; x_offset, y_offset: integer);
 var
   tile_w: integer;
   tile_h: integer;
-  dst_uint8_pa;
+  dst: uint8_pa;
   x, y: integer;
   color, c1, c2: uint8_t;
 begin
@@ -258,11 +266,10 @@ var
   offset: integer;
   buffer: array[0..16 * 8 - 1] of uint8_t;
 begin
-  offset := 0
+  offset := 0;
   while offset < (len and not 127) do 
   begin
-    buffer[16 * 8];
-    convert_planar_tile_4bpp(@data[offset], buffer, 8);
+    convert_planar_tile_4bpp(@data[offset], @buffer, 8);
     memcpy(@data[offset], @buffer[0], 16 * 8);
     offset := offset + 128;
   end;
@@ -274,7 +281,7 @@ const
   FTILE_H = 192;
 var
   count: integer;
-  r: array[1..MAX_FRONT_TILES - 1] of sys_rect_t;
+  r: array[0..MAX_FRONT_TILES - 1] of sys_rect_t;
   x, y, tile: integer;
 begin
   g_sys.render_unload_sprites(RENDER_SPR_FG);
@@ -293,11 +300,11 @@ begin
       r[tile].y := y;
       r[tile].w := 16;
       r[tile].h := 16;
-      decode_planar(@g_res.frontdat[tile * 16 * 8], @g_res.vga[y * wFTILE_W + x], FTILE_W, 16, 16, 0);
+      decode_planar(@g_res.frontdat[tile * 16 * 8], @g_res.vga[y * FTILE_W + x], FTILE_W, 16, 16, 0);
       Inc(tile);
       if tile = count then
       begin
-        g_sys.render_load_sprites(RENDER_SPR_FG, count, r, g_res.vga, FTILE_W, FTILE_H, $0, true);
+        g_sys.render_load_sprites(RENDER_SPR_FG, count, @r[0], g_res.vga, FTILE_W, FTILE_H, $0, true);
         exit;
       end;
       x := x + 16;
@@ -316,7 +323,7 @@ end;
 
 procedure video_load_sprites;
 var
-  r: array[1..MAX_SPRITES - 1] of sys_rect_t;
+  r: array[0..MAX_SPRITES - 1] of sys_rect_t;
   current_x, current_y: integer;
   max_w, max_h: integer;
   offset, count: integer;
@@ -326,7 +333,7 @@ var
   h, w, size: integer;
 begin
   data := calloc(MAX_SPRITESHEET_W * MAX_SPRITESHEET_H, 1);
-  assert(data <> nil)
+  assert(data <> nil);
 
   current_x := 0;
   max_w := 0;
@@ -348,7 +355,7 @@ begin
     j := i * 2;
 
     value := spr_size_tbl[j];
-    value := (value shr 3) or (value and 7) shl 5);
+    value := (value shr 3) or ((value and 7) shl 5);
     if value and $E0 <> 0 then
     begin
       value := value and not $E0;
@@ -386,22 +393,14 @@ begin
   assert(max_w <= MAX_SPRITESHEET_W);
   assert(current_y + max_h <= MAX_SPRITESHEET_H);
   g_sys.render_unload_sprites(RENDER_SPR_GAME);
-  g_sys.render_load_sprites(RENDER_SPR_GAME, count, r, data, MAX_SPRITESHEET_W, current_y + max_h, $0, true);
+  g_sys.render_load_sprites(RENDER_SPR_GAME, count, @r[0], data, MAX_SPRITESHEET_W, current_y + max_h, $0, true);
   freemem(data);
-  print_debug(DBG_SCREEN, 'sprites total_size %d count %d', offset, count);
+  print_debug(DBG_SCREEN, 'sprites total_size %d count %d', [offset, count]);
 end;
 
 procedure video_set_sprite_pos_flags(const flags: integer);
 begin
   _spr_pos_flags := flags;
-end;
-
-procedure video_draw_sprite(const num, x, y: integer, flag: integer);
-begin
-  if _spr_pos_flags then
-    g_sys.render_add_sprite(RENDER_SPR_GAME, num, x + _offset_x_center, y + _offset_y_center, flag <> 0)
-  else
-    g_sys.render_add_sprite(RENDER_SPR_GAME, num, x, y, flag <> 0);
 end;
 
 procedure video_put_pixel(const x, y: integer; const color: uint8_t);
