@@ -12,7 +12,11 @@ function maxI(a: int32_t; b: int32_t): int32_t;
 
 function ptrAdd(p: uint8_p; n: int32_t): uint8_p;
 
-procedure memMove(src: uint8_p; dst: uint8_p; n: int32_t);
+function memmove(const dst, src: pointer; cnt: integer): pointer;
+
+function memset(const dst: pointer; const val: integer; const cnt: integer): pointer;
+
+procedure memcpy(const dst, src: pointer; cnt: integer);
 
 function ifByte(cond: Boolean): Byte;
 
@@ -104,9 +108,21 @@ begin
   Result := uint8_p(int32_t(p) + n);
 end;
 
-procedure memMove(src: uint8_p; dst: uint8_p; n: int32_t);
+function memmove(const dst, src: pointer; cnt: integer): pointer;
 begin
-  Move(src^, dst^, n);
+  Move(src^, dst^, cnt);
+  Result := dst;
+end;
+
+function memset(const dst: pointer; const val: integer; const cnt: integer): pointer;
+begin
+  FillChar(dst^, cnt, val);
+  Result := dst;
+end;
+
+procedure memcpy(const dst, src: pointer; cnt: integer);
+begin
+  Move(src^, dst^, cnt);
 end;
 
 function ifByte(cond: Boolean): Byte;
