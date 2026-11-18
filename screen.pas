@@ -115,12 +115,15 @@ begin
   end;
 end;
 
-procedure video_draw_panel_number(int offset, int num);
+procedure video_draw_panel_number(const offset: integer; const num: integer);
+var
+  fnt: uint8_pa;
+  x, y: integer;
 begin
-  const uint8_t *fnt := g_res.allfonts + 48 * 41 + 160 * 23;
-  const int y := (offset * 8) / 320 + (GAME_SCREEN_H - 200);
-  const int x := (offset * 8)  mod  320 + (GAME_SCREEN_W - 320) / 2;
-  decode_planar(fnt + num * 96, g_res.vga + y * GAME_SCREEN_W + x, GAME_SCREEN_W, 16, 12, 0);
+  fnt := @g_res.allfonts[48 * 41 + 160 * 23];
+  y := (offset * 8) div 320 + (GAME_SCREEN_H - 200);
+  x := (offset * 8) mod 320 + (GAME_SCREEN_W - 320) / 2;
+  decode_planar(@fnt[num * 96], @g_res.vga[y * GAME_SCREEN_W + x], GAME_SCREEN_W, 16, 12, 0);
 end;
 
 procedure video_draw_number(int offset, int num);
