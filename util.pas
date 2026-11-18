@@ -24,6 +24,10 @@ function READ_LE_UINT16(p: uint8_p): uint16_t;
 
 procedure WRITE_LE_UINT16(p: uint8_p; value: uint16_t);
 
+function malloc(const size: integer): Pointer;
+
+function calloc(const nrecs, size: integer): Pointer;
+
 implementation
 
 // Equivalent of string_lower: converts ASCII 'A'..'Z' to lowercase
@@ -135,6 +139,19 @@ procedure WRITE_LE_UINT16(p: uint8_p; value: uint16_t);
 begin
   uint8_pa(p)^[0] := value and $FF;
   uint8_pa(p)^[1] := value shr 8;
+end;
+
+function malloc(const size: integer): Pointer;
+begin
+  if size = 0 then
+    result := nil
+  else
+    GetMem(result, size);
+end;
+
+function calloc(const nrecs, size: integer): Pointer;
+begin
+  Result := malloc(nrecs * size);
 end;
 
 end.
