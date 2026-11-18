@@ -491,7 +491,7 @@ begin
   g_sys.input.quit := False;
   g_sys.input.digit1 := False;
   g_sys.input.digit2 := False;
-  g_sys.processEvents := process_events;
+  g_sys.process_events := process_events;
   g_sys.get_timestamp := get_timestamp;
   g_sys.sleep := sysSleep;
   g_sys.set_screen_palette := sysSetScreenPalette;
