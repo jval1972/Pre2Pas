@@ -146,15 +146,16 @@ begin
   video_draw_sprite(241 + chr, x, y, 0);
 end;
 
-procedure video_draw_string2(int offset, const char *s);
+procedure video_draw_string2(offset: integer; const s: string);
+var
+  i: integer;
+  chr: Char;
 begin
-  while *s do
+  for i := 1 to Length(s) do
   begin
-    const uint8_t chr := *s++;
+    chr := s[i];
     if chr <> ' ' then
-    begin
-      video_draw_character_spr(offset, chr - $41);
-    end;
+      video_draw_character_spr(offset, Ord(chr) - $41);
     offset := offset + 2;
   end;
 end;
