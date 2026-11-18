@@ -315,77 +315,80 @@ begin
 end;
 
 procedure video_load_sprites;
+var
+  r: array[1..MAX_SPRITES - 1] of sys_rect_t;
+  current_x, current_y: integer;
+  max_w, max_h: integer;
+  offset, count: integer;
+  value: uint8_t;
+  data: uint8_pa;
+  i, j: integer;
+  h, w, size: integer;
 begin
-  struct sys_rect_t r[MAX_SPRITES];
-  uint8_t *data := (uint8_t *)calloc(MAX_SPRITESHEET_W * MAX_SPRITESHEET_H, 1);
-  if data then
-  begin
-    current_x := 0: integer;
-  max_w := 0: integer;
-  current_y := 0: integer;
-  max_h := 0: integer;
+  data := calloc(MAX_SPRITESHEET_W * MAX_SPRITESHEET_H, 1);
+  assert(data <> nil)
 
-  offset := 0: integer;
-  count := 0: integer;
-    uint8_t value;
-    for (int i := 0; count < g_res.spr_monsters_count; ++i) do
+  current_x := 0;
+  max_w := 0;
+  current_y := 0;
+  max_h := 0;
+
+  offset := 0;
+  count := 0;
+
+  i := 0;
+  while count < g_res.spr_monsters_count do
+  begin
+    if g_res.dos_demo and (i >= 305) and (i < 312) then
     begin
-      
-      if (g_res.dos_demo) and ((i >= 305) and (i < 312)) then
-      begin
-        (* demo is missing 7 (monster) sprites compared to full game *)
-        continue;
-      end;
-      const int j := i * 2;
-
-      value := spr_size_tbl[j];
-      value := (value shr 3)) or (((value) and (7) shl 5);
-      if ((value) and ($E0) <> 0) then
-      begin
-        value &:=  not 0xE0;
-        Inc(value); 
-      end;
-      const int h := spr_size_tbl[j + 1];
-      const int w := value * 8;
-      assert(spr_size_tbl[j] = w);
-      const int size := (h * value) * 4;
-
-      if current_x + w > MAX_SPRITESHEET_W then
-      begin
-        current_y := current_y + max_h;
-        if current_x > max_w then
-        begin
-          max_w := current_x;
-        end;
-        current_x := 0;
-        max_h := h;
-      end;
-  else
-  begin
-    if h > max_h then
-        begin
-          max_h := h;
-        end;
-      end;
-      decode_planar(g_res.sprites + offset, data + current_y * MAX_SPRITESHEET_W + current_x, MAX_SPRITESHEET_W, w, h, $FF);
-      offset := offset + size;
-
-      r[i].x := current_x;
-      r[i].y := current_y;
-      r[i].w := w;
-      r[i].h := h;
-      current_x := current_x + w;
-
-      Inc(count); 
+      (* demo is missing 7 (monster) sprites compared to full game *)
+      Inc(i);
+      continue;
     end;
-    assert(count <= MAX_SPRITES);
-    assert(max_w <= MAX_SPRITESHEET_W);
-    assert(current_y + max_h <= MAX_SPRITESHEET_H);
-    g_sys.render_unload_sprites(RENDER_SPR_GAME);
-    g_sys.render_load_sprites(RENDER_SPR_GAME, count, r, data, MAX_SPRITESHEET_W, current_y + max_h, $0, true);
-    free(data);
-    print_debug(DBG_SCREEN, 'sprites total_size %d count %d', offset, count);
+    j := i * 2;
+
+    value := spr_size_tbl[j];
+    value := (value shr 3) or (value and 7) shl 5);
+    if value and $E0 <> 0 then
+    begin
+      value := value and not $E0;
+      Inc(value);
+    end;
+    h := spr_size_tbl[j + 1];
+    w := value * 8;
+    assert(spr_size_tbl[j] = w);
+    size := (h * value) * 4;
+
+    if current_x + w > MAX_SPRITESHEET_W then
+    begin
+      current_y := current_y + max_h;
+      if current_x > max_w then
+        max_w := current_x;
+      current_x := 0;
+      max_h := h;
+    end
+    else if h > max_h then
+        max_h := h;
+
+    decode_planar(@g_res.sprites[offset], @data[current_y * MAX_SPRITESHEET_W + current_x], MAX_SPRITESHEET_W, w, h, $FF);
+    offset := offset + size;
+
+    r[i].x := current_x;
+    r[i].y := current_y;
+    r[i].w := w;
+    r[i].h := h;
+    current_x := current_x + w;
+
+    Inc(count);
+    Inc(i);
   end;
+  assert(count <= MAX_SPRITES);
+  assert(max_w <= MAX_SPRITESHEET_W);
+  assert(current_y + max_h <= MAX_SPRITESHEET_H);
+  g_sys.render_unload_sprites(RENDER_SPR_GAME);
+  g_sys.render_load_sprites(RENDER_SPR_GAME, count, r, data, MAX_SPRITESHEET_W, current_y + max_h, $0, true);
+  freemem(data);
+  print_debug(DBG_SCREEN, 'sprites total_size %d count %d', offset, count);
 end;
 
 procedure video_set_sprite_pos_flags(int flags);
