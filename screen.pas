@@ -126,12 +126,15 @@ begin
   decode_planar(@fnt[num * 96], @g_res.vga[y * GAME_SCREEN_W + x], GAME_SCREEN_W, 16, 12, 0);
 end;
 
-procedure video_draw_number(int offset, int num);
+procedure video_draw_number(const offset: integer; const num: integer);
+var
+  fnt: uint8_pa;
+  x, y: integer;
 begin
-  const uint8_t *fnt := g_res.allfonts + $1C70;
-  const int y := (offset * 8) / 320;
-  const int x := (offset * 8)  mod  320;
-  decode_planar(fnt + num * 88, g_res.vga + y * GAME_SCREEN_W + x, GAME_SCREEN_W, 16, 11, 0);
+  fnt := @g_res.allfonts[$1C70];
+  y := (offset * 8) div 320;
+  x := (offset * 8)  mod  320;
+  decode_planar(@fnt[num * 88], @g_res.vga[y * GAME_SCREEN_W + x], GAME_SCREEN_W, 16, 11, 0);
 end;
 
 procedure video_draw_character_spr(int offset, uint8_t chr);
