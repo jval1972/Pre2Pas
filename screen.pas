@@ -33,32 +33,30 @@ begin
     _offset_y_center := 0;
 end;
 
-procedure decode_planar(const uint8_t *src, uint8_t *dst, int dst_pitch, int w, int h, uint8_t transparent_color);
+procedure decode_planar(src, dst: uint8_pa; const dst_pitch, w, h: integer; const transparent_color: uint8_t);
+var
+  plane_size: integer;
+  x, y, i, b: integer;
+  mask, color: uint8_t;
 begin
-  const int plane_size := h * w / 8;
+  plane_size := (h * w) div 8;
   for y := 0 to h - 1 do
   begin
     for x := 0 to (w div 8) - 1 do
     begin
       for i := 0 to 7 {8 - 1} do
       begin
-        const uint8_t mask := 1 shl (7 - i);
-        uint8_t color := 0;
+        mask := 1 shl (7 - i);
+        color := 0;
         for b := 0 to 3 {4 - 1} do
-        begin
-          if (src[b * plane_size]) and (mask) then
-          begin
+          if src[b * plane_size] and mask <> 0 then
             color := color or (1 shl b);
-          end;
-        end;
         if color <> transparent_color then
-        begin
           dst[x * 8 + i] := color;
-        end;
       end;
-      Inc(src); 
+      src := @src[1];
     end;
-    dst := dst + dst_pitch;
+    dst := @dst[dst_pitch];
   end;
 end;
 
