@@ -154,7 +154,7 @@ procedure do_titus_screen;
 var
   data: uint8_pa;
 begin
-  data := load_file(PChar('TITUS.SQZ'));
+  data := load_file('TITUS.SQZ');
   if data <> nil then
   begin
     g_sys.set_screen_palette(data, 0, 256, 6);
@@ -203,7 +203,7 @@ var
   palette: array[0..767] of uint8_t;
   nblocks, bsize: integer;
 begin
-  data := load_file(PChar('PRESENT.SQZ'));
+  data := load_file('PRESENT.SQZ');
   if data <> nil then
   begin
     if g_uncompressed_size = 65536 + 768 then { demo version }
@@ -237,7 +237,7 @@ procedure do_demo_screen;
 var
   data: uint8_pa;
 begin
-  data := load_file(PChar('JOYSTICK.SQZ'));
+  data := load_file('JOYSTICK.SQZ');
   if data <> nil then
   begin
     video_copy_img(data);
@@ -253,7 +253,7 @@ procedure do_castle_screen;
 var
   data: uint8_pa;
 begin
-  data := load_file(PChar('CASTLE.SQZ'));
+  data := load_file('CASTLE.SQZ');
   if data <> nil then
   begin
     g_sys.set_screen_palette(data, 0, 256, 6);
@@ -268,7 +268,7 @@ procedure do_gameover_screen;
 var
   data: uint8_pa;
 begin
-  data := load_file(PChar('GAMEOVER.SQZ'));
+  data := load_file('GAMEOVER.SQZ');
   if data <> nil then
   begin
     video_copy_img(data);
@@ -284,7 +284,7 @@ procedure do_menu2;
 var
   data: uint8_pa;
 begin
-  data := load_file(PChar('MENU2.SQZ'));
+  data := load_file('MENU2.SQZ');
   if data <> nil then
   begin
     video_copy_img(data);
@@ -304,7 +304,7 @@ var
   start: LongWord;
 begin
   Result := False;
-  data := load_file(PChar('MENU.SQZ'));
+  data := load_file('MENU.SQZ');
   if data <> nil then
   begin
     g_sys.set_screen_palette(data, 0, 256, 6);
@@ -360,7 +360,7 @@ procedure do_theend_screen;
 var
   data: uint8_pa;
 begin
-  data := load_file(PChar('THEEND.SQZ'));
+  data := load_file('THEEND.SQZ');
   if data <> nil then
   begin
     g_sys.set_screen_palette(data, 0, 256, 6);
