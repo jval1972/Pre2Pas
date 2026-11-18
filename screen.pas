@@ -396,14 +396,12 @@ begin
   _spr_pos_flags := flags;
 end;
 
-procedure video_draw_sprite(int num, int x, int y, int flag);
+procedure video_draw_sprite(const num, x, y: integer, flag: integer);
 begin
   if _spr_pos_flags then
-  begin
-    x := x + _offset_x_center;
-    y := y + _offset_y_center;
-  end;
-  g_sys.render_add_sprite(RENDER_SPR_GAME, num, x, y, flag <> 0);
+    g_sys.render_add_sprite(RENDER_SPR_GAME, num, x + _offset_x_center, y + _offset_y_center, flag <> 0)
+  else
+    g_sys.render_add_sprite(RENDER_SPR_GAME, num, x, y, flag <> 0);
 end;
 
 procedure video_put_pixel(int x, int y, uint8_t color);
