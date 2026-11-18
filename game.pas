@@ -213,11 +213,11 @@ begin
     end
     else
     begin
-      memMove(@data[$1030 * 16], @data[768], 93 * 320);
+      memmove(@data[$1030 * 16], @data[768], 93 * 320);
       g_sys.set_screen_palette(data, 0, 256, 6);
       update_screen_img(@data[768], 0);
       g_sys.fade_in_palette;
-      Move(data^, palette[0], 256 * 3);
+      memmove(@data[0], @palette[0], 256 * 3);
       while fade_palettes(@present_palette_data[0], @palette[0]) and (not g_sys.input.quit) do
       begin
         g_sys.set_screen_palette(@palette[0], 0, 256, 6);
