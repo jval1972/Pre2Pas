@@ -191,11 +191,13 @@ begin
   end;
 end;
 
-procedure video_draw_panel(const uint8_t *src);
+procedure video_draw_panel(const src: uint8_pa);
+var
+  x, h: integer;
 begin
-  const int h := GAME_SCREEN_H - PANEL_H;
-  const int x := (GAME_SCREEN_W - 320) / 2;
-  decode_planar(src, g_res.vga + h * GAME_SCREEN_W + x, GAME_SCREEN_W, 320, 23, $FF);
+  h := GAME_SCREEN_H - PANEL_H;
+  x := (GAME_SCREEN_W - 320) div 2;
+  decode_planar(src, @g_res.vga[h * GAME_SCREEN_W + x], GAME_SCREEN_W, 320, 23, $FF);
 end;
 
 procedure video_draw_tile(const uint8_t *src, int x_offset, int y_offset);
