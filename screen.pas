@@ -165,7 +165,7 @@ begin
   memset(g_res.vga, 0, GAME_SCREEN_W * GAME_SCREEN_H);
 end;
 
-procedure video_copy_img(const uint8_t *src);
+procedure video_copy_img(const src: uint8_pa);
 begin
   decode_planar(src, g_res.background, 320, 320, 200, $FF);
 end;
