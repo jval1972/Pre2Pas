@@ -60,38 +60,36 @@ begin
   end;
 end;
 
-procedure convert_planar_tile_4bpp(const uint8_t *src, uint8_t *dst, int dst_pitch);
+procedure convert_planar_tile_4bpp(src, dst: uint8_pa; const dst_pitch: integer);
+const
+  TILE_H = 16;
+  TILE_W = 16;
+  PLANE_SIZE = 16 * (16 div 8);
+var
+  x, y, i, b: integer;
+  mask, color: uint8_t;
 begin
-  static const int tile_h := 16;
-  static const int tile_w := 16;
-  static const int plane_size := 16 * (16 / 8);
-  for y := 0 to tile_h - 1 do
+  for y := 0 to TILE_H - 1 do
   begin
-    for x := 0 to (tile_w div 8) - 1 do
+    for x := 0 to (TILE_W div 8) - 1 do
     begin
       for i := 0 to 7 {8 - 1} do
       begin
-        const uint8_t mask := 1 shl (7 - i);
-        uint8_t color := 0;
+        mask := 1 shl (7 - i);
+        color := 0;
         for b := 0 to 3 {4 - 1} do
         begin
-          if (src[b * plane_size]) and (mask) then
-          begin
+          if src[b * PLANE_SIZE] and mask <> 0 then
             color := color or (1 shl b);
-          end;
         end;
-        if (i) and (1) then
-        begin
-          dst[x * 4 + (i shr 1)] |:= color;
-        end;
-  else
-  begin
-    dst[x * 4 + (i shr 1)] := color shl 4;
-  end;
-end;
-      Inc(src); 
+        if i and 1 <> 0 then
+          dst[x * 4 + (i shr 1)] := dst[x * 4 + (i shr 1)] or color
+        else
+          dst[x * 4 + (i shr 1)] := color shl 4;
+      end;
+      src := @src[1];
     end;
-    dst := dst + dst_pitch;
+    dst := @dst[dst_pitch];
   end;
 end;
 
