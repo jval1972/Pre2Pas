@@ -41,6 +41,8 @@ type
     w, h: integer;
   end;
   sys_rect_p = ^sys_rect_t;
+  sys_rect_a = array[0..$FFFF] of sys_rect_t;
+  sys_rect_pa = ^sys_rect_a;
 
   sys_transition_e = (
     TRANSITION_SQUARE,
@@ -70,7 +72,7 @@ type
     stop_audio: procedure;
     lock_audio: procedure;
     unlock_audio: procedure;
-    render_load_sprites: procedure (spr_type, count: integer; const r: sys_rect_p; const data: uint8_pa; w, h: integer; color_key: uint8_t; update_pal: Boolean);
+    render_load_sprites: procedure (spr_type, count: integer; const r: sys_rect_pa; const data: uint8_pa; w, h: integer; color_key: uint8_t; update_pal: Boolean);
     render_unload_sprites: procedure (spr_type: integer);
     render_add_sprite: procedure (spr_type, frame, x, y, xflip: integer);
     render_clear_sprites: procedure;
