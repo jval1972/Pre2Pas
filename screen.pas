@@ -269,32 +269,40 @@ begin
 end;
 
 procedure video_load_front_tiles;
+const
+  FTILE_W = 256;
+  FTILE_H = 192;
+var
+  count: integer;
+  r: array[1..MAX_FRONT_TILES - 1] of sys_rect_t;
+  x, y, tile: integer;
 begin
   g_sys.render_unload_sprites(RENDER_SPR_FG);
-  assert((g_res.frontlen) and (127) = 0);
-  const int count := g_res.frontlen / (16 * 8);
+  assert(g_res.frontlen and 127 = 0);
+  count := g_res.frontlen div (16 * 8);
   assert(count <= MAX_FRONT_TILES);
-  struct sys_rect_t r[MAX_FRONT_TILES];
-  const int w := 256;
-  const int h := 192;
-  memset(g_res.vga, 0, w * h);
-  tile := 0: integer;
-  for (int y := 0; y < h; y +:= 16) do
+  memset(g_res.vga, 0, FTILE_W * FTILE_H);
+  tile := 0;
+  y := 0;
+  while y < FTILE_H do
   begin
-    for (int x := 0; x < w; x +:= 16) do
+    x := 0;
+    while x < FTILE_W do
     begin
       r[tile].x := x;
       r[tile].y := y;
       r[tile].w := 16;
       r[tile].h := 16;
-      decode_planar(g_res.frontdat + tile * 16 * 8, g_res.vga + y * w + x, w, 16, 16, 0);
-      Inc(tile);  
+      decode_planar(@g_res.frontdat[tile * 16 * 8], @g_res.vga[y * wFTILE_W + x], FTILE_W, 16, 16, 0);
+      Inc(tile);
       if tile = count then
       begin
-        g_sys.render_load_sprites(RENDER_SPR_FG, count, r, g_res.vga, w, h, $0, true);
+        g_sys.render_load_sprites(RENDER_SPR_FG, count, r, g_res.vga, FTILE_W, FTILE_H, $0, true);
         exit;
       end;
+      x := x + 16;
     end;
+    y := y + 16;
   end;
 end;
 
