@@ -253,13 +253,18 @@ begin
   end;
 end;
 
-procedure video_convert_tiles(uint8_t *data, int len);
+procedure video_convert_tiles(const data: uint8_pa; const len: integer);
+var
+  offset: integer;
+  buffer: array[0..16 * 8 - 1] of uint8_t;
 begin
-  for (int offset := 0; offset < (len) and ( not 127); offset +:= 128) do
+  offset := 0
+  while offset < (len and not 127) do 
   begin
-    uint8_t buffer[16 * 8];
-    convert_planar_tile_4bpp(data + offset, buffer, 8);
-    memcpy(data + offset, buffer, 16 * 8);
+    buffer[16 * 8];
+    convert_planar_tile_4bpp(@data[offset], buffer, 8);
+    memcpy(@data[offset], @buffer[0], 16 * 8);
+    offset := offset + 128;
   end;
 end;
 
