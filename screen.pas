@@ -391,7 +391,7 @@ begin
   print_debug(DBG_SCREEN, 'sprites total_size %d count %d', offset, count);
 end;
 
-procedure video_set_sprite_pos_flags(int flags);
+procedure video_set_sprite_pos_flags(const flags: integer);
 begin
   _spr_pos_flags := flags;
 end;
