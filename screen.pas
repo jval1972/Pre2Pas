@@ -200,57 +200,56 @@ begin
   decode_planar(src, @g_res.vga[h * GAME_SCREEN_W + x], GAME_SCREEN_W, 320, 23, $FF);
 end;
 
-procedure video_draw_tile(const uint8_t *src, int x_offset, int y_offset);
+procedure video_draw_tile(src: uint8_pa; const x_offset, y_offset: integer);
+var
+  tile_w: integer;
+  tile_h: integer;
+  dst_uint8_pa;
+  x, y: integer;
+  color, c1, c2: uint8_t;
 begin
-  tile_w := 16: integer;
+  tile_w := 16;
   if x_offset < 0 then
   begin
     tile_w := tile_w + x_offset;
-    src -:= x_offset / 2;
+    src := @src[- x_offset div 2];
     x_offset := 0;
   end;
   if x_offset + tile_w > TILEMAP_SCREEN_W then
-  begin
     tile_w := TILEMAP_SCREEN_W - x_offset;
-  end;
+
   if tile_w <= 0 then
-  begin
     exit;
-  end;
-  tile_h := 16: integer;
+
+  tile_h := 16;
   if y_offset < 0 then
   begin
     tile_h := tile_h + y_offset;
-    src -:= y_offset * 8;
+    src := @src[- y_offset * 8];
     y_offset := 0;
   end;
+
   if y_offset + tile_h > TILEMAP_SCREEN_H then
-  begin
     tile_h := TILEMAP_SCREEN_H - y_offset;
-  end;
+
   if tile_h <= 0 then
-  begin
     exit;
-  end;
-  uint8_t *dst := g_res.vga + y_offset * TILEMAP_SCREEN_W + x_offset;
+
+  dst := @g_res.vga[y_offset * TILEMAP_SCREEN_W + x_offset];
   for y := 0 to tile_h - 1 do
   begin
     for x := 0 to (tile_w div 2) - 1 do
     begin
-      const uint8_t color := src[x];
-      const uint8_t c1 := color shr 4;
+      color := src[x];
+      c1 := color shr 4;
       if c1 <> 0 then
-      begin
         dst[x * 2] := c1;
-      end;
-      const uint8_t c2 := color and 15;
+      c2 := color and 15;
       if c2 <> 0 then
-      begin
         dst[x * 2 + 1] := c2;
-      end;
     end;
-    src := src + 8;
-    dst := dst + TILEMAP_SCREEN_W;
+    src := @src[8];
+    dst := @dst[TILEMAP_SCREEN_W];
   end;
 end;
 
