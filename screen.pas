@@ -137,10 +137,12 @@ begin
   decode_planar(@fnt[num * 88], @g_res.vga[y * GAME_SCREEN_W + x], GAME_SCREEN_W, 16, 11, 0);
 end;
 
-procedure video_draw_character_spr(int offset, uint8_t chr);
+procedure video_draw_character_spr(const offset: integer; const chr: uint8_t);
+var
+  x, y: integer;
 begin
-  const int y := (offset * 8) / 320;
-  const int x := (offset * 8)  mod  320;
+  y := (offset * 8) div 320;
+  x := (offset * 8) mod 320;
   video_draw_sprite(241 + chr, x, y, 0);
 end;
 
