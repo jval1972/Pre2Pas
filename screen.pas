@@ -308,11 +308,11 @@ end;
 
 procedure video_transition_close;
 begin
-  end;
+end;
 
 procedure video_transition_open;
 begin
-  end;
+end;
 
 procedure video_load_sprites;
 begin
