@@ -1,17 +1,17 @@
+unit screen;
 
-(* screen drawing *)
+interface
 
-#include 'game.h'
-#include 'resource.h'
-#include 'sys.h'
-#include 'util.h'
+uses
+  basetypes;
 
-#define MAX_SPRITES 480
-#define MAX_SPRITESHEET_W 2048
-#define MAX_SPRITESHEET_H 1024
-#define MAX_FRONT_TILES 168
+const
+  MAX_SPRITES = 480;
+  MAX_SPRITESHEET_W = 2048;
+  MAX_SPRITESHEET_H = 1024;
+  MAX_FRONT_TILES = 168;
 
-static int _spr_pos_flags;
+implementation
 
 static int _offset_x_center, _offset_y_center;
 
