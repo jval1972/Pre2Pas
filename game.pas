@@ -38,7 +38,7 @@ function TILEMAP_SCREEN_H: Integer;
 implementation
 
 uses
-  resources, staticres, util, screen;
+  resources, staticres, util, screen, io;
 
 { C macro: GAME_SCREEN_W / GAME_SCREEN_H }
 function GAME_SCREEN_W: Integer;
@@ -102,14 +102,14 @@ begin
   video_clear;
   g_sys.set_screen_palette(@credits_palette_data[0], 0, 16, 6);
   offset := $960;
-  video_draw_string(offset, 5, PChar('YEAAA > > >'));
-  str := Copy(Format('MY GAME IS STILL WORKING IN %04d <<', [year]), 1, 63); { snprintf into char[64] }
+  video_draw_string(offset, 5, 'YEAAA > > >');
+  str := Format('MY GAME IS STILL WORKING IN %04d <<', [year]);
   offset := offset + $1E0;
-  video_draw_string(offset, 0, PChar(str));
+  video_draw_string(offset, 0, str);
   offset := $1680;
-  video_draw_string(offset, 1, PChar('PROGRAMMED IN 1992 ON AT >286 12MHZ>'));
+  video_draw_string(offset, 1, 'PROGRAMMED IN 1992 ON AT >286 12MHZ>');
   offset := offset + $1E0;
-  video_draw_string(offset, 3, PChar('> > > ENJOY OLDIES<<'));
+  video_draw_string(offset, 3, '> > > ENJOY OLDIES<<');
   g_sys.copy_bitmap(g_res.vga, 320, 200);
   g_sys.update_screen;
   wait_input(100);
@@ -122,23 +122,23 @@ var
 begin
   g_sys.set_screen_palette(@credits_palette_data[0], 0, 16, 6);
   offset := $140;
-  video_draw_string(offset, 1, PChar('CODER> DESIGNER AND ARTIST DIRECTOR>'));
+  video_draw_string(offset, 1, 'CODER> DESIGNER AND ARTIST DIRECTOR>');
   offset := offset + $230;
-  video_draw_string(offset, 14, PChar('ERIC ZMIRO'));
+  video_draw_string(offset, 14, 'ERIC ZMIRO');
   offset := offset + $460;
-  video_draw_string(offset, 4, PChar('>MAIN GRAPHICS AND BACKGROUND>'));
+  video_draw_string(offset, 4, '>MAIN GRAPHICS AND BACKGROUND>');
   offset := offset + $230;
-  video_draw_string(offset, 11, PChar('FRANCIS FOURNIER'));
+  video_draw_string(offset, 11, 'FRANCIS FOURNIER');
   offset := offset + $460;
-  video_draw_string(offset, 9, PChar('>MONSTERS AND HEROS>'));
+  video_draw_string(offset, 9, '>MONSTERS AND HEROS>');
   offset := offset + $230;
-  video_draw_string(offset, 11, PChar('LYES  BELAIDOUNI'));
+  video_draw_string(offset, 11, 'LYES  BELAIDOUNI');
   offset := $1770;
-  video_draw_string(offset, 15, PChar('THANKS TO'));
+  video_draw_string(offset, 15, 'THANKS TO');
   offset := $1A40;
-  video_draw_string(offset, 2, PChar('CRISTELLE> GIL ESPECHE AND CORINNE>'));
+  video_draw_string(offset, 2, 'CRISTELLE> GIL ESPECHE AND CORINNE>');
   offset := offset + $1E0;
-  video_draw_string(offset, 0, PChar('SEBASTIEN BECHET AND OLIVIER AKA DELTA>'));
+  video_draw_string(offset, 0, 'SEBASTIEN BECHET AND OLIVIER AKA DELTA>');
   g_sys.copy_bitmap(g_res.vga, 320, 200);
   g_sys.update_screen;
 end;
@@ -201,6 +201,7 @@ procedure do_present_screen;
 var
   data: uint8_pa;
   palette: array[0..767] of uint8_t;
+  nblocks, bsize: integer;
 begin
   data := load_file(PChar('PRESENT.SQZ'));
   if data <> nil then
@@ -213,11 +214,13 @@ begin
     end
     else
     begin
-      memmove(@data[$1030 * 16], @data[768], 93 * 320);
+      nblocks := 16;
+      bsize := $1030;
+      memmove(@data[768], @data[bsize * nblocks], 93 * 320);
       g_sys.set_screen_palette(data, 0, 256, 6);
       update_screen_img(@data[768], 0);
       g_sys.fade_in_palette;
-      memmove(@data[0], @palette[0], 256 * 3);
+      memcpy(@palette[0], @data[0], 256 * 3);
       while fade_palettes(@present_palette_data[0], @palette[0]) and (not g_sys.input.quit) do
       begin
         g_sys.set_screen_palette(@palette[0], 0, 256, 6);
@@ -226,7 +229,7 @@ begin
       end;
     end;
     g_sys.fade_out_palette;
-    FreeMem(Pointer(data));
+    FreeMem(data);
   end;
 end;
 
@@ -273,7 +276,7 @@ begin
     update_screen_img(g_res.background, 0);
     do_gameover_animation;
     g_sys.fade_out_palette;
-    FreeMem(Pointer(data));
+    FreeMem(data);
   end;
 end;
 
@@ -478,7 +481,7 @@ begin
         Break;
       end;
       do_level;
-      print_debug(DBG_GAME, 'previous level %d current %d', level_num, g_vars.level_num);
+      print_debug(DBG_GAME, 'previous level %d current %d', [level_num, g_vars.level_num]);
     until not ((not g_res.dos_demo) and (g_vars.level_num <> level_num));
   end;
 end;
@@ -493,8 +496,8 @@ begin
   g_sys.input.digit2 := False;
   g_sys.process_events := process_events;
   g_sys.get_timestamp := get_timestamp;
-  g_sys.sleep := sysSleep;
-  g_sys.set_screen_palette := sysSetScreenPalette;
+  g_sys.sleep := sys_sleep;
+  g_sys.set_screen_palette := sys_setscreenpalette;
   g_sys.copy_bitmap := sysCopyBitmap;
   g_sys.update_screen := sysUpdateScreen;
   g_sys.fade_in_palette := sysFadeInPalette;
@@ -508,10 +511,10 @@ begin
   g_res.dos_demo := False;
 
   game_p2.name := PChar('Prehistorik 2');
-  game_p2.resInit := res_init;
-  game_p2.resFini := res_fini;
-  game_p2.sndInit := sound_init;
-  game_p2.sndFini := sound_fini;
+  game_p2.res_init := res_init;
+  game_p2.res_fini := res_fini;
+  game_p2.snd_init := sound_init;
+  game_p2.snd_fini := sound_fini;
   game_p2.run := game_run;
 
   game_p2.run;

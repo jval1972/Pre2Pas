@@ -11,6 +11,18 @@ const
   MAX_SPRITESHEET_H = 1024;
   MAX_FRONT_TILES = 168;
 
+procedure video_init;
+
+procedure video_clear;
+
+procedure video_draw_string(offset, hspace: integer; const s: string);
+
+procedure video_copy_img(const src: uint8_pa);
+
+procedure video_copy_background;
+
+procedure video_convert_tiles(const data: uint8_pa; const len: integer);
+
 implementation
 
 uses
