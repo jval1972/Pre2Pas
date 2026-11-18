@@ -93,23 +93,25 @@ begin
   end;
 end;
 
-procedure video_draw_string(int offset, int hspace, const char *s);
+procedure video_draw_string(offset, hspace: integer; const s: string);
+var
+  i: integer;
+  dst: uint8_pa;
+  code: uint8_t;
 begin
   offset := offset + hspace;
-  uint8_t *dst := g_res.vga + offset * 8;
-  while *s do
+  dst := @dst[g_res.vga + offset * 8];
+  for i := 1 to Length(s) do
   begin
-    uint8_t code := *s++;
+    code := Ord(s[i]);
     if code <> $20 then
     begin
       code := code - $30;
       if code > 9 then
-      begin
         code := code - 2;
-      end;
-      decode_planar(g_res.allfonts + code * 48, dst, 320, 8, 12, 0);
+      decode_planar(@g_res.allfonts[code * 48], dst, 320, 8, 12, 0);
     end;
-    dst := dst + 8;
+    dst := @dst[8];
   end;
 end;
 
