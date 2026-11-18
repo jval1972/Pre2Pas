@@ -404,7 +404,9 @@ begin
     g_sys.render_add_sprite(RENDER_SPR_GAME, num, x, y, flag <> 0);
 end;
 
-procedure video_put_pixel(int x, int y, uint8_t color);
+procedure video_put_pixel(const x, y: integer; const color: uint8_t);
 begin
   g_res.vga[y * GAME_SCREEN_W + x] := color;
 end;
+
+end.
