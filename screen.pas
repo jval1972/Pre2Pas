@@ -14,7 +14,7 @@ const
 implementation
 
 uses
-  game;
+  util, game;
 
 var
   _spr_pos_flags: integer;
