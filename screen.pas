@@ -171,19 +171,21 @@ begin
 end;
 
 procedure video_copy_background;
+var
+  x, y: integer;
 begin
   if GAME_SCREEN_W * GAME_SCREEN_H = 64000 then
-  begin
-    memcpy(g_res.vga, g_res.background, 320 * 200);
-  end;
+    memcpy(g_res.vga, g_res.background, 320 * 200)
   else
   begin
     memset(g_res.vga, 0, GAME_SCREEN_W * GAME_SCREEN_H);
-    for (int y := 0; y < MIN(200, GAME_SCREEN_H); ++y) do
+    for y := 0 to MinI(200, GAME_SCREEN_H) - 1 do
     begin
-      for (int x := 0; x < GAME_SCREEN_W; x +:= 320) do
+      x := 0
+      while x < GAME_SCREEN_W; do
       begin
-        memcpy(g_res.vga + y * GAME_SCREEN_W + x, g_res.background + y * 320, MIN(320, GAME_SCREEN_W - x));
+        memcpy(@g_res.vga[y * GAME_SCREEN_W + x], @g_res.background[y * 320], MinI(320, GAME_SCREEN_W - x));
+        x := x + 320
       end;
     end;
   end;
