@@ -23,8 +23,14 @@ var
 
 procedure video_init;
 begin
-  _offset_x_center := (GAME_SCREEN_W > 320) ? (GAME_SCREEN_W - 320) / 2 : 0;
-  _offset_y_center := (GAME_SCREEN_H > 200) ? (GAME_SCREEN_H - 200) / 2 : 0;
+  if GAME_SCREEN_W > 320 then
+    _offset_x_center := (GAME_SCREEN_W - 320) div 2
+  else
+    _offset_x_center := 0;
+  if GAME_SCREEN_H > 200 then
+    _offset_y_center := (GAME_SCREEN_H - 200) div 2
+  else
+    _offset_y_center := 0;
 end;
 
 procedure decode_planar(const uint8_t *src, uint8_t *dst, int dst_pitch, int w, int h, uint8_t transparent_color);
