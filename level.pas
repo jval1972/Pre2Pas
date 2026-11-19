@@ -512,117 +512,102 @@ begin
   Result := x - (TILEMAP_SCREEN_W div 16);
 end;
 
-static bool level_adjust_hscroll_right
+function level_adjust_hscroll_right: Boolean;
 begin
-  if (g_vars.tilemap.x >= tilemap_end_xpos) then
+  if g_vars.tilemap.x >= tilemap_end_xpos then
   begin
-    return true;
+    Result := True;
+    Exit;
   end;
-  Inc(g_vars.tilemap.x);  
-  return false;
+  Inc(g_vars.tilemap.x);
+  Result := False;
 end;
 
 procedure level_adjust_x_scroll;
+var
+  x1, x2: Integer;
+  tilemap_xpos: Integer;
+  player_xpos: Integer;
+  tilemap_xend: Integer;
+  x_pos: Integer;
 begin
   if (not g_options.dos_scrolling) and (g_vars.tilemap_noscroll_flag = 0) then
   begin
-    const int x1 := TILEMAP_SCROLL_W * 2;
-    const int x2 := TILEMAP_SCREEN_W - TILEMAP_SCROLL_W * 2;
-  tilemap_xpos := (g_vars.tilemap.x shl 4) + g_vars.tilemap.scroll_dx: Integer;
-    const int player_xpos := g_vars.objects_tbl[1].x_pos - tilemap_xpos;
+    x1 := TILEMAP_SCROLL_W * 2;
+    x2 := TILEMAP_SCREEN_W - TILEMAP_SCROLL_W * 2;
+    tilemap_xpos := (g_vars.tilemap.x shl 4) + g_vars.tilemap.scroll_dx;
+    player_xpos := g_vars.objects_tbl[1].x_pos - tilemap_xpos;
     if player_xpos > x2 then
     begin
       tilemap_xpos := tilemap_xpos + (player_xpos - x2);
-      const int tilemap_xend := tilemap_end_xpos shl 4;
+      tilemap_xend := tilemap_end_xpos shl 4;
       if tilemap_xpos > tilemap_xend then
-      begin
         tilemap_xpos := tilemap_xend;
-      end;
-  end
-  else if player_xpos < x1 then
-  begin
-    tilemap_xpos := tilemap_xpos + (player_xpos - x1);
+    end
+    else if player_xpos < x1 then
+    begin
+      tilemap_xpos := tilemap_xpos + (player_xpos - x1);
       if tilemap_xpos < 0 then
-      begin
         tilemap_xpos := 0;
-      end;
     end;
     g_vars.tilemap.x := (tilemap_xpos shr 4);
     g_vars.tilemap.scroll_dx := (tilemap_xpos) and (15);
-    g_vars.tilemap.scroll_dx &:=  not 1;
+    g_vars.tilemap.scroll_dx := g_vars.tilemap.scroll_dx and not 1;
     g_vars.level_xscroll_center_flag := 0;
-    exit;
+    Exit;
   end;
 
-  const int x_pos := (g_vars.objects_tbl[1].x_pos shr 4) - g_vars.tilemap.x;
-  if (x_pos >= (TILEMAP_SCREEN_W / 16)) or (g_vars.level_force_x_scroll_flag <> 0) or (g_vars.objects_tbl[1].x_velocity <> 0) then
+  x_pos := (g_vars.objects_tbl[1].x_pos shr 4) - g_vars.tilemap.x;
+  if (x_pos >= (TILEMAP_SCREEN_W div 16)) or (g_vars.level_force_x_scroll_flag <> 0) or (g_vars.objects_tbl[1].x_velocity <> 0) then
   begin
     if g_vars.level_xscroll_center_flag <> 0 then
     begin
       if g_vars.level_xscroll_center_flag <> 1 then
       begin
         if x_pos < 15 then
-        begin
-          if (not level_adjust_hscroll_left) then
-          begin
-            exit;
-          end;
-        end;
-      end;
-  else
-  begin
-    if x_pos > 5 then
-        begin
-          if (not level_adjust_hscroll_right) then
-          begin
-            exit;
-          end;
-        end;
+          if not level_adjust_hscroll_left then
+            Exit;
+      end
+      else
+      begin
+        if x_pos > 5 then
+          if not level_adjust_hscroll_right then
+            Exit;
       end;
       g_vars.level_xscroll_center_flag := 0;
-    end;
-  else
-  begin
-    if g_vars.objects_tbl[1].x_velocity <> 0 then
+    end
+    else
+    begin
+      if g_vars.objects_tbl[1].x_velocity <> 0 then
       begin
         if g_vars.objects_tbl[1].x_velocity < 0 then
         begin
           if x_pos <= 4 then
-          begin
             g_vars.level_xscroll_center_flag := 2;
-          end;
-        end;
-  else
-  begin
-    if x_pos >= 16 then
-          begin
+        end
+        else
+        begin
+          if x_pos >= 16 then
             g_vars.level_xscroll_center_flag := 1;
-          end;
         end;
-      end;
-  else
-  begin
-    if x_pos < 10 then
+      end
+      else
+      begin
+        if x_pos < 10 then
         begin
           if x_pos <= 4 then
-          begin
             g_vars.level_xscroll_center_flag := 2;
-          end;
-        end;
-  else
-  begin
-    if x_pos >= 16 then
-          begin
+        end
+        else
+        begin
+          if x_pos >= 16 then
             g_vars.level_xscroll_center_flag := 1;
-          end;
         end;
       end;
     end;
-  end;
+  end
   else
-  begin
     g_vars.level_xscroll_center_flag := 0;
-  end;
 end;
 
 static bool level_adjust_vscroll_down(int dl)
