@@ -21,25 +21,25 @@ type
     enter_pos: uint16_t;
     tilemap_pos: uint16_t;
     dst_pos: uint16_t;
-    scroll_flag: Byte;
+    scroll_flag: uint8_t;
   end;
   level_gate_p = ^level_gate_t;
 
   level_column_t = packed record
     tilemap_pos: uint16_t;
-    W      : Byte;
-    H      : Byte;
+    W      : uint8_t;
+    H      : uint8_t;
     trigger_pos: uint16_t;
     tiles_offset_buf: uint16_t;
-    y_target: Byte;
-    unk9   : Byte;
+    y_target: uint8_t;
+    unk9   : uint8_t;
   end;
   level_column_p = ^level_column_t;
 
   level_bonus_t = packed record
-    tile_num0: Byte;
-    tile_num1: Byte;
-    Count: Byte;
+    tile_num0: uint8_t;
+    tile_num1: uint8_t;
+    Count: uint8_t;
     Pos: uint16_t;
   end;
   level_bonus_p = ^level_bonus_t;
@@ -54,18 +54,18 @@ type
 
 type
   level_platform_type8_t = packed record
-    y_velocity: Byte;
-    unk8: Byte;
-    unk9: Byte;
-    state: Byte;
+    y_velocity: uint8_t;
+    unk8: uint8_t;
+    unk9: uint8_t;
+    state: uint8_t;
     y_delta: uint16_t;
-    counter: Byte;
+    counter: uint8_t;
   end;
   level_platform_type8_p= ^level_platform_type8_t;
 
   level_platform_other_t = packed record
     max_velocity: ShortInt;
-    unk9 : Byte;
+    unk9 : uint8_t;
     unkA : uint16_t;
     counter: uint16_t;
     velocity: ShortInt;
@@ -76,7 +76,7 @@ type
     x_pos: uint16_t;
     y_pos: uint16_t;
     spr_num: uint16_t;
-    flags: Byte;
+    flags: uint8_t;
 
     case Integer of
       0: (type8: level_platform_type8_t);
@@ -86,48 +86,48 @@ type
 
 type
   level_monster_type2_t = packed record
-    YRange: Byte;
+    YRange: uint8_t;
     unkE: ShortInt;
   end;
   level_monster_type2_p = ^level_monster_type2_t;
 
   level_monster_type3_t = packed record
-    unkD: Byte;
+    unkD: uint8_t;
   end;
   level_monster_type3_p = ^level_monster_type3_t;
 
   level_monster_type4_t = packed record
-    Radius: Byte;
-    unkE: Byte;
-    Angle: Byte;
-    AngleStep: Byte;
+    Radius: uint8_t;
+    unkE: uint8_t;
+    Angle: uint8_t;
+    AngleStep: uint8_t;
   end;
   level_monster_type4_p = ^level_monster_type4_t;
 
   level_monster_type5_t = packed record
-    XRange: Byte;
-    YRange: Byte;
-    unkF: Byte;
+    XRange: uint8_t;
+    YRange: uint8_t;
+    unkF: uint8_t;
   end;
   level_monster_type5_p = ^level_monster_type5_t;
 
   level_monster_type6_t = packed record
-    XRange: Byte;
+    XRange: uint8_t;
     Pos: uint8_p;
   end;
   level_monster_type6_p = ^level_monster_type6_t;
 
   level_monster_type7_t = packed record
-    unkD: Byte;
-    unkE: Byte;
+    unkD: uint8_t;
+    unkE: uint8_t;
   end;
   level_monster_type7_p = ^level_monster_type7_t;
 
   level_monster_type8_t = packed record
-    XRange: Byte;
+    XRange: uint8_t;
     YStep: ShortInt;
     XStep: ShortInt;
-    YRange: Byte;
+    YRange: uint8_t;
   end;
   level_monster_type8_p = ^level_monster_type8_t;
 
@@ -135,41 +135,41 @@ type
     unkD: SmallInt;
     unkF: SmallInt;
     XStep: ShortInt;
-    x_dist: Byte;
+    x_dist: uint8_t;
   end;
   level_monster_type9_p = ^level_monster_type9_t;
 
   level_monster_type10_t = packed record
-    unkD: Byte;
+    unkD: uint8_t;
   end;
   level_monster_type10_p = ^level_monster_type10_t;
 
   level_monster_type11_t = packed record
-    unkD: Byte;
-    unkE: Byte;
-    unkF: Byte;
+    unkD: uint8_t;
+    unkE: uint8_t;
+    unkF: uint8_t;
   end;
   level_monster_type11_p = ^level_monster_type11_t;
 
   level_monster_type12_t = packed record
-    unkD: Byte;
+    unkD: uint8_t;
   end;
   level_monster_type12_p = ^level_monster_type12_t;
 
 type
   level_monster_t = packed record
-    Len   : Byte;
-    monster_type: Byte;
+    Len   : uint8_t;
+    monster_type: uint8_t;
 
     spr_num: uint16_t;
 
-    flags : Byte;
-    energy: Byte;
+    flags : uint8_t;
+    energy: uint8_t;
 
-    respawn_ticks: Byte;
-    current_tick: Byte;
+    respawn_ticks: uint8_t;
+    current_tick: uint8_t;
 
-    score : Byte;
+    score : uint8_t;
 
     x_pos  : uint16_t;
     y_pos  : uint16_t;
@@ -191,11 +191,11 @@ type
 
 type
   level_t = packed record
-    tile_attributes0: array[0..255] of Byte;
-    tile_attributes1: array[0..255] of Byte;
-    tile_attributes2: array[0..255] of Byte;
+    tile_attributes0: array[0..255] of uint8_t;
+    tile_attributes1: array[0..255] of uint8_t;
+    tile_attributes2: array[0..255] of uint8_t;
 
-    scrolling_top: Byte;
+    scrolling_top: uint8_t;
 
     start_x_pos: uint16_t;
     start_y_pos: uint16_t;
@@ -210,24 +210,24 @@ type
     columns_tbl: array[0..MAX_LEVEL_COLUMNS - 1] of level_column_t;
     monsters_tbl: array[0..MAX_LEVEL_MONSTERS - 1] of level_monster_t;
 
-    monsters_count: Byte;
+    monsters_count: uint8_t;
 
     items_spr_num_offset: uint16_t;
     monsters_spr_num_offset: uint16_t;
 
     bonuses_tbl: array[0..MAX_LEVEL_BONUSES - 1] of level_bonus_t;
 
-    tile_attributes3: array[0..255] of Byte;
+    tile_attributes3: array[0..255] of uint8_t;
 
     items_tbl: array[0..MAX_LEVEL_ITEMS - 1] of level_item_t;
     platforms_tbl: array[0..MAX_LEVEL_PLATFORMS - 1] of level_platform_t;
 
     boss_xmin: uint16_t;
     boss_xmax: uint16_t;
-    boss_speed: Byte;
+    boss_speed: uint8_t;
 
     boss_energy: SmallInt;
-    boss_state: Byte;
+    boss_state: uint8_t;
 
     boss_x_pos: uint16_t;
     boss_y_pos: uint16_t;
@@ -352,7 +352,7 @@ begin
 end;
 
 { *p++ for a byte }
-function takeU8(var p: uint8_p): Byte;
+function takeU8(var p: uint8_p): uint8_t;
 begin
   Result := p^;
   Inc(p);
@@ -461,8 +461,8 @@ var
   column: level_column_p;
   monsterAttr: uint8_pa;
   monsters_count: Integer;
-  len: Byte;
-  type_: Byte;
+  len: uint8_t;
+  type_: uint8_t;
   spr_num: uint16_t;
   m: level_monster_p;
   bonus: level_bonus_p;
