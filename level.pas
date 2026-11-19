@@ -978,17 +978,13 @@ begin
   g_vars.objects_tbl[1].x_friction := 3;
 end;
 
-procedure level_update_tile_attr1_type_5(uint16_t offset);
+procedure level_update_tile_attr1_type_5(const offset: uint16_t);
 begin
   g_vars.objects_tbl[1].x_friction := 0;
   if g_vars.player_action_counter = 0 then
-  begin
-    level_update_tile_attr1_helper(offset);
-  end;
+    level_update_tile_attr1_helper(offset)
   else
-  begin
     g_vars.player_tile_flags := g_vars.player_tile_flags or 1;
-  end;
 end;
 
 procedure level_update_tile_attr1_type_0(uint16_t offset);
