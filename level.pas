@@ -966,7 +966,7 @@ begin
   g_vars.objects_tbl[1].x_friction := 1;
 end;
 
-procedure level_update_tile_attr1_type_3(uint16_t offset);
+procedure level_update_tile_attr1_type_3(const offset: uint16_t);
 begin
   level_update_tile_attr1_helper(offset);
   g_vars.objects_tbl[1].x_friction := 2;
