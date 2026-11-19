@@ -1174,7 +1174,7 @@ begin
   g_vars.objects_tbl[1].x_velocity := 0;
 end;
 
-procedure level_update_tile1(level_update_tile_type_1
+procedure level_update_tile1(const offset: uint16_t);
 var
   tile_num: Integer;
   tile_type: uint8_t;
