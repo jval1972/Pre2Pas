@@ -1277,35 +1277,37 @@ begin
   Result := (y shl 8) or x;
 end;
 
-static struct object_t *level_add_object75_score(struct object_t *ref_obj, int num)
+function level_add_object75_score(const ref_obj: object_p;const num: integer): object_p
+var
+  score_index: Ineger;
+  item: level_item_p;
 begin
-  const int score_index := num - 74;
+  score_index := num - 74;
   if (score_index >= 0) and (score_index <= 16) then
-  begin
     g_vars.score := g_vars.score + score_tbl[score_index];
-  end;
+
   for i := 0 to 15 {16 - 1} do
   begin
-    struct object_t *obj := @g_vars.objects_tbl[75 + i];
-    if obj.spr_num = $FFFF then
+    Result := @g_vars.objects_tbl[75 + i];
+    if Result.spr_num = $FFFF then
     begin
-      obj.spr_num := num;
-      obj.x_pos := ref_obj.x_pos;
-      obj.y_pos := ref_obj.y_pos;
-      obj.data.t.counter := 44;
+      Result.spr_num := num;
+      Result.x_pos := ref_obj.x_pos;
+      Result.y_pos := ref_obj.y_pos;
+      Result.data.t.counter := 44;
       if ref_obj >= @g_vars.objects_tbl[23] then
       begin
-        struct level_item_t *item := ref_obj.data.t.ref;
-        if item then
+        item := ref_obj.data.t.ref;
+        if item <> nil then
         begin
-          assert(item >= @g_res.level.items_tbl[0]) and (item <) and (g_res.level.items_tbl[MAX_LEVEL_ITEMS]);
+          assert((CPOINTER(item) >= CPOINTER(@g_res.level.items_tbl[0])) and (CPOINTER(item) < CPOINTER(g_res.level.items_tbl[MAX_LEVEL_ITEMS])));
           item.spr_num := $FFFF;
         end;
       end;
-      return obj;
+      Exit;
     end;
   end;
-  return 0;
+  Result :=  nil;
 end;
 
 procedure level_update_object_anim(const uint8_t *anim);
