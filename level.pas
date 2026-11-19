@@ -782,6 +782,8 @@ begin
 end;
 
 procedure level_init_tilemap;
+var
+  i, x: Integer;
 begin
   video_transition_close;
   g_vars.tilemap.x := 0;
@@ -789,22 +791,19 @@ begin
   g_vars.tilemap.scroll_dx := 0;
   g_vars.tilemap.scroll_dy := 0;
   g_vars.level_animated_tiles_current_tbl := g_vars.tile_tbl1;
-do
-  begin
+  repeat
     g_vars.tilemap_adjust_player_pos_flag := true;
     level_update_scrolling;
     g_vars.tilemap_adjust_player_pos_flag := false;
-  end; while ((g_vars.level_yscroll_center_flag) or (g_vars.level_xscroll_center_flag) <> 0);
-  print_debug(DBG_GAME, 'init_tilemap x_pos %d y_pos %d scrolling $%x', g_vars.tilemap.x, g_vars.tilemap.y, g_res.level.scrolling_mask);
-  if ((g_res.level.scrolling_mask) and (2) = 0) then
+  until g_vars.level_yscroll_center_flag or g_vars.level_xscroll_center_flag = 0;
+  print_debug(DBG_GAME, 'init_tilemap x_pos %d y_pos %d scrolling $%x', [g_vars.tilemap.x, g_vars.tilemap.y, g_res.level.scrolling_mask]);
+  if g_res.level.scrolling_mask and 2 = 0 then
   begin
-    const int x := (g_vars.objects_tbl[1].x_pos shr 4) - g_vars.tilemap.x;
+    x := (g_vars.objects_tbl[1].x_pos shr 4) - g_vars.tilemap.x;
     if x >= 12 then
     begin
       for i := 0 to 9 {10 - 1} do
-      begin
         level_adjust_hscroll_right;
-      end;
     end;
   end;
   g_vars.tilemap.redraw_flag2 := 1;
