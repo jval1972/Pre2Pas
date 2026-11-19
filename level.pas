@@ -490,14 +490,15 @@ begin
   end;
 end;
 
-static bool level_adjust_hscroll_left
+function level_adjust_hscroll_left: Boolean;
 begin
   if g_vars.tilemap.x = 0 then
   begin
-    return true;
+    Result := True;
+    Exit;
   end;
   Dec(g_vars.tilemap.x);  
-  return false;
+  Result := False;
 end;
 
 static uint16_t tilemap_end_xpos
