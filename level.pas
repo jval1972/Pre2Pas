@@ -1174,24 +1174,19 @@ begin
   g_vars.objects_tbl[1].x_velocity := 0;
 end;
 
-procedure level_update_tile1(uint16_t offset);
+procedure level_update_tile1(level_update_tile_type_1
+var
+  tile_num: Integer;
+  tile_type: uint8_t;
 begin
-  const int tile_num := level_get_tile(offset);
-  const uint8_t type := g_res.level.tile_attributes0[tile_num];
-  case type  of
-  begin
-    0:
-    level_update_tile_type_0(offset);
-    break;
-  1:
-    level_update_tile_type_1(offset);
-    break;
-  2:
-    level_update_tile_type_2(1);
-    break;
-  default:
-    print_warning('Unhandled level_update_tile1 type %d', type);
-    break;
+  tile_num := level_get_tile(offset);
+  tile_type := g_res.level.tile_attributes0[tile_num];
+  case tile_type of
+    0: level_update_tile_type_0(offset);
+    1: level_update_tile_type_1(offset);
+    2: level_update_tile_type_2(1);
+  else
+    print_warning('Unhandled level_update_tile1 type %d', [tile_type]);
   end;
 end;
 
