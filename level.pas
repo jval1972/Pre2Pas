@@ -445,42 +445,45 @@ begin
 end;
 
 procedure level_update_tilemap;
+var
+  mask: uint8_t;
+  offset: uint16_t;
+  tilemap_w, tilemap_h: Integer;
+  x, y: integer;
+  tile_num, num: uint8_t;
 begin
-  const uint8_t mask := (g_vars.snow.value >= 20) ? 1 : 3;
+  if g_vars.snow.value >= 20 then
+    mask := 1
+  else
+    maske := 3;
   Inc(g_vars.level_animated_tiles_counter); 
-  if ((g_vars.level_animated_tiles_counter) and (mask) = 0) then
+  if g_vars.level_animated_tiles_counter and mask = 0 then
   begin
     if g_vars.level_animated_tiles_current_tbl = g_vars.tile_tbl1 then
-    begin
-      g_vars.level_animated_tiles_current_tbl := g_vars.tile_tbl2;
-  end
-  else if g_vars.level_animated_tiles_current_tbl = g_vars.tile_tbl2 then
-  begin
-    g_vars.level_animated_tiles_current_tbl := g_vars.tile_tbl3;
-  end
-  else if g_vars.level_animated_tiles_current_tbl = g_vars.tile_tbl3 then
-  begin
-    g_vars.level_animated_tiles_current_tbl := g_vars.tile_tbl1;
+      g_vars.level_animated_tiles_current_tbl := g_vars.tile_tbl2
+    else if g_vars.level_animated_tiles_current_tbl = g_vars.tile_tbl2 then
+      g_vars.level_animated_tiles_current_tbl := g_vars.tile_tbl3;
+    else if g_vars.level_animated_tiles_current_tbl = g_vars.tile_tbl3 then
+      g_vars.level_animated_tiles_current_tbl := g_vars.tile_tbl1;
   end;
-end;
   video_copy_background;
   g_vars.tile_attr2_flags := 0;
-  uint16_t offset := (g_vars.tilemap.y shl 8)) or (g_vars.tilemap.x;
-  tilemap_w := (TILEMAP_SCREEN_W / 16) + 1: Integer;
-  tilemap_h := (TILEMAP_SCREEN_H / 16) + 1: Integer;
+  offset := (g_vars.tilemap.y shl 8) or g_vars.tilemap.x;
+  tilemap_w := (TILEMAP_SCREEN_W div 16) + 1;
+  tilemap_h := (TILEMAP_SCREEN_H div 16) + 1;
   if (g_vars.level_num = 9) then (* minotaur boss expects original screen resolution *)
   begin
     offset := 0;
-    tilemap_w := 320 / 16;
-    tilemap_h := (200 - PANEL_H) / 16;
+    tilemap_w := 320 div 16;
+    tilemap_h := (200 - PANEL_H) div 16;
   end;
   for y := 0 to tilemap_h - 1 do
   begin
     for x := 0 to tilemap_w - 1 do
     begin
-      const uint8_t tile_num := level_get_tile(offset + x);
+      tile_num := level_get_tile(offset + x);
       g_vars.tile_attr2_flags := g_vars.tile_attr2_flags or g_res.level.tile_attributes2[tile_num];
-      const uint8_t num := g_vars.level_animated_tiles_current_tbl[tile_num];
+      num := g_vars.level_animated_tiles_current_tbl[tile_num];
       level_draw_tile(num, x, y);
     end;
     offset := offset + 256;
