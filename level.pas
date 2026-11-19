@@ -610,26 +610,30 @@ begin
     g_vars.level_xscroll_center_flag := 0;
 end;
 
-static bool level_adjust_vscroll_down(int dl)
+function level_adjust_vscroll_down(const dl: Integer): Boolean;
+var
+  end_y: Integer;
 begin
-  const int end_y := g_vars.tilemap.h - (TILEMAP_SCREEN_H / 16);
+  end_y := g_vars.tilemap.h - (TILEMAP_SCREEN_H div 16);
   if g_vars.tilemap.y >= end_y then
   begin
-    return false;
+    Result := False;
+    Exit;
   end;
-  Inc(g_vars.tilemap.redraw_flag1); 
+
+  Inc(g_vars.tilemap.redraw_flag1);
   g_vars.tilemap.scroll_dy := g_vars.tilemap.scroll_dy + dl;
   if g_vars.tilemap.scroll_dy < 16 then
   begin
-    return true;
+    Result := True;
+    Exit;
   end;
+
   g_vars.tilemap.scroll_dy := g_vars.tilemap.scroll_dy - 16;
-  Inc(g_vars.tilemap.y);  
+  Inc(g_vars.tilemap.y);
   if g_vars.tilemap.y >= end_y then
-  begin
     g_vars.tilemap.scroll_dy := 0;
-  end;
-  return true;
+  Result := True;
 end;
 
 static bool level_adjust_vscroll_up(int dl)
