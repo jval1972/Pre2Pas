@@ -1463,43 +1463,51 @@ begin
   obj.data.m.anim := p;
 end;
 
-procedure level_monster_die(struct object_t *obj, struct level_monster_t *m, struct object_t *obj_player);
-begin
-  const int num := m.score + 74;
-
+procedure level_monster_die(const obj: object_p; const m: level_monster_p; const obj_player: object_p);
 const
-  data: array[0..1] of uint8_t = (
-    int count := data[(obj.data.m.hit_jump_counter shr 3)) and (7]; const int x_pos := obj.x_pos; const int y_pos := obj.y_pos; do  begin struct object_t *score_obj := level_add_object75_score(obj,
-    num); if (score_obj)  begin score_obj.data.t.counter := count shl 2;
+  data: array[0..5] of uint8_t = (
+    1, 2, 3, 4, 6, 8
   );
+var
+  num, count: Integer;
+  x_pos, y_pos: Integer;
+  score_obj: object_p;
+  dx, dy: Integer;
+begin
+  num := m.score + 74;
+
+  count := data[(obj.data.m.hit_jump_counter shr 3) and 7];
+  x_pos := obj.x_pos;
+  y_pos := obj.y_pos;
+  repeat
+    score_obj := level_add_object75_score(obj, num);
+    if score_obj <> nil then
+      score_obj.data.t.counter := count shl 2;
     obj.y_pos := obj.y_pos + 7;
     obj.x_pos := obj.x_pos + 9;
-  end; while (--count <> 0);
+    Dec(count);
+  until count = 0;
   obj.x_pos := x_pos;
   obj.y_pos := y_pos;
   obj.data.m.state := $FF;
-  if ((m.flags) and (1) = 0) then
+  if m.flags and 1 = 0 then
   begin
     g_vars.current_bonus.x_pos := obj.x_pos;
     g_vars.current_bonus.y_pos := obj.y_pos;
     g_vars.current_bonus.spr_num := $2046; (* bones *)
     level_add_object23_bonus(48, -128, 6);
-  end;
+  end
   else
   begin
     level_monster_update_anim(obj);
-    if ((m.flags) and ( not 0x37) <> $88) then
-    begin
-      m.flags &:=  not 8;
-    end;
-  dy := MIN(g_vars.player_club_power, 25): Integer;
+    if m.flags and not $37 <> $88 then
+      m.flags := m.flags and not 8;
+    dy := MinI(g_vars.player_club_power, 25);
     dy := (-dy) shl 3;
     obj.data.m.y_velocity := dy;
-  dx := dy shr 1: Integer;
-    if ((obj_player.spr_num) and ($8000) = 0) then
-    begin
+    dx := dy shr 1;
+    if obj_player.spr_num and $8000 = 0 then
       dx := -dx;
-    end;
     obj.data.m.x_velocity := dx;
   end;
 end;
