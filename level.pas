@@ -363,27 +363,48 @@ begin
   end;
 end;
 
-procedure load_level_data(int num);
-begin
-  
+procedure load_level_data(const num: integer);
 const
-  num_tbl: array[0..3] of uint8_t = (
-    char name[16]; snprintf(name, sizeof(name), 'BACK%d.SQZ', num_tbl[num]); uint8_t *data := load_file(name); if (data)  begin video_copy_img(data); free(data);
+  level_height_tbl: array[0..] of uint8_t = (
+    $31, $68, $31, $2D, $80, $80, $80, $56, $6E, $0C, $18, $33, $33, $26, $AD, $54
   );
-  memset(@g_vars.objects_tbl[0], 0, sizeof(struct object_t) * OBJECTS_COUNT);
-  const int level := (num < 9) ? ('1' + num) : ('A' + num - 9);
-  snprintf(name, sizeof(name), 'LEVEL%c.SQZ', level);
-  free(g_res.leveldat);
+var
+  name: string;
+  data: uint8_pa;
+  level: integer;
+  offset: integer;
+  i, count: integer;
+  item: level_item_t;
+  spr_num: uint16_t;
+begin
+  name := Format('BACK%d.SQZ', [num_tbl[num]]); 
+  data := load_file(name);
+  if data <> nil then
+  begin 
+    video_copy_img(data); 
+    FreeMem(data);
+  end;
+  memset(@g_vars.objects_tbl[0], 0, SizeOf(object_t) * OBJECTS_COUNT);
+  if num < 9 then
+    level := Ord('1') + num
+  else
+    level := Ord('A') + num - 9;
+
+  name := Format('LEVEL%c.SQZ', [Chr(level)];
+  FreeMem(g_res.leveldat);
   g_res.leveldat := load_file(name);
   g_res.levellen := g_uncompressed_size;
-  const int offset := load_level_data_get_tilemap_size(num, g_res.leveldat, data);
-  print_debug(DBG_GAME, 'tilemap offset %d', offset);
+  offset := load_level_data_get_tilemap_size(num, g_res.leveldat, data);
+  print_debug(DBG_GAME, 'tilemap offset %d', [offset]);
   load_leveldat(@g_res.leveldat[offset], 0);
   video_convert_tiles(@g_res.leveldat[g_vars.tilemap.size + 512], offset - (g_vars.tilemap.size + 512));
-  print_debug(DBG_GAME, 'start_pos %d,%d', g_res.level.start_x_pos, g_res.level.start_y_pos);
+  print_debug(DBG_GAME, 'start_pos %d,%d', [g_res.level.start_x_pos, g_res.level.start_y_pos]);
   load_level_data_init_animated_tiles;
   load_level_data_init_transparent_tiles;
-  g_vars.snow.pattern := (g_vars.level_num <> 15) ? snow_pattern1_data : snow_pattern2_data;
+  if g_vars.level_num <> 15 then
+    g_vars.snow.pattern := snow_pattern1_data
+  else
+    g_vars.snow.pattern := snow_pattern2_data;
   g_vars.snow.counter := 0;
   g_vars.tilemap_start_x_pos := g_res.level.start_x_pos;
   g_vars.tilemap_start_y_pos := g_res.level.start_y_pos;
@@ -393,18 +414,14 @@ const
   load_level_data_init_password_items;
   g_res.restart := g_res.level;
   load_level_data_init_columns;
-  count := 0: Integer;
+  count := 0;
   for i := 0 to MAX_LEVEL_ITEMS - 1 do
   begin
-    struct level_item_t *item := @g_res.level.items_tbl[i];
-    const uint16_t spr_num := item.spr_num;
+    item := @g_res.level.items_tbl[i];
+    spr_num := item.spr_num;
     if (spr_num >= 110) and (spr_num <= 219) then
-    begin
       if (spr_num >= 128) or (spr_num <= 117) then
-      begin
         Inc(count); 
-      end;
-    end;
   end;
   g_vars.level_complete_bonuses_count := count;
   if (g_vars.level_num < 10) and (next_level_tbl[g_vars.level_num] <> $FF) then
