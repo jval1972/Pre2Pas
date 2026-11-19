@@ -1207,16 +1207,24 @@ begin
 end;
 
 procedure level_reset_objects;
+var
+  obj: object_p;
 begin
-  memset(@g_vars.objects_tbl[1], 0, sizeof(struct object_t) * (OBJECTS_COUNT - 1));
+  memset(@g_vars.objects_tbl[1], 0, SizeOf(struct object_t) * (OBJECTS_COUNT - 1));
   for i := 0 to OBJECTS_COUNT - 1 do
   begin
-    struct object_t *obj := @g_vars.objects_tbl[i];
+    obj := @g_vars.objects_tbl[i];
     obj.spr_num := $FFFF;
     obj.hit_counter := 0;
   end;
-  g_vars.objects_tbl[1].x_pos := (g_options.start_xpos16 < 0) ? g_res.level.start_x_pos : (g_options.start_xpos16 shl 4);
-  g_vars.objects_tbl[1].y_pos := (g_options.start_ypos16 < 0) ? g_res.level.start_y_pos : (g_options.start_ypos16 shl 4);
+  if g_options.start_xpos16 < 0 then
+    g_vars.objects_tbl[1].x_pos := g_res.level.start_x_pos
+  else
+    g_vars.objects_tbl[1].x_pos := g_options.start_xpos16 shl 4;
+  if g_options.start_ypos16 < 0 then
+    g_vars.objects_tbl[1].y_pos := g_res.level.start_y_pos
+  else
+    g_vars.objects_tbl[1].y_pos := g_options.start_ypos16 shl 4;
 end;
 
 procedure level_reset;
