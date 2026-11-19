@@ -45,8 +45,8 @@ type
   level_bonus_p = ^level_bonus_t;
 
   level_item_t = packed record
-    x_pos: SmallInt;
-    y_pos: SmallInt;
+    x_pos: int16_t;
+    y_pos: int16_t;
     spr_num: uint16_t;
     y_delta: int8_t;
   end;
@@ -132,8 +132,8 @@ type
   level_monster_type8_p = ^level_monster_type8_t;
 
   level_monster_type9_t = packed record
-    unkD: SmallInt;
-    unkF: SmallInt;
+    unkD: int16_t;
+    unkF: int16_t;
     XStep: int8_t;
     x_dist: uint8_t;
   end;
@@ -226,7 +226,7 @@ type
     boss_xmax: uint16_t;
     boss_speed: uint8_t;
 
-    boss_energy: SmallInt;
+    boss_energy: int16_t;
     boss_state: uint8_t;
 
     boss_x_pos: uint16_t;
