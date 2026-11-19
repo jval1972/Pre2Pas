@@ -1348,12 +1348,15 @@ begin
   end;
 end;
 
-procedure level_add_object23_bonus(int x_vel, int y_vel, int count);
+procedure level_add_object23_bonus(x_vel, y_vel: Integer; count: Integer);
+var
+  counter, i: Integer;
+  obj: object_p;
 begin
-  counter := 0: Integer;
+  counter := 0;
   for i := 0 to 31 {32 - 1} do
   begin
-    struct object_t *obj := @g_vars.objects_tbl[23 + i];
+    obj := @g_vars.objects_tbl[23 + i];
     if obj.spr_num = $FFFF then
     begin
       obj.spr_num := g_vars.current_bonus.spr_num;
@@ -1365,21 +1368,17 @@ begin
       obj.data.t.y_velocity := y_vel;
       obj.data.t.ref := 0;
       x_vel := -x_vel;
-      Inc(counter); 
-      if ((counter) and (1) = 0) then
+      Inc(counter);
+      if counter and 1 = 0 then
       begin
         if counter > 12 then
-        begin
           x_vel := 0;
-        end;
         x_vel := x_vel - 16;
         y_vel := y_vel - 16;
       end;
-      Dec(count); 
+      Dec(count);
       if count = 0 then
-      begin
-        exit;
-      end;
+        Exit;
     end;
   end;
 end;
