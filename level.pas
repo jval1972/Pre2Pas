@@ -851,17 +851,17 @@ begin
   g_vars.current_hit_object := obj;
 end;
 
-procedure level_init_object_hit_from_xy_pos(int16_t x_pos, int16_t y_pos);
+procedure level_init_object_hit_from_xy_pos(const x_pos, y_pos: int16_t );
+var
+  obj: object_p;
 begin
-  struct object_t *obj := g_vars.current_hit_object;
+  obj := g_vars.current_hit_object;
   obj.x_pos := x_pos;
   obj.y_pos := y_pos;
   obj.spr_num := 53;
-  Dec(obj); 
-  if (obj <) and (g_vars.objects_tbl[6]) then
-  begin
+  Dec(obj);
+  if CPOINTER(obj) < CPOINTER(@g_vars.objects_tbl[6]) then
     obj := @g_vars.objects_tbl[10];
-  end;
   g_vars.current_hit_object := obj;
 end;
 
