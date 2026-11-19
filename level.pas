@@ -880,22 +880,19 @@ begin
   g_vars.restart_level_flag := 2;
 end;
 
-static int level_get_tile_player_offset(uint8_t attr)
+function level_get_tile_player_offset(const attr: uint8_t): Integer;
 begin
-  if ((attr) and ($30) = 0) then
+  if attr and $30 = 0 then
   begin
-    return attr;
+    Result := attr;
+    Exit;
   end;
-  int x := (g_vars.objects_tbl[1].x_pos) and (15) / 3;
-  if (attr) and ($10) then
-  begin
-    x := (attr) and (15) + x;
-  end;
+
+  Result := (g_vars.objects_tbl[1].x_pos and 15) div 3;
+  if attr and $10 <> 0 then
+    Result := (attr and 15) + Result
   else
-  begin
-    x := (attr) and (15) - x;
-  end;
-  return x;
+    Result := (attr and 15) - Result;
 end;
 
 procedure level_update_tile_attr1_helper(uint16_t offset);
