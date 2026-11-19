@@ -838,16 +838,16 @@ begin
 end;
 
 procedure level_init_object_hit_from_player_pos;
+var
+  obj: object_p;
 begin
-  struct object_t *obj := g_vars.current_hit_object;
+  obj := g_vars.current_hit_object;
   obj.x_pos := g_vars.objects_tbl[1].x_pos;
   obj.y_pos := g_vars.objects_tbl[1].y_pos;
   obj.spr_num := 53;
-  Dec(obj); 
-  if (obj <) and (g_vars.objects_tbl[6]) then
-  begin
+  Dec(obj);
+  if CPOINTER(obj) < CPOINTER(@g_vars.objects_tbl[6]) then
     obj := @g_vars.objects_tbl[10];
-  end;
   g_vars.current_hit_object := obj;
 end;
 
