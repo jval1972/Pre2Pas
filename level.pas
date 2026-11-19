@@ -1383,56 +1383,72 @@ begin
   end;
 end;
 
-bool level_objects_collide(const struct object_t *si, const struct object_t *di)
+function level_objects_collide(si, di: object_p): Boolean;
+var
+  dx, dy: Integer;
+  num, a, d: Integer;
+  tmpi: Integer;
+  tmpobj: Integer;
+  b: Integer;
 begin
-  const int dx := abs(si.x_pos - di.x_pos);
+  dx := abs(si.x_pos - di.x_pos);
   if dx >= 64 then
   begin
-    return false;
+    Result := False;
+    Exit;
   end;
-  const int dy := abs(si.y_pos - di.y_pos);
+
+  dy := abs(si.y_pos - di.y_pos);
   if dy >= 70 then
   begin
-    return false;
+    Result := False;
+    Exit;
   end;
-  num := si.spr_num: Integer;
-  a := si.y_pos: Integer;
-  d := di.y_pos: Integer;
+
+  num := si.spr_num;
+  a := si.y_pos;
+  d := di.y_pos;
   if a < d then
   begin
     num := di.spr_num;
-    SWAP(a, d);
-    SWAP(si, di);
+    tmpi := a;
+    a := d;
+    d := tmpi;
+    tmpobj := si;
+    si := di;
+    di := tmpobj;
   end;
   num := num and $1FFF;
-  int b := spr_size_tbl[num * 2 + 1];
+  b := spr_size_tbl[num * 2 + 1];
   a := a - b;
   if a >= d then
   begin
-    return false;
+    Result := False;
+    Exit;
   end;
+
   if not g_vars.player_using_club_flag then
   begin
     d := d - a;
-    if (g_vars.objects_tbl[1].data.p.y_velocity >= 128) or ((d <= (b shr 1)) and (si <> @g_vars.objects_tbl[1])) then
+    if (g_vars.objects_tbl[1].data.p.y_velocity >= 128) or ((d <= b shr 1) and (si <> @g_vars.objects_tbl[1])) then
     begin
-      Inc(g_vars.player_jump_monster_flag); 
+      Inc(g_vars.player_jump_monster_flag);
       g_vars.monster.collide_y_dist := d;
     end;
   end;
-  d := si.x_pos - spr_offs_tbl[(si.spr_num) and ($1FFF) * 2];
-  a := di.x_pos - spr_offs_tbl[(di.spr_num) and ($1FFF) * 2];
-  b := spr_size_tbl[(di.spr_num) and ($1FFF) * 2];
+  d := si.x_pos - spr_offs_tbl[(si.spr_num and $1FFF) * 2];
+  a := di.x_pos - spr_offs_tbl[(di.spr_num and $1FFF) * 2];
+  b := spr_size_tbl[(di.spr_num and $1FFF) * 2];
   if a >= d then
   begin
-    SWAP(a, d);
-    b := spr_size_tbl[(si.spr_num) and ($1FFF) * 2];
+    tmpi := a;
+    a := d;
+    d := tmpi;
+    b := spr_size_tbl[(si.spr_num and $1FFF) * 2];
   end;
   if not g_vars.player_using_club_flag then
-  begin
     b := b shr 1;
-  end;
-  return (a + b > d);
+  Result := (a + b) > d;
 end;
 
 procedure level_monster_update_anim(struct object_t *obj);
