@@ -657,123 +657,118 @@ begin
 end;
 
 procedure level_adjust_y_scroll;
+var
+  player_yorigin_diff: Integer;
+  bottom: Integer;
+  dl, dy, index;
 begin
-  if (not g_vars.tilemap_adjust_player_pos_flag) and ((g_res.level.scrolling_mask) and (4) <> 0) then
+  if (not g_vars.tilemap_adjust_player_pos_flag) and (g_res.level.scrolling_mask and 4 <> 0) then
   begin
     level_adjust_vscroll_down(1);
-    exit;
+    Exit;
   end;
+
   if g_vars.objects_tbl[1].data.p.y_velocity = 0 then
-  begin
     g_vars.level_yscroll_center_flag := 0;
-  end;
-  const int player_yorigin_diff := (g_vars.objects_tbl[1].y_pos shr 4) - g_vars.tilemap.y;
+
+  player_yorigin_diff := (g_vars.objects_tbl[1].y_pos shr 4) - g_vars.tilemap.y;
   if g_vars.objects_tbl[1].data.p.y_velocity <> 0 then
   begin
     if player_yorigin_diff >= 9 then
     begin
       g_vars.tilemap_yscroll_diff := 3;
-      Inc(g_vars.level_yscroll_center_flag);  
-  end
-  else if player_yorigin_diff <= 2 then
-  begin
-    g_vars.tilemap_yscroll_diff := 8;
-      Inc(g_vars.level_yscroll_center_flag);  
+      Inc(g_vars.level_yscroll_center_flag);
+    end
+    else if player_yorigin_diff <= 2 then
+    begin
+      g_vars.tilemap_yscroll_diff := 8;
+      Inc(g_vars.level_yscroll_center_flag);
     end;
-  end;
+  end
   else
   begin
-    if ((g_res.level.scrolling_mask) and (1) = 0) then
+    if g_res.level.scrolling_mask and 1 = 0 then
     begin
       if player_yorigin_diff >= 10 then
       begin
         g_vars.tilemap_yscroll_diff := 9;
-        Inc(g_vars.level_yscroll_center_flag);  
-  end
-  else if player_yorigin_diff <= 3 then
-  begin
-    g_vars.tilemap_yscroll_diff := 8;
-        Inc(g_vars.level_yscroll_center_flag);  
+        Inc(g_vars.level_yscroll_center_flag);
+      end
+      else if player_yorigin_diff <= 3 then
+      begin
+        g_vars.tilemap_yscroll_diff := 8;
+        Inc(g_vars.level_yscroll_center_flag);
       end;
-    end;
-  else
-  begin
-    if player_yorigin_diff >= 8 then
+    end
+    else
+    begin
+      if player_yorigin_diff >= 8 then
       begin
         g_vars.tilemap_yscroll_diff := 7;
-        Inc(g_vars.level_yscroll_center_flag);  
-  end
-  else if player_yorigin_diff <= 5 then
-  begin
-    g_vars.tilemap_yscroll_diff := 6;
-        Inc(g_vars.level_yscroll_center_flag);  
+        Inc(g_vars.level_yscroll_center_flag);
+      end
+      else if player_yorigin_diff <= 5 then
+      begin
+        g_vars.tilemap_yscroll_diff := 6;
+        Inc(g_vars.level_yscroll_center_flag);
       end;
     end;
   end;
+
   if g_vars.level_yscroll_center_flag = 0 then
-  begin
-    exit;
-  end;
-  const int bottom := (g_res.level.scrolling_top + (TILEMAP_SCREEN_H / 16)) shl 4;
+    Exit;
+
+  bottom := (g_res.level.scrolling_top + (TILEMAP_SCREEN_H div 16)) shl 4;
   if (g_vars.objects_tbl[1].y_pos > bottom) or (g_res.level.scrolling_top >= g_vars.tilemap.y - 1) then
   begin
     if g_vars.level_yscroll_center_flag = 0 then
-    begin
-      exit;
-    end;
+      Exit;
     if g_vars.tilemap_yscroll_diff = player_yorigin_diff then
     begin
       g_vars.level_yscroll_center_flag := 0;
-      exit;
+      Exit;
     end;
     if g_vars.tilemap_yscroll_diff < player_yorigin_diff then
     begin
       if (g_vars.objects_tbl[1].y_pos <= bottom) and (g_vars.tilemap.y > g_res.level.scrolling_top) then
       begin
         g_vars.level_yscroll_center_flag := 0;
-        exit;
+        Exit;
       end;
-  dl := 16: Integer;
+      dl := 16;
       if not g_vars.tilemap_adjust_player_pos_flag then
       begin
-        const int dy := g_vars.objects_tbl[1].y_pos - g_vars.tilemap.scroll_dy;
-        const int index := dy - ((g_vars.tilemap.y + g_vars.tilemap_yscroll_diff) shl 4);
+        dy := g_vars.objects_tbl[1].y_pos - g_vars.tilemap.scroll_dy;
+        index := dy - ((g_vars.tilemap.y + g_vars.tilemap_yscroll_diff) shl 4);
         if (index >= 0) and (index < 132) then
+          dl := vscroll_offsets_data[index]
+        else
         begin
-          dl := vscroll_offsets_data[index];
-        end;
-  else
-  begin
-    print_debug(DBG_GAME, 'Invalid scroll down delta %d', index);
-          exit;
+          print_debug(DBG_GAME, 'Invalid scroll down delta %d', [index]);
+          Exit;
         end;
       end;
-      if (not level_adjust_vscroll_down(dl)) then
-      begin
+      if not level_adjust_vscroll_down(dl) then
         g_vars.level_yscroll_center_flag := 0;
-      end;
-      exit;
+      Exit;
     end;
   end;
-  dl := 16: Integer;
+  dl := 16;
   if not g_vars.tilemap_adjust_player_pos_flag then
   begin
-    const int dy := g_vars.objects_tbl[1].y_pos - g_vars.tilemap.scroll_dy;
-    const int index := ((g_vars.tilemap.y + g_vars.tilemap_yscroll_diff) shl 4) - dy;
+    dy := g_vars.objects_tbl[1].y_pos - g_vars.tilemap.scroll_dy;
+    index := ((g_vars.tilemap.y + g_vars.tilemap_yscroll_diff) shl 4) - dy;
     if (index >= 0) and (index < 132) then
+      dl := vscroll_offsets_data[index]
+    else
     begin
-      dl := vscroll_offsets_data[index];
-    end;
-  else
-  begin
-    print_debug(DBG_GAME, 'Invalid scroll up delta %d', index);
-      exit;
+      print_debug(DBG_GAME, 'Invalid scroll up delta %d', [index]);
+      Exit;
     end;
   end;
-  if (not level_adjust_vscroll_up(dl)) then
-  begin
+
+  if not level_adjust_vscroll_up(dl) then
     g_vars.level_yscroll_center_flag := 0;
-  end;
 end;
 
 procedure level_update_scrolling;
