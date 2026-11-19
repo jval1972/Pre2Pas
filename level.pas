@@ -1331,7 +1331,7 @@ end;
 procedure level_update_objects_hit_animation;
 var
   obj: object_p;
-  num: Integer;
+  num, i: Integer;
 begin
   obj := g_vars.current_hit_object;
   for i := 0 to 4 {5 - 1} do
