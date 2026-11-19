@@ -987,18 +987,18 @@ begin
     g_vars.player_tile_flags := g_vars.player_tile_flags or 1;
 end;
 
-procedure level_update_tile_attr1_type_0(uint16_t offset);
+procedure level_update_tile_attr1_type_0(const offset: uint16_t);
+var
+  al: uint8_t;
 begin
   if g_vars.objects_tbl[1].data.p.y_velocity = 0 then
   begin
-    uint8_t al := level_get_tile(offset + $100);
-    al := g_res.level.tile_attributes3[al];
+    al := g_res.level.tile_attributes3[level_get_tile(offset + $100)];
     if (al <> 0) and (level_get_tile_player_offset(al) < 16) then
     begin
-      offset := offset + $100;
       g_vars.objects_tbl[1].y_pos := g_vars.objects_tbl[1].y_pos + 16;
-      level_update_tile_attr1_type_1(offset);
-      exit;
+      level_update_tile_attr1_type_1(offset + $100);
+      Exit;
     end;
   end;
   g_vars.player_tile_flags := g_vars.player_tile_flags or 1;
