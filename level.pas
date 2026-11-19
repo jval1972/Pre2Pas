@@ -865,17 +865,17 @@ begin
   g_vars.current_hit_object := obj;
 end;
 
-procedure level_update_tile_type_2(bool tile_flag);
+procedure level_update_tile_type_2(const tile_flag: Boolean);
 begin
   if g_vars.level_num = 14 then
   begin
     g_vars.player_death_flag := $FF;
-    exit;
+    Exit;
   end;
-  if (tile_flag) and ((g_options.cheats) and (CHEATS_NO_HIT) <> 0) then
-  begin
-    exit;
-  end;
+
+  if tile_flag and (g_options.cheats and CHEATS_NO_HIT <> 0) then
+    Exit;
+
   level_player_die;
   g_vars.restart_level_flag := 2;
 end;
