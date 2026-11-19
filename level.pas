@@ -1451,14 +1451,16 @@ begin
   Result := (a + b) > d;
 end;
 
-procedure level_monster_update_anim(struct object_t *obj);
+procedure level_monster_update_anim(const obj: object_p);
+var
+  p: uint8_p;
 begin
-  const uint8_t *p := obj.data.m.anim;
-do
-  begin
-    p := p + 2;
-  end; while (READ_LE_UINT16(p) <> $7D00);
-  obj.data.m.anim := p + 2;
+  p := obj.data.m.anim;
+  repeat
+    Inc(p, 2);
+  until READ_LE_UINT16(p) = $7D00;
+  Inc(p, 2);
+  obj.data.m.anim := p;
 end;
 
 procedure level_monster_die(struct object_t *obj, struct level_monster_t *m, struct object_t *obj_player);
