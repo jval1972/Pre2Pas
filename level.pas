@@ -1190,21 +1190,19 @@ begin
   end;
 end;
 
-procedure level_update_tile2(uint16_t offset);
+procedure level_update_tile2(const offset: uint16_t);
+var
+  tile_num: Integer;
+  tile_type: uint8_t;
 begin
-  const int tile_num := level_get_tile(offset);
-  const uint8_t type := g_res.level.tile_attributes0[tile_num];
-  if (type = 2) or (type = 4) then
+  tile_num := level_get_tile(offset);
+  tile_type := g_res.level.tile_attributes0[tile_num];
+  if (tile_type = 2) or (tile_type = 4) then
   begin
-    case type  of
-    begin
-      2:
+    if tile_type = 2 then
       level_update_tile_type_2(1);
-      break;
-    default:
-      print_warning('Unhandled level_update_tile2 type %d', type);
-      break;
-    end;
+    else
+      print_warning('Unhandled level_update_tile2 type %d', [tile_type]);
   end;
 end;
 
