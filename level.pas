@@ -501,18 +501,15 @@ begin
   Result := False;
 end;
 
-static uint16_t tilemap_end_xpos
-begin
+function tilemap_end_xpos: uint16_t;
+var
   x: Integer;
-  if ((g_vars.objects_tbl[1].x_pos shr 4) > g_res.level.tilemap_w + 20) then
-  begin
-    x := 256; (* gate *)
-  end;
+begin
+  if g_vars.objects_tbl[1].x_pos shr 4 > g_res.level.tilemap_w + 20 then
+    x := 256 (* gate *)
   else
-  begin
     x := g_res.level.tilemap_w + 20;
-  end;
-  return x - (TILEMAP_SCREEN_W / 16);
+  Result := x - (TILEMAP_SCREEN_W div 16);
 end;
 
 static bool level_adjust_hscroll_right
