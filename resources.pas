@@ -48,7 +48,7 @@ type
     x_pos: SmallInt;
     y_pos: SmallInt;
     spr_num: uint16_t;
-    y_delta: ShortInt;
+    y_delta: int8_t;
   end;
   level_item_p = ^level_item_t;
 
@@ -64,11 +64,11 @@ type
   level_platform_type8_p= ^level_platform_type8_t;
 
   level_platform_other_t = packed record
-    max_velocity: ShortInt;
+    max_velocity: int8_t;
     unk9 : uint8_t;
     unkA : uint16_t;
     counter: uint16_t;
-    velocity: ShortInt;
+    velocity: int8_t;
   end;
   level_platform_other_p = ^level_platform_other_t;
 
@@ -87,7 +87,7 @@ type
 type
   level_monster_type2_t = packed record
     YRange: uint8_t;
-    unkE: ShortInt;
+    unkE: int8_t;
   end;
   level_monster_type2_p = ^level_monster_type2_t;
 
@@ -125,8 +125,8 @@ type
 
   level_monster_type8_t = packed record
     XRange: uint8_t;
-    YStep: ShortInt;
-    XStep: ShortInt;
+    YStep: int8_t;
+    XStep: int8_t;
     YRange: uint8_t;
   end;
   level_monster_type8_p = ^level_monster_type8_t;
@@ -134,7 +134,7 @@ type
   level_monster_type9_t = packed record
     unkD: SmallInt;
     unkF: SmallInt;
-    XStep: ShortInt;
+    XStep: int8_t;
     x_dist: uint8_t;
   end;
   level_monster_type9_p = ^level_monster_type9_t;
