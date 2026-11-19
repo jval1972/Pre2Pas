@@ -33,7 +33,7 @@ type
   input_p = ^input_t;
 
 type
-  sys_audio_cb_proc = procedure (p: pointer; data: uint8_pa; len: Integer);
+  sys_audio_cb_proc = procedure (p: Pointer; data: uint8_pa; len: Integer);
 
 type
   sys_rect_t = record
@@ -68,7 +68,7 @@ type
     process_events: procedure;
     sleep: procedure (duration: Integer);
     get_timestamp: function: uint32_t;
-    start_audio: procedure (callback: sys_audio_cb_proc; param: pointer);
+    start_audio: procedure (callback: sys_audio_cb_proc; param: Pointer);
     stop_audio: procedure;
     lock_audio: procedure;
     unlock_audio: procedure;

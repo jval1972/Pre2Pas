@@ -8,15 +8,15 @@ uses
 function minI(a: int32_t; b: int32_t): int32_t;
 function maxI(a: int32_t; b: int32_t): int32_t;
 
-{ ---------- pointer and memory helpers ---------- }
+{ ---------- Pointer and memory helpers ---------- }
 
 function ptrAdd(p: uint8_p; n: int32_t): uint8_p;
 
-function memmove(const dst, src: pointer; cnt: Integer): pointer;
+function memmove(const dst, src: Pointer; cnt: Integer): Pointer;
 
-function memset(const dst: pointer; const val: Integer; const cnt: Integer): pointer;
+function memset(const dst: Pointer; const val: Integer; const cnt: Integer): Pointer;
 
-procedure memcpy(const dst, src: pointer; cnt: Integer);
+procedure memcpy(const dst, src: Pointer; cnt: Integer);
 
 function ifByte(cond: Boolean): Byte;
 
@@ -101,26 +101,26 @@ begin
   if a > b then Result := a else Result := b;
 end;
 
-{ ---------- pointer and memory helpers ---------- }
+{ ---------- Pointer and memory helpers ---------- }
 
 function ptrAdd(p: uint8_p; n: int32_t): uint8_p;
 begin
   Result := uint8_p(int32_t(p) + n);
 end;
 
-function memmove(const dst, src: pointer; cnt: Integer): pointer;
+function memmove(const dst, src: Pointer; cnt: Integer): Pointer;
 begin
   Move(src^, dst^, cnt);
   Result := dst;
 end;
 
-function memset(const dst: pointer; const val: Integer; const cnt: Integer): pointer;
+function memset(const dst: Pointer; const val: Integer; const cnt: Integer): Pointer;
 begin
   FillChar(dst^, cnt, val);
   Result := dst;
 end;
 
-procedure memcpy(const dst, src: pointer; cnt: Integer);
+procedure memcpy(const dst, src: Pointer; cnt: Integer);
 begin
   Move(src^, dst^, cnt);
 end;
