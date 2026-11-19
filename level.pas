@@ -1277,7 +1277,7 @@ begin
   Result := (y shl 8) or x;
 end;
 
-function level_add_object75_score(const ref_obj: object_p;const num: integer): object_p
+function level_add_object75_score(const ref_obj: object_p;const num: integer): object_p;
 var
   score_index: Ineger;
   item: level_item_p;
