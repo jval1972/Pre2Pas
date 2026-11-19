@@ -1329,25 +1329,22 @@ begin
 end;
 
 procedure level_update_objects_hit_animation;
+var
+  obj: object_p;
+  num: Integer;
 begin
-  struct object_t *obj := g_vars.current_hit_object;
+  obj := g_vars.current_hit_object;
   for i := 0 to 4 {5 - 1} do
   begin
-    const int num := (obj.spr_num) and ($1FFF) + 1;
-    Dec(obj.y_pos); 
+    num := (obj.spr_num and $1FFF) + 1;
+    Dec(obj.y_pos);
     if num < 58 then
-    begin
       obj.spr_num := num;
-    end;
-  else
-  begin
-    obj.spr_num := $FFFF;
-  end;
-    Dec(obj); 
-    if (obj <) and (g_vars.objects_tbl[6]) then
-    begin
+    else
+      obj.spr_num := $FFFF;
+    Dec(obj);
+    if CPOINTER(obj) < CPOINTER(@g_vars.objects_tbl[6]) then
       obj := @g_vars.objects_tbl[10];
-    end;
   end;
 end;
 
