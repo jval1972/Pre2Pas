@@ -1228,6 +1228,8 @@ begin
 end;
 
 procedure level_reset;
+var
+  al, ah: uint8_t;
 begin
   g_vars.tilemap_noscroll_flag := 0;
   g_vars.player_nojump_counter := 0;
@@ -1237,7 +1239,7 @@ begin
   g_vars.level_completed_flag := 0;
   g_vars.light.palette_flag1 := 0;
   g_vars.light.palette_flag2 := 0;
-  g_vars.player_flying_flag := false;
+  g_vars.player_flying_flag := False;
   g_vars.player_gravity_flag := 0;
 
   g_vars.objects_tbl[1].data.p.special_anim_num := 0;
@@ -1247,23 +1249,20 @@ begin
   set_level_palette;
   for i := 0 to 255 {256 - 1} do
   begin
-    (* const uint8_t dh := *) random_get_number;
-    const uint8_t al := random_get_number;
+    dh := random_get_number;
+    al := random_get_number;
     (* this matches disassembly but is likely a typo and should rather be '(dh shl 8)) or (al' *)
-    g_vars.snow.random_tbl[i] := (al shl 8)) or (al;
+    // g_vars.snow.random_tbl[i] := (al shl 8) or al;
+    g_vars.snow.random_tbl[i] := (ah shl 8) or al; // SOS -> Changed
   end;
   for i := 0 to 19 {20 - 1} do
-  begin
     g_vars.fly_tbl[i].x_pos := _undefined;
-  end;
   level_reset_columns_tiles;
   for i := 0 to 19 {20 - 1} do
-  begin
     g_vars.orb_tbl[i].x_pos := $FFFF;
-  end;
-  memset(g_vars.boss_level5.leaf_tbl, $FF, sizeof(g_vars.boss_level5.leaf_tbl));
+  memset(@g_vars.boss_level5.leaf_tbl, $FF, SizeOf(g_vars.boss_level5.leaf_tbl));
   g_vars.player_energy := 3;
-  memset(@g_vars.boss_level9, 0, sizeof(g_vars.boss_level9));
+  memset(@g_vars.boss_level9, 0, SizeOf(g_vars.boss_level9));
 
   g_vars.decor_tile0_offset := _undefined;
   g_vars.tilemap_yscroll_diff := 0;
