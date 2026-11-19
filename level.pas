@@ -1310,17 +1310,22 @@ begin
   Result :=  nil;
 end;
 
-procedure level_update_object_anim(const uint8_t *anim);
+procedure level_update_object_anim(anim: uint8_p);
+var
+  num: int16_t;
 begin
-  int16_t num := READ_LE_UINT16(anim);
+  num := READ_LE_UINT16(anim);
   if num < 0 then
   begin
-    anim := anim + num;
+    Inc(anim, num);
     num := READ_LE_UINT16(anim);
   end;
   g_vars.player_current_anim_type := num shr 8;
-  g_vars.objects_tbl[1].spr_num := (num) and ($1FFF)) or (((g_vars.objects_tbl[1].data.p.hdir < 0) ? $8000 : 0);
-  g_vars.objects_tbl[1].data.p.anim := anim + 2;
+  g_vars.objects_tbl[1].spr_num := num and $1FFF;
+  if g_vars.objects_tbl[1].data.p.hdir < 0 then
+    g_vars.objects_tbl[1].spr_num := g_vars.objects_tbl[1].spr_num or $8000;
+  Inc(anim, 2);
+  g_vars.objects_tbl[1].data.p.anim := anim;
 end;
 
 procedure level_update_objects_hit_animation;
