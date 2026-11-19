@@ -636,21 +636,24 @@ begin
   Result := True;
 end;
 
-static bool level_adjust_vscroll_up(int dl)
+function level_adjust_vscroll_up(const dl: Integer): Boolean;
 begin
   if g_vars.tilemap.y = 0 then
   begin
-    return false;
+    Result := False;
+    Exit;
   end;
-  Inc(g_vars.tilemap.redraw_flag1); 
+
+  Inc(g_vars.tilemap.redraw_flag1);
   g_vars.tilemap.scroll_dy := g_vars.tilemap.scroll_dy - dl;
   if g_vars.tilemap.scroll_dy >= 0 then
   begin
-    return true;
+    Result := True;
+    Exit;
   end;
   g_vars.tilemap.scroll_dy := g_vars.tilemap.scroll_dy + 16;
-  Dec(g_vars.tilemap.y);  
-  return true;
+  Dec(g_vars.tilemap.y);
+  Result := True;
 end;
 
 procedure level_adjust_y_scroll;
