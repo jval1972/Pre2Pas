@@ -1143,26 +1143,28 @@ begin
   g_vars.objects_tbl[1].x_pos := g_vars.objects_tbl[1].x_pos + 2 * dx;
 end;
 
-procedure level_update_tile_type_0(uint16_t offset);
+procedure level_update_tile_type_0(const offset: uint16_t);
+var
+  tile_num: Integer;
+  i: Integer;
+  p: fly_p;
 begin
-  const int tile_num := level_get_tile(offset);
-  if ((g_res.level.tile_attributes2[tile_num]) and ($10) = 0) then
-  begin
-    exit;
-  end;
+  tile_num := level_get_tile(offset);
+  if g_res.level.tile_attributes2[tile_num] and $10 = 0 then
+    Exit;
+
   for i := 0 to 19 {20 - 1} do
   begin
-    struct fly_t *p := @g_vars.fly_tbl[i];
+    p := @g_vars.fly_tbl[i];
     if p.x_pos <> _undefined then
-    begin
-      continue;
-    end;
+      Continue;
+
     p.x_pos := g_vars.objects_tbl[1].x_pos shl 3;
     p.y_pos := g_vars.objects_tbl[1].y_pos shl 3;
     p.x_delta := 0;
     p.y_delta := 0;
     p.unk7 := 0;
-    break;
+    Break;
   end;
 end;
 
