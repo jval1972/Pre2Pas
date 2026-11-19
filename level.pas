@@ -774,13 +774,10 @@ end;
 procedure level_update_scrolling;
 begin
   if g_vars.tilemap_noscroll_flag <> 0 then
-  begin
-    exit;
-  end;
-  if ((g_res.level.scrolling_mask) and (2) = 0) then
-  begin
+    Exit;
+
+  if g_res.level.scrolling_mask and 2 = 0 then
     level_adjust_x_scroll;
-  end;
   level_adjust_y_scroll;
 end;
 
