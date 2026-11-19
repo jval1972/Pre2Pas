@@ -1268,11 +1268,13 @@ begin
   g_vars.tilemap_yscroll_diff := 0;
 end;
 
-static uint16_t level_get_player_tile_pos
+function level_get_player_tile_pos: uint16_t;
+var
+  x, y: integer;
 begin
-  const int y := (g_vars.objects_tbl[1].y_pos) shr 4;
-  const int x := (g_vars.objects_tbl[1].x_pos) shr 4;
-  return (y shl 8)) or (x;
+  y := g_vars.objects_tbl[1].y_pos shr 4;
+  x := g_vars.objects_tbl[1].x_pos shr 4;
+  Result := (y shl 8) or x;
 end;
 
 static struct object_t *level_add_object75_score(struct object_t *ref_obj, int num)
