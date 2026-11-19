@@ -895,35 +895,36 @@ begin
     Result := (attr and 15) - Result;
 end;
 
-procedure level_update_tile_attr1_helper(uint16_t offset);
+procedure level_update_tile_attr1_helper(const offset: uint16_t);
+var
+  al: uint8_t;
+  bx, dy, ax: Integer;
 begin
   g_vars.objects_tbl[1].x_friction := 0;
   if g_vars.objects_tbl[1].data.p.y_velocity < 0 then
   begin
     g_vars.player_tile_flags := g_vars.player_tile_flags or 1;
-    exit;
+    Exit;
   end;
   g_vars.player_gravity_flag := 0;
-  g_vars.objects_tbl[1].y_pos &:=  not 15;
-  uint8_t al := level_get_tile(offset);
+  g_vars.objects_tbl[1].y_pos := g_vars.objects_tbl[1].y_pos and not 15;
+  al := level_get_tile(offset);
   al := g_res.level.tile_attributes3[al];
   if al <> 0 then
   begin
-    dy := level_get_tile_player_offset(al): Integer;
-    int bx := g_vars.objects_tbl[1].data.p.y_velocity shr 4;
+    dy := level_get_tile_player_offset(al);
+    bx := g_vars.objects_tbl[1].data.p.y_velocity shr 4;
     if (bx > 0) and (dy >= bx) then
-    begin
       dy := bx;
-    end;
     g_vars.objects_tbl[1].y_pos := g_vars.objects_tbl[1].y_pos + dy;
-  end;
+  end
   else
   begin
     al := level_get_tile(offset - $100);
     al := g_res.level.tile_attributes3[al];
     if al <> 0 then
     begin
-      ax := level_get_tile_player_offset(al): Integer;
+      ax := level_get_tile_player_offset(al);
       if ax < 16 then
       begin
         ax := ax - 16;
@@ -934,23 +935,19 @@ begin
   if g_vars.player_jumping_counter > 4 then
   begin
     level_init_object_hit_from_player_pos;
-    const int dy := g_vars.objects_tbl[1].y_pos - g_vars.player_prev_y_pos;
+    dy := g_vars.objects_tbl[1].y_pos - g_vars.player_prev_y_pos;
     if (dy >= 32) and (g_vars.objects_tbl[1].data.p.y_velocity >= 80) then
     begin
       g_vars.player_prev_y_pos := g_vars.objects_tbl[1].y_pos;
       if (g_vars.player_jumping_counter >= 20) and (g_vars.objects_tbl[1].data.p.y_velocity > 160) then
-      begin
         g_vars.shake_screen_counter := 8;
-      end;
       if g_vars.player_jumping_counter > 10 then
       begin
-        if ((g_res.level.scrolling_mask) and (1) = 0) then
-        begin
+        if g_res.level.scrolling_mask and 1 = 0 then
           g_vars.objects_tbl[1].data.p.y_velocity := -32;
-        end;
-        g_vars.objects_tbl[1].spr_num := (g_vars.objects_tbl[1].spr_num) and ($E000)) or (12;
+        g_vars.objects_tbl[1].spr_num := (g_vars.objects_tbl[1].spr_num and $E000) or 12;
         g_vars.player_jumping_counter := 0;
-        exit;
+        Exit;
       end;
     end;
   end;
