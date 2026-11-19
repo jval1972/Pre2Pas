@@ -1168,9 +1168,9 @@ begin
   end;
 end;
 
-procedure level_update_tile_type_1(uint16_t offset);
+procedure level_update_tile_type_1(const offset: uint16_t);
 begin
-  g_vars.objects_tbl[1].x_pos -:= g_vars.objects_tbl[1].x_velocity shr 4;
+  g_vars.objects_tbl[1].x_pos := g_vars.objects_tbl[1].x_pos - g_vars.objects_tbl[1].x_velocity shr 4;
   g_vars.objects_tbl[1].x_velocity := 0;
 end;
 
