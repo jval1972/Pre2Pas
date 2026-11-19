@@ -830,9 +830,8 @@ end;
 procedure level_player_reset;
 begin
   if g_vars.player_nojump_counter > 0 then
-  begin
-    Dec(g_vars.player_nojump_counter);  
-  end;
+    Dec(g_vars.player_nojump_counter);
+
   g_vars.player_anim2_counter := 0;
   g_vars.player_tile_flags := 2;
   g_vars.player_prev_y_pos := g_vars.objects_tbl[1].y_pos;
