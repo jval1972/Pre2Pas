@@ -431,18 +431,16 @@ begin
   end;
 end;
 
-procedure level_draw_tile(int tile_num, int x, int y);
+procedure level_draw_tile(const tile_num: integer; const x, y: integer);
+var
+  num: integer;
+  tiledat: uint8_pa;
 begin
-  const int num := READ_LE_UINT16(g_res.leveldat + g_vars.tilemap.size + tile_num * 2);
-  const uint8_t *tiledat;
+  num := READ_LE_UINT16(@g_res.leveldat[g_vars.tilemap.size + tile_num * 2]);
   if num < $100 then
-  begin
-    tiledat := g_res.leveldat + g_vars.tilemap.size + 512 + num * 128;
-  end;
+    tiledat := @g_res.leveldat[g_vars.tilemap.size + 512 + num * 128]
   else
-  begin
-    tiledat := g_res.uniondat + (num - 256) * 128;
-  end;
+    tiledat := @g_res.uniondat[(num - 256) * 128];
   video_draw_tile(tiledat, x * 16 - g_vars.tilemap.scroll_dx, y * 16 - g_vars.tilemap.scroll_dy);
 end;
 
