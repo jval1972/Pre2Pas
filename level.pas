@@ -817,16 +817,14 @@ begin
   g_vars.restart_level_flag := 2;
   if g_vars.player_lifes <> 0 then
   begin
-    if ((g_options.cheats) and (CHEATS_UNLIMITED_LIFES) = 0) then
+    if g_options.cheats and CHEATS_UNLIMITED_LIFES = 0 then
     begin
-      Dec(g_vars.player_lifes); 
+      Dec(g_vars.player_lifes);
       g_vars.player_energy := 0;
     end;
-  end;
+  end
   else
-  begin
     g_vars.player_death_flag := 1;
-  end;
 end;
 
 procedure level_player_reset;
