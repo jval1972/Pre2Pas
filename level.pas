@@ -1004,34 +1004,42 @@ begin
   g_vars.player_tile_flags := g_vars.player_tile_flags or 1;
 end;
 
+var
+  level_update_tile_attr2_type1_data: array[0..5] of int16_t = (
+    0, 0, 0, 0, 0, 0
+  );
+
 procedure level_update_tile_attr2_type1;
+var
+  spr_num: uint8_t;
+  bl, bh: uint8_t;
+  offset: uint16_t;
+  tile_num: uint8_t;
+  dx: Integer;
 begin
   if g_vars.objects_tbl[1].data.p.y_velocity <> 0 then
   begin
     g_vars.objects_tbl[1].data.p.y_velocity := 0;
-    g_vars.objects_tbl[1].y_pos &:=  not 15;
+    g_vars.objects_tbl[1].y_pos := g_vars.objects_tbl[1].y_pos and not 15;
     g_vars.objects_tbl[1].y_pos := g_vars.objects_tbl[1].y_pos + 16;
-    exit;
+    Exit;
   end;
-  const uint8_t spr_num := g_vars.objects_tbl[1].spr_num;
+
+  spr_num := g_vars.objects_tbl[1].spr_num;
   if (spr_num = 10) or (spr_num = 21) then
+    Exit;
+
+  bh := (level_update_tile_attr2_type1_data[1] shr 4) and 255;
+  bl := (level_update_tile_attr2_type1_data[0] shr 4) and 255;
+  offset := (bh shl 8) or bl;
+  tile_num := level_get_tile(offset);
+  if g_res.level.tile_attributes0[tile_num] and 1 <> 0 then
   begin
-    exit;
-  end;
-  static int16_t data[6];
-  const uint8_t bh := (data[1] shr 4)) and (255;
-  const uint8_t bl := (data[0] shr 4)) and (255;
-  uint16_t offset := (bh shl 8)) or (bl;
-  uint8_t tile_num := level_get_tile(offset);
-  if (g_res.level.tile_attributes0[tile_num]) and (1) then
-  begin
-    dx := 16: Integer;
+    dx := 16;
     tile_num := level_get_tile(offset - 1);
-    if ((g_res.level.tile_attributes0[tile_num]) and (1) = 0) then
-    begin
+    if g_res.level.tile_attributes0[tile_num] and 1 = 0 then
       dx := -dx;
-    end;
-    data[0] := data[0] + dx;
+    level_update_tile_attr2_type1_data[0] := level_update_tile_attr2_type1_data[0] + dx;
   end;
 end;
 
