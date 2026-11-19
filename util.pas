@@ -12,11 +12,11 @@ function maxI(a: int32_t; b: int32_t): int32_t;
 
 function ptrAdd(p: uint8_p; n: int32_t): uint8_p;
 
-function memmove(const dst, src: pointer; cnt: integer): pointer;
+function memmove(const dst, src: pointer; cnt: Integer): pointer;
 
-function memset(const dst: pointer; const val: integer; const cnt: integer): pointer;
+function memset(const dst: pointer; const val: Integer; const cnt: Integer): pointer;
 
-procedure memcpy(const dst, src: pointer; cnt: integer);
+procedure memcpy(const dst, src: pointer; cnt: Integer);
 
 function ifByte(cond: Boolean): Byte;
 
@@ -28,9 +28,9 @@ function READ_LE_UINT16(p: uint8_p): uint16_t;
 
 procedure WRITE_LE_UINT16(p: uint8_p; value: uint16_t);
 
-function malloc(const size: integer): Pointer;
+function malloc(const size: Integer): Pointer;
 
-function calloc(const nrecs, size: integer): Pointer;
+function calloc(const nrecs, size: Integer): Pointer;
 
 implementation
 
@@ -108,19 +108,19 @@ begin
   Result := uint8_p(int32_t(p) + n);
 end;
 
-function memmove(const dst, src: pointer; cnt: integer): pointer;
+function memmove(const dst, src: pointer; cnt: Integer): pointer;
 begin
   Move(src^, dst^, cnt);
   Result := dst;
 end;
 
-function memset(const dst: pointer; const val: integer; const cnt: integer): pointer;
+function memset(const dst: pointer; const val: Integer; const cnt: Integer): pointer;
 begin
   FillChar(dst^, cnt, val);
   Result := dst;
 end;
 
-procedure memcpy(const dst, src: pointer; cnt: integer);
+procedure memcpy(const dst, src: pointer; cnt: Integer);
 begin
   Move(src^, dst^, cnt);
 end;
@@ -157,7 +157,7 @@ begin
   uint8_pa(p)^[1] := value shr 8;
 end;
 
-function malloc(const size: integer): Pointer;
+function malloc(const size: Integer): Pointer;
 begin
   if size = 0 then
     result := nil
@@ -165,7 +165,7 @@ begin
     GetMem(result, size);
 end;
 
-function calloc(const nrecs, size: integer): Pointer;
+function calloc(const nrecs, size: Integer): Pointer;
 begin
   Result := malloc(nrecs * size);
 end;

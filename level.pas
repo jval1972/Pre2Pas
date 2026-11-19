@@ -43,9 +43,9 @@ const
     $54
   );
 
-function load_level_data_get_tilemap_size(num: integer; const lev, uni: uint8_pa): integer;
+function load_level_data_get_tilemap_size(num: Integer; const lev, uni: uint8_pa): Integer;
 var
-  i, tilemap_size, offset: integer;
+  i, tilemap_size, offset: Integer;
   x: uint16_t;
 begin
   g_vars.tilemap.h := level_height_tbl[num];
@@ -102,7 +102,7 @@ end;
 
 procedure load_level_data_init_animated_tiles;
 var
-  i, j: integer;
+  i, j: Integer;
 begin
   i := 0;
   while i < 256 do
@@ -145,10 +145,10 @@ end;
 
 procedure load_level_data_init_transparent_tiles;
 var
-  tiles_offset, tiles_count: integer;
-  count: integer;
+  tiles_offset, tiles_count: Integer;
+  count: Integer;
   tiledat: uint8_pa;
-  i, j: integer;
+  i, j: Integer;
   num: uint8_t;
   mask_opaque: uint8_t;
   mask_transparent: uint8_t;
@@ -181,7 +181,7 @@ end;
 
 procedure load_level_data_fix_items_spr_num;
 var
-  i: integer;
+  i: Integer;
   offset: int16_t;
   num: uint16_t;
 begin
@@ -202,7 +202,7 @@ end;
 
 procedure load_level_data_fix_monsters_spr_num;
 var
-  i: integer;
+  i: Integer;
   num: uint16_t;
 begin
   if g_res.level.items_spr_num_offset <> $FFFF then
@@ -233,7 +233,7 @@ end;
 
 procedure load_level_data_init_secret_bonus_tiles;
 var
-  i, count: integer;
+  i, count: Integer;
   bonus: level_bonus_p;
   offset: uint16_t;
   tile_num: uint8_t; 
@@ -261,7 +261,7 @@ end;
 
 procedure load_level_data_init_password_items;
 var
-  i, j, count: integer;
+  i, j, count: Integer;
   items_ptr_tbl: array[0..MAX_LEVEL_ITEMS - 1] of level_item_p;
   item: level_item_p;
   num: uint16_t;
@@ -302,7 +302,7 @@ end;
 
 procedure load_level_data_init_columns;
 var
-  i, w, h: integer;
+  i, w, h: Integer;
   p: uint8_pa;
   column: level_column_p;
   offset: uint16_t;
@@ -393,7 +393,7 @@ const
   load_level_data_init_password_items;
   g_res.restart := g_res.level;
   load_level_data_init_columns;
-  count := 0: integer;
+  count := 0: Integer;
   for i := 0 to MAX_LEVEL_ITEMS - 1 do
   begin
     struct level_item_t *item := @g_res.level.items_tbl[i];
@@ -451,8 +451,8 @@ end;
   video_copy_background;
   g_vars.tile_attr2_flags := 0;
   uint16_t offset := (g_vars.tilemap.y shl 8)) or (g_vars.tilemap.x;
-  tilemap_w := (TILEMAP_SCREEN_W / 16) + 1: integer;
-  tilemap_h := (TILEMAP_SCREEN_H / 16) + 1: integer;
+  tilemap_w := (TILEMAP_SCREEN_W / 16) + 1: Integer;
+  tilemap_h := (TILEMAP_SCREEN_H / 16) + 1: Integer;
   if (g_vars.level_num = 9) then (* minotaur boss expects original screen resolution *)
   begin
     offset := 0;
@@ -484,7 +484,7 @@ end;
 
 static uint16_t tilemap_end_xpos
 begin
-  x: integer;
+  x: Integer;
   if ((g_vars.objects_tbl[1].x_pos shr 4) > g_res.level.tilemap_w + 20) then
   begin
     x := 256; (* gate *)
@@ -512,7 +512,7 @@ begin
   begin
     const int x1 := TILEMAP_SCROLL_W * 2;
     const int x2 := TILEMAP_SCREEN_W - TILEMAP_SCROLL_W * 2;
-  tilemap_xpos := (g_vars.tilemap.x shl 4) + g_vars.tilemap.scroll_dx: integer;
+  tilemap_xpos := (g_vars.tilemap.x shl 4) + g_vars.tilemap.scroll_dx: Integer;
     const int player_xpos := g_vars.objects_tbl[1].x_pos - tilemap_xpos;
     if player_xpos > x2 then
     begin
@@ -725,7 +725,7 @@ begin
         g_vars.level_yscroll_center_flag := 0;
         exit;
       end;
-  dl := 16: integer;
+  dl := 16: Integer;
       if not g_vars.tilemap_adjust_player_pos_flag then
       begin
         const int dy := g_vars.objects_tbl[1].y_pos - g_vars.tilemap.scroll_dy;
@@ -747,7 +747,7 @@ begin
       exit;
     end;
   end;
-  dl := 16: integer;
+  dl := 16: Integer;
   if not g_vars.tilemap_adjust_player_pos_flag then
   begin
     const int dy := g_vars.objects_tbl[1].y_pos - g_vars.tilemap.scroll_dy;
@@ -916,7 +916,7 @@ begin
   al := g_res.level.tile_attributes3[al];
   if al <> 0 then
   begin
-    dy := level_get_tile_player_offset(al): integer;
+    dy := level_get_tile_player_offset(al): Integer;
     int bx := g_vars.objects_tbl[1].data.p.y_velocity shr 4;
     if (bx > 0) and (dy >= bx) then
     begin
@@ -930,7 +930,7 @@ begin
     al := g_res.level.tile_attributes3[al];
     if al <> 0 then
     begin
-      ax := level_get_tile_player_offset(al): integer;
+      ax := level_get_tile_player_offset(al): Integer;
       if ax < 16 then
       begin
         ax := ax - 16;
@@ -1039,7 +1039,7 @@ begin
   uint8_t tile_num := level_get_tile(offset);
   if (g_res.level.tile_attributes0[tile_num]) and (1) then
   begin
-    dx := 16: integer;
+    dx := 16: Integer;
     tile_num := level_get_tile(offset - 1);
     if ((g_res.level.tile_attributes0[tile_num]) and (1) = 0) then
     begin
@@ -1060,7 +1060,7 @@ begin
     exit;
   end;
   const uint16_t offset_nextline := offset + $100;
-  tile_num := level_get_tile(offset_nextline): integer;
+  tile_num := level_get_tile(offset_nextline): Integer;
   const uint8_t attr1 := g_res.level.tile_attributes1[tile_num];
   if g_vars.decor_tile0_offset <> offset_nextline then
   begin
@@ -1360,7 +1360,7 @@ end;
 
 procedure level_add_object23_bonus(int x_vel, int y_vel, int count);
 begin
-  counter := 0: integer;
+  counter := 0: Integer;
   for i := 0 to 31 {32 - 1} do
   begin
     struct object_t *obj := @g_vars.objects_tbl[23 + i];
@@ -1406,9 +1406,9 @@ begin
   begin
     return false;
   end;
-  num := si.spr_num: integer;
-  a := si.y_pos: integer;
-  d := di.y_pos: integer;
+  num := si.spr_num: Integer;
+  a := si.y_pos: Integer;
+  d := di.y_pos: Integer;
   if a < d then
   begin
     num := di.spr_num;
@@ -1485,10 +1485,10 @@ const
     begin
       m.flags &:=  not 8;
     end;
-  dy := MIN(g_vars.player_club_power, 25): integer;
+  dy := MIN(g_vars.player_club_power, 25): Integer;
     dy := (-dy) shl 3;
     obj.data.m.y_velocity := dy;
-  dx := dy shr 1: integer;
+  dx := dy shr 1: Integer;
     if ((obj_player.spr_num) and ($8000) = 0) then
     begin
       dx := -dx;
@@ -1552,8 +1552,8 @@ end;
 
 procedure level_add_bonuses_4x;
 begin
-  x_vel := 32: integer;
-  y_vel := -160: integer;
+  x_vel := 32: Integer;
+  y_vel := -160: Integer;
   for i := 0 to 3 {4 - 1} do
   begin
     g_vars.current_bonus.spr_num := level_get_random_bonus_spr_num;
@@ -1600,7 +1600,7 @@ begin
     end;
     g_vars.current_bonus.x_pos := (pos) and ($FF) shl 4;
     g_vars.current_bonus.y_pos := (pos shr 8)   shl 4;
-  num := 0: integer;
+  num := 0: Integer;
     while true do
     begin
       num := random_get_number and 7;
@@ -1625,7 +1625,7 @@ begin
     end;
     g_vars.current_bonus.x_pos := (pos) and ($FF) shl 4;
     g_vars.current_bonus.y_pos := (pos shr 8)   shl 4;
-  x_vel, count := 1: integer;
+  x_vel, count := 1: Integer;
     if (bonus.count) and ($40) then
     begin
       if bonus.count = 64 then
@@ -1727,7 +1727,7 @@ begin
       continue;
     end;
     memset(g_vars.level_bonuses_count_tbl, 0, 80);
-  count := 0: integer;
+  count := 0: Integer;
     const uint16_t pos := bonus.pos;
     for j := 0 to MAX_LEVEL_BONUSES - 1 do
     begin
@@ -1799,7 +1799,7 @@ begin
   begin
     return attr;
   end;
-  x := (obj.x_pos) and (15) / 3: integer;
+  x := (obj.x_pos) and (15) / 3: Integer;
   if (attr) and ($10) then
   begin
     x := (attr) and (15) + x;
@@ -1816,7 +1816,7 @@ begin
   const uint16_t pos := ((obj.y_pos shr 4) shl 8)) or ((obj.x_pos shr 4);
   uint8_t dl := level_get_tile(pos);
   uint8_t dh := level_get_tile(pos - $100);
-  x_vel := obj.data.m.x_velocity: integer;
+  x_vel := obj.data.m.x_velocity: Integer;
   if x_vel <> 0 then
   begin
     x_vel := (x_vel < 0) ? -1 : 1;
@@ -1874,7 +1874,7 @@ begin
     obj.y_pos := obj.y_pos + dy;
     if ((m.flags) and ($20) = 0) then
     begin
-      y_vel := (-obj.data.m.y_velocity) shr 1: integer;
+      y_vel := (-obj.data.m.y_velocity) shr 1: Integer;
       if (abs(y_vel) <= 32) then
       begin
         y_vel := 0;
@@ -2201,7 +2201,7 @@ end;
 procedure level_update_objects_decors;
 begin
   g_vars.level_force_x_scroll_flag := 0;
-  count := 7: integer;
+  count := 7: Integer;
   struct object_t *obj := @g_vars.objects_tbl[91];
   for i := 0 to MAX_LEVEL_PLATFORMS - 1 do
   begin
@@ -2216,7 +2216,7 @@ begin
       platform.y_pos := platform.y_pos - platform.type8.y_delta;
       if platform.type8.state = 0 then
       begin
-        a := platform.type8.y_delta - 8: integer;
+        a := platform.type8.y_delta - 8: Integer;
         if a < 0 then
         begin
           a := 0;
@@ -2234,7 +2234,7 @@ begin
   end
   else if platform.type8.state = 1 then
   begin
-    y := platform.type8.y_velocity: integer;
+    y := platform.type8.y_velocity: Integer;
         if y < 192 then
         begin
           platform.type8.y_velocity := platform.type8.y_velocity + 8;
@@ -2288,8 +2288,8 @@ begin
   begin
     Dec(platform.other.velocity); 
   end;
-  al := platform.other.velocity: integer;
-  ah := platform.other.velocity: integer;
+  al := platform.other.velocity: Integer;
+  ah := platform.other.velocity: Integer;
         const int type := platform.flags and 7;
         if type = 0 then
         begin
@@ -2437,7 +2437,7 @@ end;
 
 procedure level_update_player_y_velocity(int y_vel);
 begin
-  f := 16: integer;
+  f := 16: Integer;
   if g_vars.player_gravity_flag = 1 then
   begin
     f := 4;
@@ -2586,7 +2586,7 @@ begin
         end; while (READ_LE_UINT16(p) <> $55AA);
         p := p + 6;
         obj.data.c.anim := p;
-  num := READ_LE_UINT16(p): integer;
+  num := READ_LE_UINT16(p): Integer;
         int16_t y_vel := READ_LE_UINT16(p - 2);
         int16_t x_vel := READ_LE_UINT16(p - 4);
 
@@ -2711,7 +2711,7 @@ begin
       (* show idle animation *)
       static const uint16_t data[] :=  begin  16, 96, 128, 176, 256, 512  end;
       const uint16_t timer := timer_get_counter and 511;
-  offset := 0: integer;
+  offset := 0: Integer;
       while true do
       begin
         if timer < data[offset] then
@@ -2892,7 +2892,7 @@ begin
   const int y_pos := (g_vars.objects_tbl[1].y_pos shr 4) - 1;
   const int spr_num := g_vars.objects_tbl[1].spr_num and $1FFF;
   int spr_h := spr_size_tbl[spr_num * 2 + 1];
-  dx := 9: integer;
+  dx := 9: Integer;
   if g_vars.objects_tbl[1].x_velocity < 0 then
   begin
     dx := -9;
@@ -2976,7 +2976,7 @@ begin
   if g_vars.player_gravity_flag <> 0 then
   begin
     const int x_vel := abs(g_vars.objects_tbl[1].x_velocity);
-  num := 48: integer;
+  num := 48: Integer;
     if x_vel <= 64 then
     begin
       Inc(num); 
@@ -3011,7 +3011,7 @@ end;
       continue;
     end;
     int x_delta := (int8_t)p[4];
-  spr_num := READ_LE_UINT16(p + 2): integer;
+  spr_num := READ_LE_UINT16(p + 2): Integer;
     if spr_num >= 121 then
     begin
       spr_num := READ_LE_UINT16(player_flying_anim_data + g_vars.player_flying_anim_index * 2);
@@ -3359,7 +3359,7 @@ begin
       begin
         (* jumping on a monster *)
         play_sound(3);
-  num := obj.data.m.hit_jump_counter shr 2: integer;
+  num := obj.data.m.hit_jump_counter shr 2: Integer;
         if num <> 11 then
         begin
           obj.data.m.hit_jump_counter := obj.data.m.hit_jump_counter + 4;
@@ -3384,7 +3384,7 @@ end;
       end;
   else
   begin
-    num := (obj.data.m.hit_jump_counter)) and (3: integer;
+    num := (obj.data.m.hit_jump_counter)) and (3: Integer;
         level_add_object75_score(obj_player, 82 + (num shl 1));
         obj.spr_num := obj.spr_num or $4000;
         if num = 2 then
@@ -3554,7 +3554,7 @@ end;
       if obj.data.t.y_velocity >= 128 then
       begin
         obj.data.t.y_velocity := -obj.data.t.y_velocity;
-  x := 32: integer;
+  x := 32: Integer;
         if ((random_get_number) and (1) <> 0) then
         begin
           x := -x;
@@ -3724,7 +3724,7 @@ end;
 procedure level_update_objects_items;
 begin
   struct object_t *obj := @g_vars.objects_tbl[55];
-  count := 20: integer;
+  count := 20: Integer;
   for i := 0 to MAX_LEVEL_ITEMS - 1 do
   begin
     struct level_item_t *level_item := @g_res.level.items_tbl[i];
@@ -3951,7 +3951,7 @@ begin
     end;
   else
   begin
-    num := 0: integer;
+    num := 0: Integer;
       while next_level_tbl[num] <> g_vars.level_num do
       begin
         Inc(num); 
@@ -4134,7 +4134,7 @@ begin
     for (int i := 0; i < 16 * 3; ++i) do
     begin
       int diff := src_pal[i] - dst_pal[i];
-  step := g_vars.light.palette_counter: integer;
+  step := g_vars.light.palette_counter: Integer;
       if diff < 0 then
       begin
         diff := -diff;
@@ -4196,7 +4196,7 @@ begin
     end;
     const int spr_num := obj.spr_num and $1FFF;
     const bool spr_hflip := (obj.spr_num) and ($8000) <> 0;
-  spr_y_pos := obj.y_pos - ((g_vars.tilemap.y shl 4) + g_vars.tilemap.scroll_dy): integer;
+  spr_y_pos := obj.y_pos - ((g_vars.tilemap.y shl 4) + g_vars.tilemap.scroll_dy): Integer;
     int spr_h := spr_size_tbl[2 * spr_num + 1];
     spr_y_pos := spr_y_pos - spr_h;
     if (spr_y_pos > TILEMAP_SCREEN_H) or (spr_y_pos + spr_h < 0) then
@@ -4204,7 +4204,7 @@ begin
       print_debug(DBG_GAME, 'spr_y_pos > TILEMAP_SCREEN_H');
       continue;
     end;
-  spr_x_pos := obj.x_pos - ((g_vars.tilemap.x shl 4) + g_vars.tilemap.scroll_dx): integer;
+  spr_x_pos := obj.x_pos - ((g_vars.tilemap.x shl 4) + g_vars.tilemap.scroll_dx): Integer;
     int spr_w := spr_offs_tbl[2 * spr_num];
     if spr_hflip then
     begin
@@ -4265,7 +4265,7 @@ begin
     begin
       p.unk6 := (random_get_number2) and (7) + 3;
     end;
-  x_vel := random_get_number and 15: integer;
+  x_vel := random_get_number and 15: Integer;
     if (g_vars.objects_tbl[1].x_pos < (p.x_pos shr 3)) then
     begin
       x_vel := -x_vel;
@@ -4274,7 +4274,7 @@ begin
     begin
       x_vel := -x_vel;
     end;
-  y_vel := random_get_number and 15: integer;
+  y_vel := random_get_number and 15: Integer;
     if (g_vars.objects_tbl[1].y_pos < (p.y_pos shr 3)) then
     begin
       y_vel := -y_vel;
@@ -4467,7 +4467,7 @@ begin
     exit;
   end;
   video_draw_string2($410, 'LEVEL COMPLETED');
-  percentage := 100: integer;
+  percentage := 100: Integer;
   const int total := g_vars.level_complete_secrets_count + g_vars.level_complete_bonuses_count;
   if total <> 0 then
   begin
@@ -4503,7 +4503,7 @@ end;
 
 static int level_completed_bonuses_animation_helper
 begin
-  bp := 0: integer;
+  bp := 0: Integer;
 do
   begin
     level_update_object_anim(g_vars.objects_tbl[1].data.p.anim);
@@ -4519,7 +4519,7 @@ do
       begin
         continue;
       end;
-  y_velocity := obj.data.t.y_velocity: integer;
+  y_velocity := obj.data.t.y_velocity: Integer;
       if y_velocity < 128 then
       begin
         y_velocity := y_velocity + 8;
@@ -4564,8 +4564,8 @@ begin
 
   flag := false: boolean;
 
-  x_pos := 60: integer;
-  x_offs := 2: integer;
+  x_pos := 60: Integer;
+  x_offs := 2: Integer;
     const int dx := g_vars.objects_tbl[1].x_pos - x_pos;
     if dx < 0 then
     begin
@@ -4578,8 +4578,8 @@ begin
     end;
     g_vars.objects_tbl[1].x_pos := x_pos;
 
-  y_pos := 175: integer;
-  y_offs := 2: integer;
+  y_pos := 175: Integer;
+  y_offs := 2: Integer;
     const int dy := g_vars.objects_tbl[1].y_pos - y_pos;
     if dy < 0 then
     begin
@@ -4738,7 +4738,7 @@ begin
     p := p + num;
     num := READ_LE_UINT16(p);
   end;
-  spr_num := (num) and ($1FFF) + g_res.spr_monsters_offset: integer;
+  spr_num := (num) and ($1FFF) + g_res.spr_monsters_offset: Integer;
   if obj.data.m.x_velocity < 0 then
   begin
     spr_num := spr_num or $8000;
@@ -4769,7 +4769,7 @@ begin
   g_vars.objects_tbl[2].data.m.y_velocity := 0;
   g_vars.objects_tbl[2].data.m.anim := @monster_anim_tbl[$2EA];
   g_vars.player_flying_flag := false;
-  counter := 0: integer;
+  counter := 0: Integer;
 do
   begin
     Inc(counter); 
@@ -4781,7 +4781,7 @@ do
     begin
       exit;
     end;
-  dx := 5: integer;
+  dx := 5: Integer;
     g_vars.objects_tbl[1].x_pos := g_vars.objects_tbl[1].x_pos + dx;
     if ((counter) and (3) = 0) then
     begin
@@ -4844,7 +4844,7 @@ begin
   for i := 0 to 7 {8 - 1} do
   begin
     struct object_t *obj := @g_vars.objects_tbl[1 + i];
-  y_vel := obj.data.m.y_velocity + 1: integer;
+  y_vel := obj.data.m.y_velocity + 1: Integer;
     if y_vel >= 8 then
     begin
       y_vel := 1 - y_vel;
@@ -4897,7 +4897,7 @@ begin
   g_vars.tilemap.x := g_vars.tilemap.scroll_dx := 0;
   g_vars.tilemap.y := g_vars.tilemap.scroll_dy := 0;
   static const char *gameover := 'GAMEOVER';
-  x_pos := 44: integer;
+  x_pos := 44: Integer;
   for i := 0 to 7 {8 - 1} do
   begin
     struct object_t *obj := @g_vars.objects_tbl[1 + i];
@@ -4933,7 +4933,7 @@ begin
   g_vars.objects_tbl[32].data.m.anim := gameover_anim3_data;
   g_vars.objects_tbl[33].x_friction := 170;
   g_vars.objects_tbl[33].data.m.anim := gameover_anim3_data;
-  timer_counter := 0: integer;
+  timer_counter := 0: Integer;
 do
   begin
     do_gameover_animation_helper;

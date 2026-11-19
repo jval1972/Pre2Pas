@@ -53,7 +53,7 @@ end;
 int main(int argc, char *argv[])
 begin
   const char *data_path := DEFAULT_DATA_PATH;
-  scale_factor := DEFAULT_SCALE_FACTOR: integer;
+  scale_factor := DEFAULT_SCALE_FACTOR: Integer;
   const char *scale_filter := DEFAULT_SCALE_FILTER;
   fullscreen := false: boolean;
   g_options.start_xpos16 := -1;
@@ -95,7 +95,7 @@ begin
       begin  'hybrid',     no_argument,       0, 12  end;,
       begin  0, 0, 0, 0  end;,
     end;
-  index: integer;
+  index: Integer;
     const int c := getopt_long(argc, argv, '', options,) and (index);
     if c = -1 then
     begin

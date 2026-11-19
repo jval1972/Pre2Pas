@@ -17,7 +17,7 @@ end;
 procedure monster_func1_helper(const obj: object_p; const x_pos, y_pos: int16_t);
 var
   m: level_monster_p;
-  dx, dy: integer;
+  dx, dy: Integer;
 begin
   if obj.data.m.state = $FF then
     exit;
@@ -323,7 +323,7 @@ begin
       exit;
     end;
     obj.data.m.state := 10;
-  x := m.type5.unkF shl 4: integer;
+  x := m.type5.unkF shl 4: Integer;
     obj.data.m.y_velocity := x;
     if obj.data.m.x_velocity < 0 then
     begin
@@ -372,7 +372,7 @@ const
   begin
     const uint8_t *p := m.type6.pos;
   flag := false: boolean;
-  d := 3: integer;
+  d := 3: Integer;
     int x := g_vars.objects_tbl[1].x_pos + (int8_t)p[0] - obj.x_pos;
     if x <= 0 then
     begin
@@ -434,7 +434,7 @@ begin
       exit;
     end;
     obj.data.m.state := 10;
-  x := m.type7.unkE shl 4: integer;
+  x := m.type7.unkE shl 4: Integer;
     obj.data.m.y_velocity := x;
     if (obj.data.m.x_velocity) and ($5000) then (* typo, should be $8000, eg. < 0 ? *)
     begin
@@ -452,7 +452,7 @@ end;
 procedure monster_func1_type8_helper(struct object_t *obj, struct level_monster_t *m);
 begin
   obj.data.m.y_velocity := -(m.type8.y_step shl 4);
-  x_vel := m.type8.x_step shl 4: integer;
+  x_vel := m.type8.x_step shl 4: Integer;
   if g_vars.objects_tbl[1].x_pos <= obj.x_pos then
   begin
     x_vel := -x_vel;
@@ -604,7 +604,7 @@ begin
         exit;
       end;
       m.flags := $F;
-  x_vel := m.type10.unkD: integer;
+  x_vel := m.type10.unkD: Integer;
       if obj.x_pos >= g_vars.objects_tbl[1].x_pos then
       begin
         x_vel := -x_vel;
@@ -661,7 +661,7 @@ begin
     end;
     obj.data.m.state := 1;
     m.flags &:=  not 0x10;
-  x_vel := m.type11.unkD shl 4: integer;
+  x_vel := m.type11.unkD shl 4: Integer;
     if g_vars.objects_tbl[1].x_pos <= obj.x_pos then
     begin
       x_vel := -x_vel;
@@ -698,7 +698,7 @@ begin
   const uint8_t state := obj.data.m.state;
   if state = 0 then
   begin
-    x_vel := m.type12.unkD: integer;
+    x_vel := m.type12.unkD: Integer;
     if g_vars.objects_tbl[1].x_pos < obj.x_pos then
     begin
       x_vel := -x_vel;

@@ -10,7 +10,7 @@ static const int FADE_STEPS := 16;
 
 struct spritesheet_t
 begin
-  count: integer;
+  count: Integer;
   SDL_Rect *r;
   SDL_Surface *surface;
   SDL_Texture *texture;
@@ -20,9 +20,9 @@ static struct spritesheet_t _spritesheets[RENDER_SPR_COUNT];
 
 struct sprite_t
 begin
-  sheet: integer;
-  num: integer;
-  x, y: integer;
+  sheet: Integer;
+  num: Integer;
+  x, y: Integer;
   xflip: boolean;
 end;
 

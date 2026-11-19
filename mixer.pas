@@ -45,7 +45,7 @@ begin
   begin
     for (int i := 0; i < len; i +:= sizeof(int16_t)) do
     begin
-      pos := _channel.pos shr 16: integer;
+      pos := _channel.pos shr 16: Integer;
       if pos >= _channel.size then
       begin
         _channel.data := 0;

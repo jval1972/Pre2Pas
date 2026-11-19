@@ -25,7 +25,7 @@ end;
 
 static int zero_bits(struct unpack_eat_t *u, int count)
 begin
-  i := 0: integer;
+  i := 0: Integer;
   for (; i < count; ++i) do
   begin
     if (next_bit(u)) then
@@ -90,10 +90,10 @@ begin
     const int offset_lo := fgetc(u.fp);
     if b then
     begin
-      offset_hi := $FE) or (next_bit(u): integer;
+      offset_hi := $FE) or (next_bit(u): Integer;
       if (not next_bit(u)) then
       begin
-        i := 1: integer;
+        i := 1: Integer;
         for (; i < 4) and ( not next_bit(u); ++i) do
         begin
           offset_hi := (offset_hi shl 1)) or (next_bit(u);
@@ -146,7 +146,7 @@ begin
   uint8_t code_size;
   uint16_t new_codes;
   uint8_t *dst;
-  bits_left: integer;
+  bits_left: Integer;
   uint32_t current_bits;
   uint8_t last_code;
   uint16_t previous_code;
@@ -298,10 +298,10 @@ begin
   uint8_t *dst := output_buffer;
 
   const uint8_t *src := u.rd;
-  bits_count := 1: integer;
-  bytes_count := 2: integer;
-  state := 0: integer;
-  count := 0: integer;
+  bits_count := 1: Integer;
+  bytes_count := 2: Integer;
+  state := 0: Integer;
+  count := 0: Integer;
   uint8_t code, prev := 0;
   uint16_t bits := 0;
   uint16_t val := 0;

@@ -33,12 +33,12 @@ type
   input_p = ^input_t;
 
 type
-  sys_audio_cb_proc = procedure (p: pointer; data: uint8_pa; len: integer);
+  sys_audio_cb_proc = procedure (p: pointer; data: uint8_pa; len: Integer);
 
 type
   sys_rect_t = record
-    x, y: integer;
-    w, h: integer;
+    x, y: Integer;
+    w, h: Integer;
   end;
   sys_rect_p = ^sys_rect_t;
   sys_rect_a = array[0..$FFFF] of sys_rect_t;
@@ -54,29 +54,29 @@ type
     input: input_t;
     init: procedure;
     fini: procedure;
-    set_screen_size: procedure (w, h: integer; const caption: string; scale: integer; const filter: string; fullscreen: Boolean);
-    set_screen_palette: procedure (const colors: uint8_pa; offset, count, depth: integer);
-    set_palette_amiga: procedure (const colors: uint16_pa; offset: integer);
+    set_screen_size: procedure (w, h: Integer; const caption: string; scale: Integer; const filter: string; fullscreen: Boolean);
+    set_screen_palette: procedure (const colors: uint8_pa; offset, count, depth: Integer);
+    set_palette_amiga: procedure (const colors: uint16_pa; offset: Integer);
     set_copper_bars: procedure (const data: uint16_pa);
-    set_palette_color: procedure (i: integer; const colors: uint8_pa);
+    set_palette_color: procedure (i: Integer; const colors: uint8_pa);
     fade_in_palette: procedure;
     fade_out_palette: procedure;
-    copy_bitmap: procedure (const p: uint8_pa; w, h: integer);
+    copy_bitmap: procedure (const p: uint8_pa; w, h: Integer);
     update_screen: procedure;
-    shake_screen: procedure (dx, dy: integer);
+    shake_screen: procedure (dx, dy: Integer);
     transition_screen: procedure (ttype: sys_transition_e; open: Boolean);
     process_events: procedure;
-    sleep: procedure (duration: integer);
+    sleep: procedure (duration: Integer);
     get_timestamp: function: uint32_t;
     start_audio: procedure (callback: sys_audio_cb_proc; param: pointer);
     stop_audio: procedure;
     lock_audio: procedure;
     unlock_audio: procedure;
-    render_load_sprites: procedure (spr_type, count: integer; const r: sys_rect_pa; const data: uint8_pa; w, h: integer; color_key: uint8_t; update_pal: Boolean);
-    render_unload_sprites: procedure (spr_type: integer);
-    render_add_sprite: procedure (spr_type, frame, x, y, xflip: integer);
+    render_load_sprites: procedure (spr_type, count: Integer; const r: sys_rect_pa; const data: uint8_pa; w, h: Integer; color_key: uint8_t; update_pal: Boolean);
+    render_unload_sprites: procedure (spr_type: Integer);
+    render_add_sprite: procedure (spr_type, frame, x, y, xflip: Integer);
     render_clear_sprites: procedure;
-    render_set_sprites_clipping_rect: procedure (x, y, w, h: integer);
+    render_set_sprites_clipping_rect: procedure (x, y, w, h: Integer);
     print_log: procedure (var fp: file; const s: string);
   end;
   sys_p = ^sys_t;

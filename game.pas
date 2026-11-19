@@ -201,7 +201,7 @@ procedure do_present_screen;
 var
   data: uint8_pa;
   palette: array[0..767] of uint8_t;
-  nblocks, bsize: integer;
+  nblocks, bsize: Integer;
 begin
   data := load_file('PRESENT.SQZ');
   if data <> nil then

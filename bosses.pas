@@ -9,7 +9,7 @@ implementation
 uses
   game;
   
-procedure level_update_objects_boss_energy(count: integer);
+procedure level_update_objects_boss_energy(count: Integer);
 var
   obj: object_p;
 begin
@@ -34,7 +34,7 @@ end;
 
 procedure level_update_objects_boss_hit_player;
 var
-  x_vel, y_vel: integer;
+  x_vel, y_vel: Integer;
 begin
   Dec(g_vars.bonus_energy_counter);
   if g_vars.bonus_energy_counter < 0 then
@@ -60,7 +60,7 @@ end;
 
 procedure level_update_boss_gorilla_collide_proj(const obj_player, obj: object_p);
 var
-  count: integer;
+  count: Integer;
 begin
   if (obj.spr_num = $FFFF) or (obj.spr_num and $2000 = 0) then
     exit;
@@ -92,7 +92,7 @@ end;
 
 procedure level_update_boss_gorilla_hit_player;
 var
-  y_vel: integer;
+  y_vel: Integer;
 begin
   if g_vars.restart_level_flag <> 0 then
     exit;
@@ -142,12 +142,12 @@ end;
 
 procedure level_update_boss_gorilla_init_objects(const p: uint16_p);
 var
-  i: integer;
+  i: Integer;
   d: uint16_t;
   dx, dy: int8_t;
   obj: object_p;
   addr: uint16_t;
-  num: integer;
+  num: Integer;
 begin
   g_vars.boss.parts[0].spr_num := p^;
   Inc(p);
@@ -213,7 +213,7 @@ end;
 
 function level_update_boss_gorilla_collides_obj3(const obj: object_p): boolean;
 var
-  spr_num: integer;;
+  spr_num: Integer;;
 begin
   if obj.spr_num = $FFFF then
   begin
@@ -233,7 +233,7 @@ end;
 procedure level_update_boss_gorilla_helper2;
 var
   obj: object_p;
-  j: integer;
+  j: Integer;
 begin
   for i := 0 to 5 {6 - 1} do
   begin
@@ -350,11 +350,11 @@ const
 
 procedure level_update_boss_gorilla;
 var
-  x: integer;
+  x: Integer;
   p: uint16_t;
   tile_num: uint8_t;
-  dx, x_vel, y_vel: integer;
-  counter: integer;
+  dx, x_vel, y_vel: Integer;
+  counter: Integer;
 begin
   if (g_vars.objects_tbl[103].spr_num = $FFFF) or (g_res.level.boss_state = 6) or (g_vars.objects_tbl[103].spr_num and $2000 = 0) then
     level_update_objects_boss_energy(0)
@@ -675,7 +675,7 @@ procedure level_update_boss_tree;
 var
   obj_player, obj: object_p;
   leaf: boss_level5_leaf_p;
-  dx: integer;
+  dx: Integer;
   spr_num: uint16_t;
   p, q: uint16_pa;
   ah: uint8_t;
@@ -914,10 +914,10 @@ begin
     Dec(g_vars.boss_level5.tick_counter);
 end;
 
-procedure level_update_boss_minotaur_set_frame(const num: integer);
+procedure level_update_boss_minotaur_set_frame(const num: Integer);
 var
-  offset: integer;
-  x, y: integer;
+  offset: Integer;
+  x, y: Integer;
 begin
   offset := (num * 6 + 20);
   for y := 0 to 6 {7 - 1} do
@@ -927,8 +927,8 @@ end;
 
 procedure level_update_boss_minotaur_add_spr_0x137; (* boss defeated, bonus *)
 var
-  i: integer;
-  x_vel, y_vel: integer;
+  i: Integer;
+  x_vel, y_vel: Integer;
 begin
   g_vars.current_bonus.x_pos := 185;
   g_vars.current_bonus.y_pos := 30;
@@ -949,7 +949,7 @@ end;
 
 procedure level_update_boss_minotaur_add_spr_0x1CA; (* rock *)
 var
-  i: integer;
+  i: Integer;
   obj: object_p;
 begin
   for i := 0 to 31 {32 - 1} do
@@ -971,7 +971,7 @@ end;
 
 procedure level_update_boss_minotaur_add_spr_0x1CB   (* ceiling chandelier *);
 var
-  i: integer;
+  i: Integer;
   obj: object_p;
 begin
   for i := 0 to 31 {32 - 1} do
