@@ -162,7 +162,7 @@ begin
     g_sys.fade_in_palette;
     wait_input(70);
     g_sys.fade_out_palette;
-    FreeMem(Pointer(data));
+    FreeMem(data);
   end;
 end;
 
@@ -244,7 +244,7 @@ begin
     g_sys.set_screen_palette(@joystickPaletteData[0], 0, 16, 6);
     update_screen_img(g_res.background, 0);
     g_sys.fade_in_palette;
-    FreeMem(Pointer(data));
+    FreeMem(data);
     wait_input(1000);
   end;
 end;
@@ -259,7 +259,7 @@ begin
     g_sys.set_screen_palette(data, 0, 256, 6);
     update_screen_img(@data[768], 0);
     g_sys.fade_in_palette;
-    FreeMem(Pointer(data));
+    FreeMem(data);
     wait_input(1000);
   end;
 end;
@@ -294,7 +294,7 @@ begin
     g_sys.fade_in_palette;
     do_demo_animation;
     g_sys.fade_out_palette;
-    FreeMem(Pointer(data));
+    FreeMem(data);
   end;
 end;
 
@@ -310,7 +310,7 @@ begin
     g_sys.set_screen_palette(data, 0, 256, 6);
     update_screen_img(@data[768], 0);
     g_sys.fade_in_palette;
-    FreeMem(Pointer(data));
+    FreeMem(data);
     start := g_sys.get_timestamp();
     while not g_sys.input.quit do
     begin
@@ -366,7 +366,7 @@ begin
     g_sys.set_screen_palette(data, 0, 256, 6);
     update_screen_img(@data[768], 0);
     g_sys.fade_in_palette;
-    FreeMem(Pointer(data));
+    FreeMem(data);
     wait_input(1000);
   end;
   if YearOf(Now) < 1994 then
