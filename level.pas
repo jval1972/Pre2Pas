@@ -1043,19 +1043,27 @@ begin
   end;
 end;
 
-procedure level_update_player_jump;
+procedure level_update_player_jump; forward;
 
-procedure level_update_tile0(uint16_t offset);
+procedure level_update_tile0(const offset: uint16_t);
+var
+  offset_nextline: uint16_t;
+  tile_num: Integer;
+  attr1: uint8_t;
+  offs: uint16_t;
+  al, ah: uint8_t;
+  dx: Integer;
 begin
   if g_vars.objects_tbl[1].y_pos <= -1 then
   begin
     level_update_player_jump;
     g_vars.player_tile_flags := $FF;
-    exit;
+    Exit;
   end;
-  const uint16_t offset_nextline := offset + $100;
-  tile_num := level_get_tile(offset_nextline): Integer;
-  const uint8_t attr1 := g_res.level.tile_attributes1[tile_num];
+
+  offset_nextline := offset + $100;
+  tile_num := level_get_tile(offset_nextline);
+  attr1 := g_res.level.tile_attributes1[tile_num];
   if g_vars.decor_tile0_offset <> offset_nextline then
   begin
     (* update tiles below the player *)
@@ -1064,11 +1072,11 @@ begin
       tile_num := level_get_tile(g_vars.decor_tile0_offset);
       while true do
       begin
-        Dec(tile_num);  
+        Dec(tile_num);
         if ((g_res.level.tile_attributes2[tile_num]) and ($20) = 0) then
         begin
           g_vars.decor_tile0_offset := _undefined;
-          break;
+          Break;
         end;
         level_set_tile(g_vars.decor_tile0_offset, tile_num);
       end;
@@ -1077,82 +1085,62 @@ begin
     if (g_res.level.tile_attributes2[tile_num]) and ($20) then
     begin
       g_vars.decor_tile0_offset := offset_nextline;
-      Inc(tile_num);  
+      Inc(tile_num);
       level_set_tile(g_vars.decor_tile0_offset, tile_num);
     end;
   end;
-  case attr1  of
-  begin
-    0:
-    level_update_tile_attr1_type_0(offset_nextline);
-    break;
-  1:
-    level_update_tile_attr1_type_1(offset_nextline);
-    break;
-  2:
-    level_update_tile_attr1_type_2(offset_nextline);
-    break;
-  3:
-    level_update_tile_attr1_type_3(offset_nextline);
-    break;
-  4:
-    level_update_tile_attr1_type_4(offset_nextline);
-    break;
-  5:
-    level_update_tile_attr1_type_5(offset_nextline);
-    break;
-  6:
-    (* spikes *)
-    level_update_tile_type_2(1);
-    break;
-  default:
-    print_warning('Unhandled level_update_tile0 attr1 %d', attr1);
-    break;
+
+  case attr1 of
+    0: level_update_tile_attr1_type_0(offset_nextline);
+    1: level_update_tile_attr1_type_1(offset_nextline);
+    2: level_update_tile_attr1_type_2(offset_nextline);
+    3: level_update_tile_attr1_type_3(offset_nextline);
+    4: level_update_tile_attr1_type_4(offset_nextline);
+    5: level_update_tile_attr1_type_5(offset_nextline);
+    6: level_update_tile_type_2(1); (* spikes *)
+  else
+    print_warning('Unhandled level_update_tile0 attr1 %d', [attr1]);
   end;
+
   if (offset < $100) or (g_vars.objects_tbl[1].data.p.y_velocity >= 0) then
-  begin
-    exit;
-  end;
-  offset := offset - $100;
-  uint8_t ah := level_get_tile(offset);
-  uint8_t al := level_get_tile(offset + $100);
+    Exit;
+
+  offs:= offset - $100;
+  ah := level_get_tile(offs);
+  al := level_get_tile(offs + $100);
   al := g_res.level.tile_attributes0[al];
   SWAP(ah, al);
   al := g_res.level.tile_attributes2[al] and 15;
-  case al  of
-  begin
-    0:
-    break;
-  1:
-    level_update_tile_attr2_type1;
-    break;
-  2:
-    level_update_tile_type_2(1);
-    break;
-  default:
-    print_warning('Unhandled level_update_tile0 attr2 %d', al);
-    break;
+
+  case al of
+    0: ;
+    1: level_update_tile_attr2_type1;
+    2: level_update_tile_type_2(1);
+  else
+    print_warning('Unhandled level_update_tile0 attr2 %d', [al]);
   end;
-  if ((ah) and (1) = 0) or (g_vars.objects_tbl[1].y_pos <= 0) then
-  begin
-    exit;
-  end;
-  int dx := (g_vars.objects_tbl[1].x_velocity > 0) ? -1 : 1;
-  offset := offset + dx;
-  al := level_get_tile(offset + $100);
+
+  if (ah and 1 = 0) or (g_vars.objects_tbl[1].y_pos <= 0) then
+    Exit;
+
+  if g_vars.objects_tbl[1].x_velocity > 0 then
+    dx := -1
+   else
+    dx := 1;
+  offs := offs + dx;
+  al := level_get_tile(offs + $100);
   al := g_res.level.tile_attributes0[al];
   if al <> 0 then
   begin
     dx := -dx;
-    offset +:= 2 * dx;
-    al := level_get_tile(offset + $100);
+    offs := offs + 2 * dx;
+    al := level_get_tile(offs + $100);
     al := g_res.level.tile_attributes0[al];
     if al <> 0 then
-    begin
-      exit;
-    end;
+      Exit;
+
   end;
-  g_vars.objects_tbl[1].x_pos +:= 2 * dx;
+  g_vars.objects_tbl[1].x_pos := g_vars.objects_tbl[1].x_pos + 2 * dx;
 end;
 
 procedure level_update_tile_type_0(uint16_t offset);
