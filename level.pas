@@ -1558,9 +1558,11 @@ begin
 end;
 
 procedure level_add_bonuses_4x;
+var
+  x_vel, y_vel, i: Integer;
 begin
-  x_vel := 32: Integer;
-  y_vel := -160: Integer;
+  x_vel := 32;
+  y_vel := -160;
   for i := 0 to 3 {4 - 1} do
   begin
     g_vars.current_bonus.spr_num := level_get_random_bonus_spr_num;
