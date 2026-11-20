@@ -8,7 +8,7 @@ procedure level_player_death_animation;
 implementation
 
 uses
-  util, quicksort, io, gamedefs, resources;
+  util, quicksort, io, gamedefs, resources, bosses, monsters;
 
 var
   _score_8_digits: Boolean := true; (* maximum score 99.999.999 *)
@@ -1882,118 +1882,105 @@ begin
       obj.data.m.y_velocity := 0;
   end;
 end;
-  end;
-
-extern void boss_update;
-
-extern void monster_func1(int type, struct object_t *obj); (* update *)
-extern bool monster_func2(int type, struct level_monster_t *m); (* init *)
 
 procedure level_update_objects_monsters;
+var
+  i: Integer;
+  obj: object_p;
+  m: level_monster_p;
+  p: uint8_pa;
+  num: int16_t;
+  dx: uint16_t;
+  q: uint16_pa;
+  last: uint16_p;
+  mtype: Integer;
+  spr_num: Integer;
 begin
   boss_update;
   for i := 0 to MONSTERS_COUNT - 1 do
   begin
-    struct object_t *obj := @g_vars.objects_tbl[11 + i];
+    obj := @g_vars.objects_tbl[11 + i];
     if obj.spr_num = $FFFF then
-    begin
-      continue;
-    end;
-    print_debug(DBG_GAME, 'monster #%d pos %d,%d spr %d', i, obj.x_pos, obj.y_pos, obj.spr_num);
-    obj.y_pos +:= obj.data.m.y_velocity shr 4;
+      Continue;
+
+    print_debug(DBG_GAME, 'monster #%d pos %d,%d spr %d', [i, obj.x_pos, obj.y_pos, obj.spr_num]);
+    obj.y_pos := obj.y_pos + obj.data.m.y_velocity shr 4;
     if obj.data.m.x_velocity <> -1 then
-    begin
-      obj.x_pos +:= obj.data.m.x_velocity shr 4;
-    end;
-    struct level_monster_t *m := obj.data.m.ref;
-    if (m.flags) and (8) then
-    begin
+      obj.x_pos := obj.x_pos + obj.data.m.x_velocity shr 4;
+    m := obj.data.m.ref;
+    if m.flags and 8 <> 0 then
       level_update_monster_pos(obj, m);
-    end;
-    const uint8_t *p := obj.data.m.anim;
-    int16_t num;
+    p := obj.data.m.anim;
     while true do
     begin
-      num := READ_LE_UINT16(p);
+      num := READ_LE_UINT16(@p[0]);
       if num >= 0 then
-      begin
-        break;
-      end;
-      p := p + num;
+        Break;
+      p := @p[num];
     end;
-    uint16_t dx := g_res.spr_monsters_offset + (num) and ($1FFF);
-    g_vars.monster.hit_mask := ((num shr 8)) and ($E0)) or ((g_vars.player_hit_monster_counter) and ($FF);
+    dx := g_res.spr_monsters_offset + (num and $1FFF);
+    g_vars.monster.hit_mask := ((num shr 8) and $E0) or (g_vars.player_hit_monster_counter and $FF);
     if g_vars.player_hit_monster_counter = 0 then
+      obj.data.m.anim := @p[2]
+    else
     begin
-      obj.data.m.anim := p + 2;
-    end;
-  else
-  begin
-    if g_vars.player_hit_monster_counter = 7 then
-      begin
+      if g_vars.player_hit_monster_counter = 7 then
         g_vars.shake_screen_counter := 9;
-      end;
-      const uint16_t *q := monster_spr_tbl;
-      const uint16_t *end := @monster_spr_tbl[48];
+      q := @monster_spr_tbl[0];
+      last := @monster_spr_tbl[48];
       dx := dx and $1FFF;
-      while q < end do
+      while CPOINTER(q) < CPOINTER(last) do
       begin
         if dx < q[0] then
         begin
-          obj.data.m.anim := p + 2;
-          break;
+          obj.data.m.anim := @p[2];
+          Break;
         end;
         if dx <= q[1] then
         begin
           dx := q[2] + 53;
-          break;
+          Break;
         end;
-        q := q + 3;
+        q := @q[3];
       end;
-      if q >= end then
+      if CPOINTER(q) >= CPOINTER(last) then
       begin
-        print_warning('level_update_objects_monsters spr %d hit %d not found', dx, g_vars.player_hit_monster_counter);
-        continue;
+        print_warning('level_update_objects_monsters spr %d hit %d not found', [dx, g_vars.player_hit_monster_counter]);
+        Continue;
       end;
     end;
     dx := dx and $1FFF;
     if obj.data.m.x_velocity < 0 then
-    begin
       dx := dx or $8000;
-    end;
     obj.spr_num := obj.spr_num and $6000;
     obj.spr_num := obj.spr_num or dx;
-    const int type := (m.type) and ($7F);
-    monster_func1(type, obj);
+    mtype := m.monster_type and $7F;
+    monster_func1(mtype, obj);
   end;
   for i := 0 to g_res.level.monsters_count - 1 do
   begin
-    struct level_monster_t *m := @g_res.level.monsters_tbl[i];
-    if (m.spr_num <> $FFFF) and ((m.flags) and (4) = 0) and ((_expert) or ((m.type) and ($80) = 0)) then
+    m := @g_res.level.monsters_tbl[i];
+    if (m.spr_num <> $FFFF) and (m.flags and 4 = 0) and (_expert or (m.monster_type and $80 = 0)) then
     begin
-      const int type := m.monster_type and $7F;
-      if (not monster_func2(type, m)) then
-      begin
-        continue;
-      end;
+      mtype := m.monster_type and $7F;
+      if not monster_func2(mtype, m) then
+        Continue;
+
       (* monster type *)
-      const uint8_t *p := monster_anim_tbl;
-      const uint8_t *end := @monster_anim_tbl[1100];
-    do
-      begin
-        p := p + 2;
-      end; while (p < end) and ((READ_LE_UINT16(p) <> $7D01) or (READ_LE_UINT16(p + 2) <> type));
-      p := p + 4;
+      p := @monster_anim_tbl[0];
+      last := @monster_anim_tbl[1100];
+      repeat
+        p := @p[2];
+      until not (CPOINTER(p) < CPOINTER(last)) and ((READ_LE_UINT16(p) <> $7D01) or (READ_LE_UINT16(p + 2) <> mtype));
+      p := @p[4];
       (* monster sprite *)
-      const int spr_num := m.spr_num - g_res.spr_monsters_offset;
-      while (p < end) and (READ_LE_UINT16(p) <> spr_num) do
+      spr_num := m.spr_num - g_res.spr_monsters_offset;
+      while (CPOINTER(p) < CPOINTER(last)) and (READ_LE_UINT16(p) <> spr_num) do
+        p := @p[2];
+      if CPOINTER(p) >= CPOINTER(last) then
       begin
-        p := p + 2;
-      end;
-      if p >= end then
-      begin
-        print_warning('level_update_objects_monsters type %d spr %d not found', type, spr_num);
-        continue;
+        print_warning('level_update_objects_monsters type %d spr %d not found', [mtype, spr_num]);
+        Continue;
       end;
       g_vars.monster.current_object.data.m.anim := p;
     end;
