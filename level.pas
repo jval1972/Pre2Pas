@@ -1988,41 +1988,41 @@ begin
 end;
 
 procedure level_update_objects_club_projectiles;
+var
+  i: Integer;
+  obj: object_p;
+  num: int16_t;
+  anim: uint8_pa;
 begin
   for i := 0 to 3 {4 - 1} do
   begin
-    struct object_t *obj := @g_vars.objects_tbl[2 + i];
+    obj := @g_vars.objects_tbl[2 + i];
     if obj.spr_num = $FFFF then
-    begin
-      continue;
-    end;
-    if ((obj.spr_num) and ($2000) = 0) then
+      Continue;
+    if obj.spr_num and $2000 = 0 then
     begin
       obj.spr_num := $FFFF;
-      continue;
+      Continue;
     end;
     obj.x_pos +:= obj.x_velocity shr 4;
     obj.y_pos +:= obj.data.c.y_velocity shr 4;
-    const uint8_t *anim := obj.data.c.anim;
-    int16_t num := READ_LE_UINT16(anim);
+    anim := obj.data.c.anim;
+    num := READ_LE_UINT16(anim);
     if num < 0 then
     begin
-      anim := anim + num;
+      anim := @anim[num];
       num := READ_LE_UINT16(anim);
     end;
-    obj.data.c.anim := anim + 2;
-    obj.spr_num := num) or (((obj.x_velocity < 0) ? $8000 : 0);
-    case obj.x_friction  of
-    begin
-      0:
-      obj.data.c.y_velocity := obj.data.c.y_velocity + 32;
-      break;
-    1:
-      obj.data.c.y_velocity := obj.data.c.y_velocity - 16;
-      break;
-    default:
-      print_warning('Unhandled level_update_objects_club_projectiles type %d', obj.x_friction);
-      break;
+    obj.data.c.anim := @anim[2];
+    if obj.x_velocity < 0 then
+      obj.spr_num := num or $8000
+    else
+      obj.spr_num := num;
+    case obj.x_friction of
+      0: obj.data.c.y_velocity := obj.data.c.y_velocity + 32;
+      1: obj.data.c.y_velocity := obj.data.c.y_velocity - 16;
+    else
+      print_warning('Unhandled level_update_objects_club_projectiles type %d', [obj.x_friction]);
     end;
   end;
 end;
