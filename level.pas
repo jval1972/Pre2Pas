@@ -1708,50 +1708,42 @@ begin
   Result := level_update_found_bonus_tile(bonus);
 end;
 
-static bool level_collide_axe_bonuses(struct object_t *obj)
+function level_collide_axe_bonuses(const obj: object_p): Boolean;
+var
+  obj_x, obj_y: Integer;
+  i, count: Integer;
+  bonus, bonus2: level_bonus_p;
+  bonus_x, bonus_y: Integer;
+  bpos: uint16_t;
 begin
-  const int obj_x := obj.x_pos shr 4;
-  const int obj_y := obj.y_pos - 16;
+  obj_x := obj.x_pos shr 4;
+  obj_y := obj.y_pos - 16;
   for i := 0 to MAX_LEVEL_BONUSES - 1 do
   begin
-    struct level_bonus_t *bonus := @g_res.level.bonuses_tbl[i];
+    bonus := @g_res.level.bonuses_tbl[i];
     if bonus.pos = $FFFF then
-    begin
-      continue;
-    end;
-    const int bonus_x := bonus.pos and $FF;
-    if (abs(bonus_x - obj_x) > 1) then
-    begin
-      continue;
-    end;
-    const int bonus_y := bonus.pos shr 8;
-    if (abs((bonus_y shl 4) - obj_y) >= 16) then
-    begin
-      continue;
-    end;
+      Continue;
+    bonus_x := bonus.pos and $FF;
+    if abs(bonus_x - obj_x) > 1 then
+      Continue;
+    bonus_y := bonus.pos shr 8;
+    if abs((bonus_y shl 4) - obj_y) >= 16 then
+      Continue;
     obj.spr_num := $FFFF;
-    if (level_handle_bonuses_found(obj, bonus)) then
-    begin
-      continue;
-    end;
-    memset(g_vars.level_bonuses_count_tbl, 0, 80);
-  count := 0: Integer;
-    const uint16_t pos := bonus.pos;
+    if level_handle_bonuses_found(obj, bonus) then
+      Continue;
+    memset@(g_vars.level_bonuses_count_tbl[0], 0, 80);
+    count := 0;
+    bpos := bonus.pos;
     for j := 0 to MAX_LEVEL_BONUSES - 1 do
     begin
-      struct level_bonus_t *bonus2 := @g_res.level.bonuses_tbl[j];
-      if (bonus2.pos = $FFFF) or (bonus2.pos = pos) then
-      begin
-        continue;
-      end;
-      if (abs((bonus2.pos) and ($FF) - bonus_x) > 1) then
-      begin
-        continue;
-      end;
-      if (abs((bonus2.pos shr 8) - bonus_y) > 1) then
-      begin
-        continue;
-      end;
+      bonus2 := @g_res.level.bonuses_tbl[j];
+      if (bonus2.pos = $FFFF) or (bonus2.pos = bpos) then
+        Continue;
+      if abs((bonus2.pos and $FF) - bonus_x) > 1 then
+        Continue;
+      if abs((bonus2.pos shr 8) - bonus_y) > 1 then
+        Continue;
       if g_vars.level_bonuses_count_tbl[j] = 0 then
       begin
         Inc(g_vars.level_bonuses_count_tbl[j]); 
@@ -1761,10 +1753,11 @@ begin
     end;
     if count = 0 then
     begin
-      return true;
+      Result := True;
+      Exit;
     end;
   end;
-  return false;
+  Result := False;
 end;
 
 procedure level_update_objects_axe;
