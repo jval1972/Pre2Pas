@@ -1512,43 +1512,38 @@ begin
   end;
 end;
 
-static bool level_collide_axe_monsters(struct object_t *axe_obj)
+function level_collide_axe_monsters(const axe_obj: object_p): Boolean;
+var
+  i: Integer;
+  obj: object_p;
+  m: level_monster_p;
 begin
   for i := 0 to MONSTERS_COUNT - 1 do
   begin
-    struct object_t *obj := @g_vars.objects_tbl[11 + i];
+    obj := @g_vars.objects_tbl[11 + i];
     if obj.spr_num = $FFFF then
-    begin
-      continue;
-    end;
+      Continue;
     if obj.data.m.state = $FF then
-    begin
-      continue;
-    end;
-    struct level_monster_t *m := obj.data.m.ref;
-    if (m.flags) and ($10) then
-    begin
-      continue;
-    end;
-    if (not level_objects_collide(axe_obj, obj)) then
-    begin
-      continue;
-    end;
+      Continue;
+    m := obj.data.m.ref;
+    if m.flags and $10 <> 0 then
+      Continue;
+    if not level_objects_collide(axe_obj, obj) then
+      Continue;
     obj.data.m.flags := obj.data.m.flags or $40;
     obj.data.m.energy := obj.data.m.energy - g_vars.player_club_power;
     if obj.data.m.energy < 0 then
     begin
       play_sound(2);
       level_monster_die(obj, m, axe_obj);
-    end;
-  else
-  begin
-    obj.x_pos -:= obj.data.m.x_velocity shr 2;
-  end;
+    end
+    else
+      obj.x_pos := obj.x_pos - obj.data.m.x_velocity shr 2;
     axe_obj.spr_num := $FFFF;
-    return true;
+    Result := True;
+    Exit;
   end;
-  return false;
+  Result := False;
 end;
 
 static uint16_t level_get_random_bonus_spr_num
