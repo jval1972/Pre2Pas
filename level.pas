@@ -1688,9 +1688,7 @@ begin
       end;
     end
     else
-    begin
       g_vars.current_bonus.spr_num := level_get_random_bonus_spr_num;
-    end;
     x_vel := 48;
     if CPOINTER(obj) < CPOINTER(@g_vars.objects_tbl[1]) then
     begin
