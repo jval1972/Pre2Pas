@@ -1786,23 +1786,21 @@ begin
 end;
 
 
-static int level_get_tile_monster_offset(uint8_t tile_num, struct object_t *obj)
+function level_get_tile_monster_offset(const tile_num: uint8_t; const obj: object_p): Integer;
+var
+  attr: uint8_t;
 begin
-  const uint8_t attr := g_res.level.tile_attributes3[tile_num];
-  if ((attr) and ($30) = 0) then
+  attr := g_res.level.tile_attributes3[tile_num];
+  if attr and $30 = 0 then
   begin
-    return attr;
+    Result := attr;
+	Exit;
   end;
-  x := (obj.x_pos) and (15) / 3: Integer;
-  if (attr) and ($10) then
-  begin
-    x := (attr) and (15) + x;
-  end;
+  Result := (obj.x_pos and 15) div 3;
+  if attr and $10 <> 0 then
+    Result := (attr and 15) + Result
   else
-  begin
-    x := (attr) and (15) - x;
-  end;
-  return x;
+    Result := (attr and 15) - Result;
 end;
 
 procedure level_update_monster_pos(struct object_t *obj, struct level_monster_t *m);
@@ -4996,3 +4994,4 @@ begin
     level_shake_screen;
   end;
 end;
+
