@@ -1803,49 +1803,58 @@ begin
     Result := (attr and 15) - Result;
 end;
 
-procedure level_update_monster_pos(struct object_t *obj, struct level_monster_t *m);
+procedure level_update_monster_pos(const obj: object_p; const m: level_monster_p);
+var
+  opos: uint16_t;
+  dl, dh, dtmp: uint8_t;
+  x_vel, y_vel: Integer;
+  al: uint8_t;
+  dy: Integer;
 begin
-  const uint16_t pos := ((obj.y_pos shr 4) shl 8)) or ((obj.x_pos shr 4);
-  uint8_t dl := level_get_tile(pos);
-  uint8_t dh := level_get_tile(pos - $100);
-  x_vel := obj.data.m.x_velocity: Integer;
-  if x_vel <> 0 then
-  begin
-    x_vel := (x_vel < 0) ? -1 : 1;
-  end;
-  uint8_t al := level_get_tile(pos + x_vel - $100);
+  opos := ((obj.y_pos shr 4) shl 8) or (obj.x_pos shr 4);
+
+  dl := level_get_tile(opos);
+  dh := level_get_tile(opos - $100);
+
+  x_vel := obj.data.m.x_velocity;
+  if x_vel < 0 then
+    x_vel := -1
+  else if x_vel > 0 then
+    x_vel := 1;
+
+  al := level_get_tile(opos + x_vel - $100);
   al := g_res.level.tile_attributes0[al];
-  if ((m.flags) and ($40) <> 0) and ((m.flags) and ($80) <> 0) then
+  if (m.flags and $40 <> 0) and (m.flags and $80 <> 0) then
   begin
     if al <> 0 then
+      obj.x_pos := obj.x_pos - obj.data.m.x_velocity shr 4
+    else
     begin
-      obj.x_pos -:= obj.data.m.x_velocity shr 4;
-    end;
-  else
-  begin
-    monster_change_prev_anim(obj);
+      monster_change_prev_anim(obj);
       obj.data.m.y_velocity := 0;
-      m.flags &:=  not 0x80;
+      m.flags := m.flags and not $80;
       obj.y_pos := obj.y_pos - 16;
     end;
-  end;
+  end
   else
   begin
     if al <> 0 then
     begin
-      if (m.flags) and ($40) then
+      if m.flags and $40 <> 0 then
       begin
         monster_change_next_anim(obj);
         m.flags := m.flags or $80;
         obj.data.m.y_velocity := -16;
-        obj.x_pos +:= obj.data.m.x_velocity shr 2;
-        exit;
+        obj.x_pos := obj.x_pos + obj.data.m.x_velocity shr 2;
+        Exit;
       end;
       obj.data.m.x_velocity := -obj.data.m.x_velocity;
-      obj.x_pos +:= obj.data.m.x_velocity shr 4;
+      obj.x_pos := obj.x_pos + obj.data.m.x_velocity shr 4;
     end;
     obj.y_pos := obj.y_pos - 16;
-    SWAP(dl, dh);
+    dtmp := dl;
+    dl := dh;
+    dh := dtmp;
     al := g_res.level.tile_attributes1[dl];
     if al = 0 then
     begin
@@ -1855,27 +1864,22 @@ begin
       if al = 0 then
       begin
         if obj.data.m.y_velocity < 256 then
-        begin
           obj.data.m.y_velocity := obj.data.m.y_velocity + 16;
-        end;
-        exit;
+        Exit;
       end;
     end;
-    const int dy := level_get_tile_monster_offset(dl, obj);
-    obj.y_pos &:=  not 15;
+    dy := level_get_tile_monster_offset(dl, obj);
+    obj.y_pos := obj.y_pos not 15;
     obj.y_pos := obj.y_pos + dy;
-    if ((m.flags) and ($20) = 0) then
+    if m.flags and $20 = 0 then
     begin
-      y_vel := (-obj.data.m.y_velocity) shr 1: Integer;
-      if (abs(y_vel) <= 32) then
-      begin
+      y_vel := (-obj.data.m.y_velocity) shr 1;
+      if abs(y_vel) <= 32 then
         y_vel := 0;
-      end;
       obj.data.m.y_velocity := y_vel;
-    end;
-  else
-  begin
-    obj.data.m.y_velocity := 0;
+    end
+    else
+      obj.data.m.y_velocity := 0;
   end;
 end;
   end;
