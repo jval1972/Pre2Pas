@@ -1546,18 +1546,15 @@ begin
   Result := False;
 end;
 
-static uint16_t level_get_random_bonus_spr_num
+function level_get_random_bonus_spr_num: uint16_t;
 begin
-  uint8_t num;
   while true do
   begin
-    num := random_get_number and $7F;
-    if num < $5F then
-    begin
-      break;
-    end;
+    Result := random_get_number and $7F;
+    if Result < $5F then
+      Break;
   end;
-  return $2080 + num;
+  Result := Result + $2080;
 end;
 
 procedure level_add_bonuses_4x;
