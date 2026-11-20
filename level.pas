@@ -2028,100 +2028,90 @@ begin
 end;
 
 procedure level_update_objects_bonuses;
+var
+  i: Integer;
+  obj: object_p;
+  dx, dy, num, tile_num: Integer;
+  opos: uint16_t;
+  al: uint8_t;
+  x_direction: Boolean;
 begin
   for i := 0 to 31 {32 - 1} do
   begin
-    struct object_t *obj := @g_vars.objects_tbl[23 + i];
+    obj := @g_vars.objects_tbl[23 + i];
     if obj.spr_num = $FFFF then
-    begin
-      continue;
-    end;
-    Dec(obj.data.t.counter);  
+      Continue;
+    Dec(obj.data.t.counter);
     if obj.data.t.counter = 0 then
     begin
       obj.hit_counter := 15;
-      continue;
+      Continue;
     end;
     if obj.data.t.counter < 0 then
     begin
       if obj.hit_counter = 0 then
-      begin
         obj.spr_num := $FFFF;
-      end;
-      continue;
+      Continue;
     end;
-    obj.x_pos +:= obj.x_velocity shr 4;
+    obj.x_pos := obj.x_pos + obj.x_velocity shr 4;
     if obj.x_pos < 0 then
     begin
       obj.x_pos := 0;
       obj.x_velocity := -obj.x_velocity;
     end;
     obj.y_pos := obj.y_pos + (obj.data.t.y_velocity shr 4);
-    const int dy := obj.data.t.y_velocity + 9;
+    dy := obj.data.t.y_velocity + 9;
     if dy < 256 then
-    begin
       obj.data.t.y_velocity := dy;
-    end;
-    const int num := obj.spr_num and $1FFF;
+    num := obj.spr_num and $1FFF;
     if num = 229 then
-    begin
-      continue;
-    end;
+      Continue;
     if (num = 300) or (num = 306) or (num = 308) or (num = 310) then
     begin
       if obj.data.t.counter > 50 then
-      begin
         obj.data.t.counter := 50;
-      end;
-      continue;
+      Continue;
     end;
-    const uint16_t pos := ((obj.y_pos shr 4) shl 8)) or ((obj.x_pos shr 4);
+    opos := ((obj.y_pos shr 4) shl 8) or (obj.x_pos shr 4);
     if dy > 0 then
     begin
-      const int tile_num := level_get_tile(pos);
-      uint8_t al := g_res.level.tile_attributes1[tile_num];
+      tile_num := level_get_tile(opos);
+      al := g_res.level.tile_attributes1[tile_num];
       if al <> 0 then
       begin
         (* bounce on the ground *)
         obj.data.t.y_velocity := -obj.data.t.y_velocity;
         obj.data.t.y_velocity := obj.data.t.y_velocity shr 1;
-        const bool x_direction := (obj.x_velocity < 0);
-        const int dx := (obj.x_velocity < 0) ? -8 : 8;
+        x_direction := (obj.x_velocity < 0);
+        if obj.x_velocity < 0 then
+          dx := -8
+        else
+          dx := 8;
         obj.x_velocity := obj.x_velocity - dx;
-        if (x_direction <> (obj.x_velocity < 0)) then
-        begin
+        if x_direction <> (obj.x_velocity < 0) then
           obj.x_velocity := 0;
-        end;
       end;
-    end;
-  else
-  begin
-    const int tile_num := level_get_tile(pos - $100);
-      uint8_t al := g_res.level.tile_attributes0[tile_num];
+    end
+    else
+    begin
+      tile_num := level_get_tile(opos - $100);
+      al := g_res.level.tile_attributes0[tile_num];
       if al <> 0 then
       begin
         obj.x_velocity := -obj.x_velocity;
         obj.x_pos +:= obj.x_velocity shr 4;
       end;
     end;
-    if (g_vars.level_draw_counter) and (1) then
-    begin
-      continue;
-    end;
+    if g_vars.level_draw_counter and 1 <> 0 then
+      Continue;
     if obj.x_velocity = 0 then
-    begin
-      continue;
-    end;
+      Continue;
     if num < 73 then
-    begin
-      obj.spr_num := num + 1;
-  end
-  else if num = 73 then
-  begin
-    obj.spr_num := 70;
+      obj.spr_num := num + 1
+    else if num = 73 then
+      obj.spr_num := 70;
   end;
 end;
-  end;
 
 procedure level_update_objects_bonus_scores;
 begin
