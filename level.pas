@@ -1576,22 +1576,26 @@ begin
   end;
 end;
 
-static bool level_update_found_bonus_tile(struct level_bonus_t *bonus)
+function level_update_found_bonus_tile(const bonus: level_bonus_p): Boolean;
+var
+  bpos: uint16_t;
+  ah: int8_t;
 begin
-  const uint16_t pos := bonus.pos;
+  Result := False;
+  bpos := bonus.pos;
   bonus.pos := $FFFF;
-  level_set_tile(pos, bonus.tile_num1);
-  int8_t al := (pos) and ($FF) - g_vars.tilemap.x;
-  if (al < 0) or (al >= (TILEMAP_SCREEN_W / 16)) then
-  begin
-    return false;
-  end;
-  int8_t ah := (pos shr 8) - g_vars.tilemap.y;
-  if (ah < 0) or (ah >= (TILEMAP_SCREEN_H / 16) + 1) then
-  begin
-    return false;
-  end;
-  return false;
+  level_set_tile(bpos, bonus.tile_num1);
+  al := (bpos and $FF) - g_vars.tilemap.x;
+
+  if (al < 0) or (al >= (TILEMAP_SCREEN_W div 16)) then
+    Exit;
+
+  ah := (bpos shr 8) - g_vars.tilemap.y;
+
+  if (ah < 0) or (ah >= (TILEMAP_SCREEN_H div 16) + 1) then
+    Exit;
+
+  Result := False; // SOS
 end;
 
 static bool level_handle_bonuses_found(struct object_t *obj, struct level_bonus_t *bonus)
