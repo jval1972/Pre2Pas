@@ -1761,33 +1761,26 @@ begin
 end;
 
 procedure level_update_objects_axe;
+var
+  i: Integer;
+  obj: object_p;
 begin
   g_vars.player_using_club_flag := true;
   for i := 0 to 3 {4 - 1} do
   begin
-    struct object_t *obj := @g_vars.objects_tbl[2 + i];
+    obj := @g_vars.objects_tbl[2 + i];
     if obj.spr_num = $FFFF then
-    begin
-      continue;
-    end;
-    if (level_collide_axe_monsters(obj)) or (level_collide_axe_bonuses(obj)) then
-    begin
-      continue;
-    end;
+      Continue;
+    if level_collide_axe_monsters(obj) or level_collide_axe_bonuses(obj) then
+      Continue;
   end;
   if not g_vars.player_flying_flag then
   begin
-    struct object_t *obj := @g_vars.objects_tbl[0];
+    obj := @g_vars.objects_tbl[0];
     if obj.spr_num <> $FFFF then
-    begin
-      if (level_collide_axe_monsters(obj)) or (level_collide_axe_bonuses(obj)) then
-      begin
+      if level_collide_axe_monsters(obj) or level_collide_axe_bonuses(obj) then
         if g_vars.objects_tbl[1].data.p.y_velocity <> 0 then
-        begin
           g_vars.objects_tbl[1].data.p.y_velocity := -80;
-        end;
-      end;
-    end;
     g_vars.player_using_club_flag := false;
   end;
 end;
