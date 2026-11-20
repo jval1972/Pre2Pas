@@ -1598,119 +1598,116 @@ begin
   Result := False; // SOS
 end;
 
-static bool level_handle_bonuses_found(struct object_t *obj, struct level_bonus_t *bonus)
+var
+  draw_counter: uint16_t = 0;
+
+function level_handle_bonuses_found(const obj: object_p; const bonus: level_bonus_p): Boolean;
+var
+  bpos: uint16_t;
+  x_pos, y_pos: Integer;
+  num: Integer;
+  diff: Integer;
+  x_vel, count: Integer;
 begin
-  const uint16_t pos := bonus.pos;
-  const int y_pos := ((pos shr 8)   shl 4) + 8;
-  const int x_pos := ((pos) and ($FF) shl 4) + 12;
+  bpos := bonus.pos;
+  y_pos := ((bpos shr 8) shl 4) + 8;
+  x_pos := ((bpos and $FF) shl 4) + 12;
   level_init_object_hit_from_xy_pos(x_pos, y_pos);
-  if (bonus.count) and ($80) then
+  if bonus.count and $80 <> 0 then
   begin
     Dec(bonus.count); 
-    if (bonus.count) and ($80) then
+    if bonus.count and $80 <> 0 then
     begin
-      return false;
+      Result := False;
+	  Exit;
     end;
-    g_vars.current_bonus.x_pos := (pos) and ($FF) shl 4;
-    g_vars.current_bonus.y_pos := (pos shr 8)   shl 4;
-  num := 0: Integer;
+    g_vars.current_bonus.x_pos := (bpos and $FF) shl 4;
+    g_vars.current_bonus.y_pos := (bpos shr 8) shl 4;
+    num := 0;
     while true do
     begin
       num := random_get_number and 7;
       if num <> 0 then
-      begin
         break;
-      end;
     end;
     g_vars.current_bonus.spr_num := 110 + num;
     g_vars.current_bonus.y_pos := g_vars.current_bonus.y_pos - 112;
     level_add_object23_bonus(0, 0, 1);
     Inc(g_vars.level_current_secrets_count);  
-  end;
+  end
   else
   begin
-    static uint16_t draw_counter := 0;
-    const int diff := abs(g_vars.level_draw_counter - draw_counter);
+    diff := abs(g_vars.level_draw_counter - draw_counter);
     draw_counter := g_vars.level_draw_counter;
     if diff < 6 then
     begin
-      return true;
+      Result := True;
+      Exit;
     end;
-    g_vars.current_bonus.x_pos := (pos) and ($FF) shl 4;
-    g_vars.current_bonus.y_pos := (pos shr 8)   shl 4;
-  x_vel, count := 1: Integer;
-    if (bonus.count) and ($40) then
+    g_vars.current_bonus.x_pos := (bpos and $FF) shl 4;
+    g_vars.current_bonus.y_pos := (bpos shr 8) shl 4;
+    count := 1;
+    if bonus.count and $40 <> 0 then
     begin
       if bonus.count = 64 then
       begin
         bonus.count := 0;
         if g_vars.level_num = 3 then
-        begin
-          g_vars.current_bonus.spr_num := 306;
-  end
-  else if (g_vars.level_num = 7) or (g_vars.level_num = 6) then
-  begin
-    g_vars.current_bonus.spr_num := 300;
-  end;
-  else
-  begin
-    g_vars.current_bonus.spr_num := 308;
-  end;
+          g_vars.current_bonus.spr_num := 306
+        else if (g_vars.level_num = 7) or (g_vars.level_num = 6) then
+          g_vars.current_bonus.spr_num := 300
+        else
+          g_vars.current_bonus.spr_num := 308;
         level_add_object23_bonus(32, -48, 2);
         if g_vars.level_num = 8 then
         begin
           g_vars.current_bonus.spr_num := 310;
           count := 2;
-        end;
-  else
-  begin
-    g_vars.current_bonus.spr_num := 229;
+        end
+        else
+        begin
+          g_vars.current_bonus.spr_num := 229;
           count := 4;
         end;
-      end;
-  else
-  begin
-    if g_vars.level_num = 3 then
-        begin
-          g_vars.current_bonus.spr_num := 306;
-  end
-  else if (g_vars.level_num = 7) or (g_vars.level_num = 6) then
-  begin
-    g_vars.current_bonus.spr_num := 300;
-  end;
-  else
-  begin
-    g_vars.current_bonus.spr_num := 308;
-  end;
+      end
+      else
+      begin
+        if g_vars.level_num = 3 then
+          g_vars.current_bonus.spr_num := 306
+        else if (g_vars.level_num = 7) or (g_vars.level_num = 6) then
+          g_vars.current_bonus.spr_num := 300
+        else
+          g_vars.current_bonus.spr_num := 308;
         level_add_object23_bonus(48, -96, 4);
-        goto decrement_bonus;
+        Dec(bonus.count); 
+        if bonus.count and $80 = 0 then
+          Result := True
+        else
+          Result := level_update_found_bonus_tile(bonus);
+        Exit;
       end;
+    end
+    else
+    begin
+      g_vars.current_bonus.spr_num := level_get_random_bonus_spr_num;
     end;
-  else
-  begin
-    g_vars.current_bonus.spr_num := level_get_random_bonus_spr_num;
-  end;
     x_vel := 48;
-    if (obj <) and (g_vars.objects_tbl[1]) then
+    if CPOINTER(obj) < CPOINTER(@g_vars.objects_tbl[1]) then
     begin
       if g_vars.objects_tbl[1].data.p.hdir >= 0 then
-      begin
         x_vel := -x_vel;
-      end;
-  end
-  else if obj.x_velocity >= 0 then
-  begin
-    x_vel := -x_vel;
-  end;
+    end
+    else if obj.x_velocity >= 0 then
+      x_vel := -x_vel;
     level_add_object23_bonus(x_vel, -112, count);
-decrement_bonus:
     Dec(bonus.count); 
-    if ((bonus.count) and ($80) = 0) then
+    if bonus.count and $80 = 0 then
     begin
-      return true;
+      Result := True;
+      Exit;
     end;
   end;
-  return level_update_found_bonus_tile(bonus);
+  Result := level_update_found_bonus_tile(bonus);
 end;
 
 static bool level_collide_axe_bonuses(struct object_t *obj)
