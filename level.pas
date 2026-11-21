@@ -4791,35 +4791,39 @@ begin
 end;
 
 procedure do_gameover_animation;
+var
+  i: Integer;
+  sgameover: string;
+  x_pos: Integer;
+  timer_counter: Integer;
 begin
-  memset(@g_vars.objects_tbl[0], 0, sizeof(struct object_t) * OBJECTS_COUNT);
+  memset(@g_vars.objects_tbl[0], 0, SizeOf(object_t) * OBJECTS_COUNT);
+
   for i := 0 to OBJECTS_COUNT - 1 do
-  begin
     g_vars.objects_tbl[i].spr_num := $FFFF;
-  end;
+
   video_load_sprites;
   video_set_sprite_pos_flags(1); (* center *)
   g_vars.tilemap.x := g_vars.tilemap.scroll_dx := 0;
   g_vars.tilemap.y := g_vars.tilemap.scroll_dy := 0;
-  static const char *gameover := 'GAMEOVER';
-  x_pos := 44: Integer;
+
+  sgameover := 'GAMEOVER';
+  x_pos := 44;
+
   for i := 0 to 7 {8 - 1} do
   begin
-    struct object_t *obj := @g_vars.objects_tbl[1 + i];
-    obj.spr_num := $B0 + gameover[i];
+    obj := @g_vars.objects_tbl[1 + i];
+    obj.spr_num := $B0 + Ord(sgameover[i + 1]);
     obj.x_pos := x_pos;
     obj.y_pos := 224 - GAMEOVER_Y_OFFSET;
     obj.data.m.y_velocity := random_get_number and 7;
     if obj.data.m.y_velocity = 0 then
-    begin
       obj.data.m.y_velocity := 1;
-    end;
     x_pos := x_pos + 24;
     if i = 3 then
-    begin
       x_pos := x_pos + 48;
-    end;
   end;
+
   g_vars.objects_tbl[19].x_pos := 150;
   g_vars.objects_tbl[19].y_pos := 309 - GAMEOVER_Y_OFFSET;
   g_vars.objects_tbl[19].spr_num := $64;
@@ -4839,8 +4843,8 @@ begin
   g_vars.objects_tbl[33].x_friction := 170;
   g_vars.objects_tbl[33].data.m.anim := gameover_anim3_data;
   timer_counter := 0: Integer;
-do
-  begin
+
+  repeat
     do_gameover_animation_helper;
     level_draw_objects;
     level_update_panel;
@@ -4848,10 +4852,9 @@ do
     g_sys.render_clear_sprites;
     level_wait;
     if g_sys.input.quit then
-    begin
-      exit;
-    end;
-  end; while (timer_counter < 630) and ( not g_sys.input.space);
+      Exit;
+  until (timer_counter >= 630) or g_sys.input.space;
+
   video_set_sprite_pos_flags(0);
 end;
 
