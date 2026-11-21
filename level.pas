@@ -2173,187 +2173,193 @@ begin
 end;
 
 procedure level_update_objects_decors;
+var
+  count, i: Integer;
+  obj: object_p;
+  plat: level_platform_p;
+  tile_x, tile_y, y2: Integer;
+  tile_num, tile_attr1: uint8_t;
+  al, ah, ptype: Integer;
+  ax: uint16_t;
+  x_pos, y_pos: Integer; 
+
+  function _prev_plat: level_platform_p;
+  begin
+    Dec(plat);
+    Result := plat;
+  end;
+
 begin
   g_vars.level_force_x_scroll_flag := 0;
-  count := 7: Integer;
-  struct object_t *obj := @g_vars.objects_tbl[91];
+  count := 7;
+  obj := @g_vars.objects_tbl[91];
   for i := 0 to MAX_LEVEL_PLATFORMS - 1 do
   begin
-    struct level_platform_t *platform := @g_res.level.platforms_tbl[i];
-    if platform.spr_num = $FFFF then
-    begin
-      continue;
-    end;
-    if ((platform.flags) and (15) = 8) then
+    plat := @g_res.level.platforms_tbl[i];
+    if plat.spr_num = $FFFF then
+      Continue;
+
+    if plat.flags and 15 = 8 then
     begin
       g_vars.current_platform_dx := 0;
-      platform.y_pos := platform.y_pos - platform.type8.y_delta;
-      if platform.type8.state = 0 then
+      plat.y_pos := plat.y_pos - plat.type8.y_delta;
+      if plat.type8.state = 0 then
       begin
-        a := platform.type8.y_delta - 8: Integer;
+        a := plat.type8.y_delta - 8: Integer;
         if a < 0 then
         begin
           a := 0;
-          platform.type8.y_velocity := 0;
+          plat.type8.y_velocity := 0;
         end;
-        platform.type8.y_delta := a;
-        if (platform.flags) and ($40) then (* player on the platform *)
+        plat.type8.y_delta := a;
+        if plat.flags and $40 <> 0 then (* player on the platform *)
         begin
-          if (platform.type8.y_velocity <> 0) or (--platform.type8.counter = 0) then
+          if (plat.type8.y_velocity <> 0) or (_prev_plat.type8.counter = 0) then // SOS
           begin
-            platform.type8.state := 1;
-            platform.type8.y_velocity := 0;
+            plat.type8.state := 1;
+            plat.type8.y_velocity := 0;
           end;
         end;
-  end
-  else if platform.type8.state = 1 then
-  begin
-    y := platform.type8.y_velocity: Integer;
+      end
+      else if plat.type8.state = 1 then
+      begin
+        y := plat.type8.y_velocity: Integer;
         if y < 192 then
-        begin
-          platform.type8.y_velocity := platform.type8.y_velocity + 8;
-        end;
+          plat.type8.y_velocity := plat.type8.y_velocity + 8;
         y := y shr 4;
         g_vars.current_platform_dy := y;
-        platform.type8.y_delta := platform.type8.y_delta + y;
-        const int tile_x :=  platform.x_pos shr 4;
-        const int tile_y := (platform.y_pos + platform.type8.y_delta) shr 4;
-        const int y2 := g_vars.tilemap.h - 1 - tile_y;
+        plat.type8.y_delta := plat.type8.y_delta + y;
+        tile_x :=  plat.x_pos shr 4;
+        tile_y := (plat.y_pos + plat.type8.y_delta) shr 4;
+        y2 := g_vars.tilemap.h - 1 - tile_y;
         if y2 < 0 then
         begin
-          if ((-y2) >= 3) then
+          if -y2 >= 3 then
           begin
-            platform.type8.state := 2;
-            platform.type8.counter := 22;
+            plat.type8.state := 2;
+            plat.type8.counter := 22;
           end;
-        end;
-  else
-  begin
-    const uint8_t tile_num := level_get_tile((tile_y shl 8)) or (tile_x);
-          const uint8_t tile_attr1 := g_res.level.tile_attributes1[tile_num];
+        end
+        else
+        begin
+          tile_num := level_get_tile((tile_y shl 8)) or (tile_x);
+          tile_attr1 := g_res.level.tile_attributes1[tile_num];
           if (tile_attr1 <> 0) and (tile_attr1 <> 6) then
           begin
-            platform.type8.state := 2;
-            platform.type8.counter := 22;
+            plat.type8.state := 2;
+            plat.type8.counter := 22;
           end;
         end;
-  end
-  else if platform.type8.state = 2 then
-  begin
-    if ((platform.flags) and ($40) = 0) and (--platform.type8.counter = 0) then
+      end
+      else if plat.type8.state = 2 then
+      begin
+        if (plat.flags and $40 = 0) and (_prev_plat.type8.counter = 0) then
         begin
-          platform.type8.state := 0;
-          platform.type8.counter := platform.type8.unk9;
+          plat.type8.state := 0;
+          plat.type8.counter := plat.type8.unk9;
         end;
       end;
-      platform.y_pos := platform.y_pos + platform.type8.y_delta;
-    end;
-  else
-  begin
-    g_vars.current_platform_dx := 0;
+      plat.y_pos := plat.y_pos + plat.type8.y_delta;
+    end
+    else
+    begin
+      g_vars.current_platform_dx := 0;
       g_vars.current_platform_dy := 0;
-      if (platform.other.velocity <> 0) or (platform.other.max_velocity < 0) or ((platform.flags) and ($C0) <> 0) then
+      if (plat.other.velocity <> 0) or (plat.other.max_velocity < 0) or (plat.flags and $C0 <> 0) then
       begin
-        if platform.other.max_velocity > platform.other.velocity then
-        begin
-          Inc(platform.other.velocity); 
-  end
-  else if platform.other.max_velocity < platform.other.velocity then
-  begin
-    Dec(platform.other.velocity); 
-  end;
-  al := platform.other.velocity: Integer;
-  ah := platform.other.velocity: Integer;
-        const int type := platform.flags and 7;
-        if type = 0 then
+        if plat.other.max_velocity > plat.other.velocity then
+          Inc(plat.other.velocity)
+        else if plat.other.max_velocity < plat.other.velocity then
+          Dec(plat.other.velocity);
+        al := plat.other.velocity;
+        ah := plat.other.velocity;
+        ptype := plat.flags and 7;
+        if ptype = 0 then
         begin
           al := 0;
           ah := -ah;
-  end
-  else if type = 1 then
-  begin
-    ah := -ah;
-  end
-  else if type = 2 then
-  begin
-    ah := 0;
-  end
-  else if type = 4 then
-  begin
-    al := 0;
-  end
-  else if type = 5 then
-  begin
-    al := -al;
-  end
-  else if type = 6 then
-  begin
-    al := -al;
+        end
+        else if type = 1 then
+        begin
+          ah := -ah;
+        end
+        else if type = 2 then
+        begin
           ah := 0;
-  end
-  else if type = 7 then
-  begin
-    al := -al;
+        end
+        else if type = 4 then
+        begin
+          al := 0;
+        end
+        else if type = 5 then
+        begin
+          al := -al;
+        end
+        else if type = 6 then
+        begin
+          al := -al;
+          ah := 0;
+        end
+        else if type = 7 then
+        begin
+          al := -al;
           ah := -ah;
         end;
         g_vars.current_platform_dx := al;
-        platform.x_pos := platform.x_pos + al;
+        plat.x_pos := plat.x_pos + al;
         g_vars.current_platform_dy := ah;
-        platform.y_pos := platform.y_pos + ah;
-        if platform.other.max_velocity = platform.other.velocity then
+        plat.y_pos := plat.y_pos + ah;
+        if plat.other.max_velocity = plat.other.velocity then
         begin
-          uint16_t ax := platform.other.counter + 1;
-          if platform.other.unkA = ax then
+          ax := plat.other.counter + 1;
+          if plat.other.unkA = ax then
           begin
-            platform.other.max_velocity := -platform.other.max_velocity;
+            plat.other.max_velocity := -plat.other.max_velocity;
             ax := 0;
           end;
-          platform.other.counter := ax;
+          plat.other.counter := ax;
         end;
       end;
     end;
-    const int x_pos := platform.x_pos - (g_vars.tilemap.x shl 4);
+
+    x_pos := plat.x_pos - (g_vars.tilemap.x shl 4);
     if (x_pos >= TILEMAP_SCREEN_W + 32) or (x_pos <= -32) then
-    begin
-      continue;
-    end;
-    const int y_pos := platform.y_pos - (g_vars.tilemap.y shl 4);
+      Continue;
+
+    y_pos := plat.y_pos - (g_vars.tilemap.y shl 4);
     if (y_pos >= TILEMAP_SCREEN_H + 32) or (y_pos <= -32) then
-    begin
-      continue;
-    end;
-    obj.x_pos := platform.x_pos;
-    obj.y_pos := platform.y_pos;
-    obj.spr_num := platform.spr_num;
-    obj.data.t.ref := platform;
+      Continue;
+
+    obj.x_pos := plat.x_pos;
+    obj.y_pos := plat.y_pos;
+    obj.spr_num := plat.spr_num;
+    obj.data.t.ref := plat;
     if g_vars.objects_tbl[1].data.p.y_velocity > -16 then
     begin
-      platform.flags := platform.flags or $40;
-      if (level_update_objects_decors_helper(obj)) then
+      plat.flags := plat.flags or $40;
+      if level_update_objects_decors_helper(obj) then
       begin
-        Inc(obj); 
-        Dec(count); 
+        Inc(obj);
+        Dec(count);
         if count = 0 then
-        begin
-          exit;
-        end;
-        continue;
+          Exit;
+        Continue;
       end;
     end;
-    platform.flags &:=  not 0x40;
+    plat.flags := plat.flags and not $40;
     obj.y_pos := obj.y_pos - 2;
-    Inc(obj); 
-    Dec(count); 
+    Inc(obj);
+    Dec(count);
     if count = 0 then
-    begin
-      exit;
-    end;
+      Exit;
   end;
-do
+  
+  while count > 0 do
   begin
     obj.spr_num := $FFFF;
-    Inc(obj); 
-  end; while (--count <> 0);
+    Inc(obj);
+    Dec(count);
+  end;
 end;
 
 procedure level_update_player_x_velocity;
