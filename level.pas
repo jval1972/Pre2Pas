@@ -3165,10 +3165,12 @@ begin
 end;
 
 procedure level_add_object23_bones;
+var
+  count: Integer;
 begin
   g_vars.current_bonus.x_pos := g_vars.objects_tbl[1].x_pos;
   g_vars.current_bonus.y_pos := g_vars.objects_tbl[1].y_pos - 48;
-  const int count := g_vars.player_energy * 6 + g_vars.bonus_energy_counter;
+  count := g_vars.player_energy * 6 + g_vars.bonus_energy_counter;
   if count <> 0 then
   begin
     g_vars.player_energy := 0;
