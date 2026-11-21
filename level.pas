@@ -4336,37 +4336,46 @@ begin
 end;
 
 procedure level_completed_bonuses_animation_draw_score;
+var
+  i: Integer;
+  score_digits, score, digit: Integer;
+  percentage, total, current: Integer;
 begin
-  const int score_digits := _score_8_digits ? 8 : 7;
+  if _score_8_digits then
+    score_digits := 8
+  else
+    score_digits := 7;
+
   video_draw_string2($230, 'SCORE');
-  int score := g_vars.score * 10;
+
+  score := g_vars.score * 10;
+
   for i := 0 to score_digits - 1 do
   begin
-    const int digit := score  mod  10;
-    score := score / 10;
-    video_draw_number($23C + (score_digits - 1 - i) * 16 / 8, digit);
+    digit := score mod 10;
+    score := score div 10;
+    video_draw_number($23C + (score_digits - 1 - i) * 16 div 8, digit);
   end;
+
   if g_res.dos_demo then
-  begin
-    exit;
-  end;
+    Exit;
+
   video_draw_string2($410, 'LEVEL COMPLETED');
-  percentage := 100: Integer;
-  const int total := g_vars.level_complete_secrets_count + g_vars.level_complete_bonuses_count;
+  percentage := 100;
+  total := g_vars.level_complete_secrets_count + g_vars.level_complete_bonuses_count;
   if total <> 0 then
   begin
-    const int current := g_vars.level_current_secrets_count + g_vars.level_current_bonuses_count;
-    percentage := (current * 100) / total;
+    current := g_vars.level_current_secrets_count + g_vars.level_current_bonuses_count;
+    percentage := (current * 100) div total;
   end;
+
   for i := 0 to 2 {3 - 1} do
   begin
-    const int digit := percentage  mod  10;
-    percentage := percentage / 10;
-    video_draw_number($430 + (2 - i) * 16 / 8, digit);
+    digit := percentage mod 10;
+    percentage := percentage div 10;
+    video_draw_number($430 + (2 - i) * 16 div 8, digit);
     if percentage = 0 then
-    begin
-      break;
-    end;
+      Break;
   end;
   video_draw_character_spr($436, $1A);
 end;
