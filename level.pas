@@ -2697,32 +2697,30 @@ begin
   g_vars.objects_tbl[1].data.p.current_anim_num := 0;
 end;
 
-procedure level_update_player_anim_1(uint8_t al);
+procedure level_update_player_anim_1(const al: uint8_t);
+var
+  x_vel: Integer;
+  p: uint8_pa;
 begin
   if g_vars.player_anim_0x40_flag <> 0 then
   begin
     level_update_player_anim_3_6_7(g_vars.objects_tbl[1].data.p.current_anim_num);
-    exit;
+    Exit;
   end;
-  const int x_vel := abs(g_vars.objects_tbl[1].x_velocity);
-  if (x_vel >= 64) and (g_vars.player_flying_flag) then
+
+  x_vel := abs(g_vars.objects_tbl[1].x_velocity);
+  if (x_vel >= 64) and g_vars.player_flying_flag then
   begin
     if g_vars.player_runup_counter < UCHAR_MAX then
-    begin
       Inc(g_vars.player_runup_counter);
-    end;
     if g_vars.player_runup_counter = 23 then
-    begin
       level_init_object_hit_from_player_pos;
-    end;
   end;
   if g_vars.player_moving_counter < UCHAR_MAX then
-  begin
-    Inc(g_vars.player_moving_counter);  
-  end;
+    Inc(g_vars.player_moving_counter);
   level_update_player_hdir_x_velocity(80);
   level_update_screen_x_velocity;
-  const uint8_t *p := level_update_player_anim2_num(al, al * 2);
+  p := level_update_player_anim2_num(al, al * 2);
   level_update_object_anim(p);
 end;
 
