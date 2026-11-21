@@ -4722,58 +4722,69 @@ begin
   until g_vars.objects_tbl[1].x_pos < 0;
 end;
 
-static const int GAMEOVER_Y_OFFSET := 185;
+const
+  GAMEOVER_Y_OFFSET = 185;
 
 procedure do_gameover_animation_helper;
+var
+  i, spr_num: Integer;
+  obj: object_p;
+  y_vel: Integer;
+  idx, rx, ry: Integer;
+  si, di: object_p;
+  obj_tmp: object_t;
 begin
-  if ((g_vars.level_draw_counter) and (3) = 0) then
+  if g_vars.level_draw_counter and 3 = 0 then
   begin
-    int spr_num := (g_vars.objects_tbl[21].spr_num) and ($1FFF) + 1;
+    spr_num := (g_vars.objects_tbl[21].spr_num and $1FFF) + 1;
     if spr_num >= 110 then
-    begin
       spr_num := 104;
-    end;
     g_vars.objects_tbl[21].spr_num := spr_num;
   end;
+
   for i := 0 to 7 {8 - 1} do
   begin
-    struct object_t *obj := @g_vars.objects_tbl[1 + i];
-  y_vel := obj.data.m.y_velocity + 1: Integer;
+    obj := @g_vars.objects_tbl[1 + i];
+    y_vel := obj.data.m.y_velocity + 1;
     if y_vel >= 8 then
-    begin
       y_vel := 1 - y_vel;
-    end;
     obj.data.m.y_velocity := y_vel;
     obj.y_pos := obj.y_pos + y_vel;
   end;
+
   for i := 0 to 2 {3 - 1} do
   begin
-    struct object_t *obj := @g_vars.objects_tbl[31 + i];
-    obj[-20].spr_num := $FFFF;
-    const int rx := (((int8_t)cos_tbl[obj.x_friction]) * 65) shr 6;
+    obj := @g_vars.objects_tbl[31 + i];
+    idx := -20;
+    obj[idx].spr_num := $FFFF;
+    rx := (int8_t(cos_tbl[obj.x_friction]) * 65) shr 6;
     obj.x_pos := rx + 150;
-    const int ry := (((int8_t)sin_tbl[obj.x_friction]) * 10) shr 6;
+    ry := (int8_t(sin_tbl[obj.x_friction]) * 10) shr 6;
     obj.y_pos := ry + 309 - GAMEOVER_Y_OFFSET;
     obj.data.m.x_velocity := ry;
     obj.x_friction := obj.x_friction + 2;
     update_object_demo_animation(obj);
   end;
+
   for i := 0 to 1 {2 - 1} do
   begin
-    struct object_t *si := @g_vars.objects_tbl[31 + i];
-    struct object_t *di := si + 1;
+    si := @g_vars.objects_tbl[31 + i];
+    di := @g_vars.objects_tbl[32 + i];
     if di.y_pos >= si.x_pos then
     begin
-      SWAP(*si, *di);
+      obj_tmp := si^;
+      si^ := di^;
+      di^ := obj_tmp;
     end;
   end;
+
   for i := 0 to 1 {2 - 1} do
   begin
-    struct object_t *di := @g_vars.objects_tbl[11 + i];
-    struct object_t *si := @g_vars.objects_tbl[31 + i];
+    di := @g_vars.objects_tbl[11 + i];
+    si := @g_vars.objects_tbl[31 + i];
     if si.y_pos >= 309 - GAMEOVER_Y_OFFSET then
     begin
-      *di := *si;
+      di^ := si^;
       si.spr_num := $FFFF;
     end;
   end;
