@@ -299,46 +299,49 @@ begin
     monster_update_y_velocity(obj, m);
 end;
 
-procedure monster_func1_type5(struct object_t *obj);
+procedure monster_func1_type5(const obj: object_p);
+var
+  state: uint8_t;
+  m: level_monster_p;
+  x_vel, x: Integer;
+  dx, dy: Integer;
 begin
   monster_func1_helper(obj, obj.x_pos, obj.y_pos);
-  struct level_monster_t *m := obj.data.m.ref;
-  const uint8_t state := obj.data.m.state;
+  m := obj.data.m.ref;
+  state := obj.data.m.state;
   if state = 0 then
   begin
-    const int x_vel := (obj.x_pos <= g_vars.objects_tbl[1].x_pos) ? 1 : -1;
+    if obj.x_pos <= g_vars.objects_tbl[1].x_pos then
+      x_vel := 1
+    else
+      x_vel := -1;
     obj.data.m.x_velocity := x_vel;
-    const int dx := abs(g_vars.objects_tbl[1].x_pos - obj.x_pos) shr 4;
+
+    dx := abs(g_vars.objects_tbl[1].x_pos - obj.x_pos) shr 4;
     if m.type5.x_range < dx then
-    begin
-      exit;
-    end;
-    const int dy := abs(g_vars.objects_tbl[1].y_pos - obj.y_pos) shr 4;
+      Exit;
+
+    dy := abs(g_vars.objects_tbl[1].y_pos - obj.y_pos) shr 4;
     if m.type5.y_range < dy then
-    begin
-      exit;
-    end;
+      Exit;
+
     obj.data.m.state := 10;
-  x := m.type5.unkF shl 4: Integer;
+    x := m.type5.unkF shl 4;
     obj.data.m.y_velocity := x;
     if obj.data.m.x_velocity < 0 then
-    begin
       x := -x;
-    end;
     obj.data.m.x_velocity := x;
   end
   else if state = 10 then
   begin
-    if (abs(obj.y_pos - g_vars.objects_tbl[1].y_pos) <= 8) then
+    if abs(obj.y_pos - g_vars.objects_tbl[1].y_pos) <= 8 then
     begin
       obj.data.m.state := 11;
       obj.data.m.y_velocity := 10;
     end;
   end
   else if state = $FF then
-  begin
     monster_update_y_velocity(obj, m);
-  end;
 end;
 
 procedure monster_func1_type6(struct object_t *obj);
