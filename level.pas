@@ -2459,7 +2459,7 @@ begin
   if g_vars.objects_tbl[1].data.p.special_anim_num <> num then
   begin
     g_vars.objects_tbl[1].data.p.special_anim_num := num;
-    g_vars.objects_tbl[1].data.p.anim := object_anim_tbl[anim / 2];
+    g_vars.objects_tbl[1].data.p.anim := object_anim_tbl[anim div 2];
   end;
   Result := g_vars.objects_tbl[1].data.p.anim;
 end;
