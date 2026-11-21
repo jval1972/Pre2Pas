@@ -2489,37 +2489,35 @@ begin
   Result := nil;
 end;
 
-procedure level_update_player_anim_3_6_7(uint8_t al);
+procedure level_update_player_anim_3_6_7(al: uint8_t);
+var
+  p: uint8_pa;
+  dy: int16_t;
+  obj: object_p;
+  num: Integer;
+  x_vel, y_vel: int16_t;
+  spr_num: uint16_t;
+  x, y: int16_t;
 begin
-  const uint8_t *p := level_update_player_anim2_num(al, al * 2);
+  p := level_update_player_anim2_num(al, al * 2);
   level_update_object_anim(p);
   level_update_player_x_velocity;
   if g_vars.player_moving_counter < UCHAR_MAX then
-  begin
-    Inc(g_vars.player_moving_counter);  
-  end;
+    Inc(g_vars.player_moving_counter);
   al := club_anim_tbl[g_vars.player_club_type].power;
   if g_vars.player_club_powerup_duration <> 0 then
-  begin
     al := al shl 2;
-  end;
   g_vars.player_club_power := al;
-  g_vars.player_anim_0x40_flag := (g_vars.player_current_anim_type) and ($40)) xor ($40;
+  g_vars.player_anim_0x40_flag := (g_vars.player_current_anim_type and $40) xor $40;
   if g_vars.player_anim_0x40_flag = 0 then
   begin
     g_vars.player_club_anim_duration := club_anim_tbl[g_vars.player_club_type].a;
     if g_vars.player_club_type = 0 then
-    begin
-      play_sound(5);
-  end
-  else if g_vars.player_club_type = 1 then
-  begin
-    play_sound(0);
-  end;
-  else
-  begin
-    play_sound(10);
-  end;
+      play_sound(5)
+    else if g_vars.player_club_type = 1 then
+      play_sound(0)
+    else
+      play_sound(10);
     int16_t dy := 0;
     al := g_vars.objects_tbl[1].data.p.current_anim_num;
     if al <> 6 then
@@ -2528,35 +2526,30 @@ begin
       if al <> 3 then
       begin
         dy := -48;
-        if (g_vars.level_draw_counter) and (3) then
-        begin
+        if g_vars.level_draw_counter and 3 <> 0 then
           level_init_object_hit_from_player_pos;
-        end;
       end;
     end;
     if g_vars.level_force_x_scroll_flag = 0 then
-    begin
       (* off the ground when using the club *)
       g_vars.objects_tbl[1].data.p.y_velocity := g_vars.objects_tbl[1].data.p.y_velocity + dy;
-    end;
     al := club_anim_tbl[g_vars.player_club_type].c;
-    if (al) and (1) then
+    if al and 1 <> 0 then
     begin
       (* club with projectile *)
-      struct object_t *obj := level_find_object_club_projectile;
-      if obj then
+      obj := level_find_object_club_projectile;
+      if obj <> nil then
       begin
         obj.x_friction := (al shr 1)) and (3;
-        const uint8_t *p := club_anim_tbl[g_vars.player_club_type].anim;
-      do
-        begin
-          p := p + 2;
-        end; while (READ_LE_UINT16(p) <> $55AA);
-        p := p + 6;
-        obj.data.c.anim := p;
-  num := READ_LE_UINT16(p): Integer;
-        int16_t y_vel := READ_LE_UINT16(p - 2);
-        int16_t x_vel := READ_LE_UINT16(p - 4);
+        p := club_anim_tbl[g_vars.player_club_type].anim;
+        repeat
+          p := @p[2];
+        until READ_LE_UINT16(p) = $55AA;
+        p := ;
+        obj.data.c.anim := @p[6];
+        x_vel := READ_LE_UINT16(@p[2]);
+        y_vel := READ_LE_UINT16(@p[4]);
+        num := READ_LE_UINT16(@p[6]);
 
         obj.data.c.y_velocity := y_vel;
         if g_vars.objects_tbl[1].data.p.hdir < 0 then
@@ -2569,34 +2562,32 @@ begin
         obj.x_pos := g_vars.objects_tbl[1].x_pos + (x_vel shr 4);
         obj.y_pos := g_vars.objects_tbl[1].y_pos + (y_vel shr 4);
         g_vars.objects_tbl[0].spr_num := $FFFF;
-        exit;
+        Exit;
       end;
     end;
     if g_vars.player_jumping_counter <> 0 then
     begin
       g_vars.objects_tbl[0].spr_num := $FFFF;
-      exit;
+      Exit;
     end;
   end;
-  const uint16_t spr_num := g_vars.objects_tbl[1].spr_num;
+  spr_num := g_vars.objects_tbl[1].spr_num;
   p := club_anim_tbl[g_vars.player_club_type].anim;
-  while (READ_LE_UINT16(p) <> $55AA) do
+  while (READ_LE_UINT16(@p[0]) <> $55AA) do
   begin
-    if (READ_LE_UINT16(p) = (spr_num) and ($1FFF)) then
+    if READ_LE_UINT16(@p[0]) = spr_num and $1FFF then
     begin
-      int16_t num := READ_LE_UINT16(p + 2);
-      int16_t x := READ_LE_UINT16(p + 4);
-      if (spr_num) and ($8000) then
-      begin
+      num := READ_LE_UINT16(@[p]);
+      x := READ_LE_UINT16(@p[4]);
+      if spr_num and $8000 <> 0 then
         x := -x;
-      end;
-      int16_t y := READ_LE_UINT16(p + 6);
-      g_vars.objects_tbl[0].spr_num := num) or ((spr_num) and ($8000);
+      y := READ_LE_UINT16(@p[6]);
+      g_vars.objects_tbl[0].spr_num := int16_t(num) or (spr_num and $8000);
       g_vars.objects_tbl[0].x_pos := g_vars.objects_tbl[1].x_pos + (g_vars.objects_tbl[1].x_velocity shr 4) - x;
       g_vars.objects_tbl[0].y_pos := g_vars.objects_tbl[1].y_pos + (g_vars.objects_tbl[1].data.p.y_velocity shr 4) - y;
-      break;
+      Break;
     end;
-    p := p + 8;
+    p := @p[8];
   end;
 end;
 
