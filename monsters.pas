@@ -800,37 +800,54 @@ begin
   Result := True;
 end;
 
-static bool monster_func2_type0(struct level_monster_t *m)
+function monster_func2_type0(const m: level_monster_t): Boolean;
+var
+  x, y: uint16_t;
+  dx, dy: Integer;
+  obj: object_p;
 begin
-  const uint16_t x := m.x_pos;
-  const uint16_t y := m.y_pos;
-  const int dx := (g_vars.objects_tbl[1].x_pos shr 4) - (x) and (255);
+  x := m.x_pos;
+  y := m.y_pos;
+  dx := (g_vars.objects_tbl[1].x_pos shr 4) - (x and 255);
   if dx < 0 then
   begin
-    return false;
+    Result := False;
+    Exit;
   end;
-  if ((y) and (255) < dx) then
+
+  if (y and 255) < dx then
   begin
-    return false;
+    Result := False;
+    Exit;
   end;
-  const int dy := (g_vars.objects_tbl[1].y_pos shr 4) - (x shr 8);
+
+  dy := (g_vars.objects_tbl[1].y_pos shr 4) - (x shr 8);
   if dy < 0 then
   begin
-    return false;
+    Result := False;
+    Exit;
   end;
-  if ((y shr 8) < dy) then
+
+  if (y shr 8) < dy then
   begin
-    return false;
+    Result := False;
+    Exit;
   end;
-  struct object_t *obj := find_object_monster;
-  if not obj then
+
+  obj := find_object_monster;
+  if obj = nil then
   begin
-    return false;
+    Result := False;
+    Exit;
   end;
+
   obj.data.m.hit_jump_counter := 0;
   g_vars.monster.current_object := obj;
   g_vars.monster.type0_hdir := g_vars.monster.type0_hdir xor 1;
-  obj.x_pos := g_vars.objects_tbl[1].x_pos + ((g_vars.monster.type0_hdir = 0) ? 192 : -192);
+  if g_vars.monster.type0_hdir = 0 then
+    obj.x_pos := g_vars.objects_tbl[1].x_pos + 192
+  else
+    obj.x_pos := g_vars.objects_tbl[1].x_pos - 192;
   obj.y_pos := g_vars.objects_tbl[1].y_pos - TILEMAP_SCREEN_H;
   obj.spr_num := m.spr_num;
   obj.data.m.ref := m;
@@ -839,7 +856,7 @@ begin
   obj.data.m.y_velocity := 0;
   obj.data.m.state := 0;
   obj.data.m.energy := m.energy;
-  return true;
+  Result := True;
 end;
 
 static bool monster_func2_type1(struct level_monster_t *m)
