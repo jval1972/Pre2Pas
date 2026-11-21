@@ -4069,49 +4069,52 @@ begin
 end;
 
 procedure level_draw_objects;
+var
+  i: Integer;
+  spr_num, spr_x_pos, spr_y_pos, spr_w, spr_h: Integer;
+  spr_hflip: boolean;
+  obj: object_p;
 begin
-  Inc(g_vars.level_draw_counter); 
-  for (int i := OBJECTS_COUNT - 1; i >= 0; --i) do
+  Inc(g_vars.level_draw_counter);
+  for i := OBJECTS_COUNT - 1 downto 0 do
   begin
-    struct object_t *obj := @g_vars.objects_tbl[i];
+    obj := @g_vars.objects_tbl[i];
     if obj.spr_num = $FFFF then
-    begin
-      continue;
-    end;
+      Continue;
+
     if obj.hit_counter <> 0 then
-    begin
-      Dec(obj.hit_counter); 
-    end;
-    print_debug(DBG_GAME, 'draw obj %d counter %d spr_num %d x_pos %d y_pos %d', i, obj.hit_counter, obj.spr_num, obj.x_pos, obj.y_pos);
-    if (obj.hit_counter <> 0) and ((g_vars.level_draw_counter) and (3) <> 0) then
-    begin
-      continue;
-    end;
-    const int spr_num := obj.spr_num and $1FFF;
-    const bool spr_hflip := (obj.spr_num) and ($8000) <> 0;
-  spr_y_pos := obj.y_pos - ((g_vars.tilemap.y shl 4) + g_vars.tilemap.scroll_dy): Integer;
+      Dec(obj.hit_counter);
+
+    print_debug(DBG_GAME, 'draw obj %d counter %d spr_num %d x_pos %d y_pos %d', [i, obj.hit_counter, obj.spr_num, obj.x_pos, obj.y_pos]);
+
+    if (obj.hit_counter <> 0) and (g_vars.level_draw_counter and 3 <> 0) then
+      Continue;
+
+    spr_num := obj.spr_num and $1FFF;
+    spr_hflip := obj.spr_num and $8000 <> 0;
+    spr_y_pos := obj.y_pos - ((g_vars.tilemap.y shl 4) + g_vars.tilemap.scroll_dy);
     int spr_h := spr_size_tbl[2 * spr_num + 1];
     spr_y_pos := spr_y_pos - spr_h;
     if (spr_y_pos > TILEMAP_SCREEN_H) or (spr_y_pos + spr_h < 0) then
     begin
-      print_debug(DBG_GAME, 'spr_y_pos > TILEMAP_SCREEN_H');
-      continue;
+      print_debug(DBG_GAME, 'spr_y_pos > TILEMAP_SCREEN_H', []);
+      Continue;
     end;
-  spr_x_pos := obj.x_pos - ((g_vars.tilemap.x shl 4) + g_vars.tilemap.scroll_dx): Integer;
-    int spr_w := spr_offs_tbl[2 * spr_num];
+
+    spr_x_pos := obj.x_pos - ((g_vars.tilemap.x shl 4) + g_vars.tilemap.scroll_dx);
+    spr_w := spr_offs_tbl[2 * spr_num];
     if spr_hflip then
-    begin
       spr_w := spr_size_tbl[2 * spr_num] - spr_w;
-    end;
     spr_x_pos := spr_x_pos - spr_w;
     if (spr_x_pos > TILEMAP_SCREEN_W) or (spr_x_pos + spr_w < 0) then
     begin
-      print_debug(DBG_GAME, 'spr_x_pos > TILEMAP_SCREEN_W');
-      continue;
+      print_debug(DBG_GAME, 'spr_x_pos > TILEMAP_SCREEN_W', []);
+      Continue;
     end;
+
     video_draw_sprite(spr_num, spr_x_pos, spr_y_pos, spr_hflip);
     obj.spr_num := obj.spr_num or $2000;
-    obj.spr_num &:=  not 0x4000;
+    obj.spr_num := obj.spr_num not $4000;
   end;
 end;
 
