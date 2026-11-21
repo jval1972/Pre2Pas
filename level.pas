@@ -2796,17 +2796,19 @@ begin
   end;
 end;
 
-procedure level_update_player_anim_5(uint8_t al);
+procedure level_update_player_anim_5(const al: uint8_t);
+var
+  p: uint8_pa;
 begin
   if g_vars.player_anim_0x40_flag <> 0 then
   begin
     level_update_player_anim_3_6_7(g_vars.objects_tbl[1].data.p.current_anim_num);
-    exit;
+    Exit;
   end;
   g_vars.player_runup_counter := 0;
   g_vars.player_action_counter := 4;
   level_update_player_club_power;
-  const uint8_t *p := level_update_player_anim2_num(al, al * 2);
+  p := level_update_player_anim2_num(al, al * 2);
   level_update_object_anim(p);
   level_update_player_x_velocity;
   level_update_player_club_power;
