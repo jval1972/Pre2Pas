@@ -38,7 +38,7 @@ function TILEMAP_SCREEN_H: Integer;
 implementation
 
 uses
-  resources, staticres, util, screen, io;
+  resources, staticres, util, screen, io, level;
 
 { C macro: GAME_SCREEN_W / GAME_SCREEN_H }
 function GAME_SCREEN_W: Integer;
