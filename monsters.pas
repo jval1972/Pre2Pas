@@ -572,61 +572,60 @@ begin
     monster_update_y_velocity(obj, m);
 end;
 
-procedure monster_func1_type10(struct object_t *obj);
+procedure monster_func1_type10(const obj: object_p);
+var
+  state: uint8_t;
+  m: level_monster_p;
+  dx, x_vel: Integer;
 begin
   monster_func1_helper(obj, obj.x_pos, obj.y_pos);
-  struct level_monster_t *m := obj.data.m.ref;
-  const uint8_t state := obj.data.m.state;
+  m := obj.data.m.ref;
+  state := obj.data.m.state;
   if (g_vars.level_num = 5) and (g_vars.shake_screen_counter <> 0) and (state <> 3) and (state <> $FF) then
-  begin
     m.current_tick := 1;
-  end;
+
   if state = 0 then
   begin
     m.flags := m.flags or $18;
     if obj.data.m.y_velocity = 0 then
-    begin
       obj.data.m.state := 1;
-    end;
   end
   else if state = 1 then
   begin
     if obj.data.m.y_velocity <> 0 then
+      obj.data.m.state := 0
+    else
     begin
-      obj.data.m.state := 0;
-    end;
-  else
-  begin
-    m.current_tick := 30;
+      m.current_tick := 30;
       obj.data.m.state := 2;
       monster_change_next_anim(obj);
     end;
   end
   else if state = 2 then
   begin
-    const int dx := abs(obj.data.m.x_velocity);
+    dx := abs(obj.data.m.x_velocity);
     if dx < 16 then
     begin
       if g_vars.monster.hit_mask = 0 then
-      begin
-        exit;
-      end;
+        Exit;
+
       m.flags := $F;
-  x_vel := m.type10.unkD: Integer;
+      x_vel := m.type10.unkD;
       if obj.x_pos >= g_vars.objects_tbl[1].x_pos then
-      begin
         x_vel := -x_vel;
-      end;
       obj.data.m.x_velocity := x_vel;
     end;
-    if ((g_vars.level_draw_counter) and (3) = 0) then
+    if g_vars.level_draw_counter and 3 = 0 then
     begin
-      Dec(m.current_tick);  
+      Dec(m.current_tick);
       if m.current_tick = 0 then
       begin
         obj.data.m.state := 3;
         obj.data.m.y_velocity := 0;
-        obj.data.m.x_velocity := (obj.data.m.x_velocity < 0) ? -1 : 0;
+        if obj.data.m.x_velocity < 0 then
+          obj.data.m.x_velocity := -1
+        else
+          obj.data.m.x_velocity := 0;
         m.flags := $36;
         monster_change_next_anim(obj);
       end;
@@ -635,26 +634,21 @@ begin
   else if state = 3 then
   begin
     if g_vars.monster.hit_mask = 0 then
-    begin
-      exit;
-    end;
+      Exit;
+
     monster_reset(obj, m);
   end
   else if state = $FF then
   begin
-    if ((m.flags) and (1) <> 0) and (((obj.data.m.flags) and ($20) <> 0) or (g_vars.objects_tbl[1].y_pos >= obj.y_pos)) then
+    if (m.flags and 1 <> 0) and ((obj.data.m.flags and $20 <> 0) or (g_vars.objects_tbl[1].y_pos >= obj.y_pos)) then
     begin
       if obj.data.m.y_velocity < 240 then
-      begin
         obj.data.m.y_velocity := obj.data.m.y_velocity + 15;
-      end;
     end;
-  else
-  begin
-    monster_reset(obj, m);
+    else
+      monster_reset(obj, m);
   end;
 end;
-  end;
 
 procedure monster_func1_type11(struct object_t *obj);
 begin
