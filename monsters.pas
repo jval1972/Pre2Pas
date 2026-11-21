@@ -957,73 +957,120 @@ begin
   Result := True;
 end;
 
-static bool monster_func2_type10(struct level_monster_t *m)
+const
+  dist_tbl: packed array[0..7] of int16_t = (
+    120, 100, -90, 110, -120, 40, 80, 60
+  );
+
+function monster_func2_type10(const m: level_monster_p): Boolean;
+var
+  x, y: uint16_t;
+  dx, dy: Integer;
+  obj: object_p;
+  bh, bh: uint8_t;
+  lpos: uint16_t;
+  i: Integer;
+  tile_num0, tile_num1, tile_num2: uint8_t;
 begin
   if (g_vars.level_num = 5) and ((g_vars.shake_screen_counter <> 0) or (g_vars.boss_level5.state = 3)) then
   begin
-    return false;
+    Result := False;
+    Exit;
   end;
+
   if m.current_tick < UCHAR_MAX then
+    Inc(m.current_tick);
+
+  if m.respawn_ticks > (m.current_tick shr 2) then
   begin
-    Inc(m.current_tick);  
+    Result := False;
+    Exit;
   end;
-  if (m.respawn_ticks > (m.current_tick shr 2)) then
-  begin
-    return false;
-  end;
-  const uint16_t x := m.x_pos;
-  const uint16_t y := m.y_pos;
-  const int dx := (g_vars.objects_tbl[1].x_pos shr 4) - (x) and (255);
+
+  x := m.x_pos;
+  y := m.y_pos;
+  dx := (g_vars.objects_tbl[1].x_pos shr 4) - (x and 255);
   if dx < 0 then
   begin
-    return false;
+    Result := False;
+    Exit;
   end;
-  if ((y) and (255) < dx) then
+
+  if (y and 255) < dx then
   begin
-    return false;
+    Result := False;
+    Exit;
   end;
-  const int dy := (g_vars.objects_tbl[1].y_pos shr 4) - (x shr 8);
+
+  dy := (g_vars.objects_tbl[1].y_pos shr 4) - (x shr 8);
   if dy < 0 then
   begin
-    return false;
+    Result := False;
+    Exit;
   end;
-  if ((y shr 8) < dy) then
+
+  if (y shr 8) < dy then
   begin
-    return false;
+    Result := False;
+    Exit;
   end;
-  struct object_t *obj := find_object_monster;
-  if not obj then
+
+  obj := find_object_monster;
+  if obj = nil then
   begin
-    return false;
+    Result := False;
+    Exit;
   end;
+
   obj.data.m.hit_jump_counter := 0;
   g_vars.monster.current_object := obj;
 
-const
-  dist_tbl: array[0..1] of int16_t = (
-    obj.x_pos := g_vars.objects_tbl[1].x_pos + dist_tbl[g_vars.monster.type10_dist) and (7]; ++g_vars.monster.type10_dist; obj.data.m.x_velocity := 0; uint8_t bh := (g_vars.objects_tbl[1].y_pos shr 4) + 4; uint8_t bl := (obj.x_pos shr 4); uint16_t pos := (bh shl 8)) or (bl; for (int i := 0; i < 10) and (pos >= $300; ++i,
-    pos -:= $100)  begin if (pos < (g_vars.tilemap.h shl 8))  begin const uint8_t tile_num0 := level_get_tile(pos); if (g_res.level.tile_attributes1[tile_num0] = 0)  begin continue;
-  );
-      const uint8_t tile_num1 := level_get_tile(pos - $100);
+  obj.x_pos := g_vars.objects_tbl[1].x_pos + dist_tbl[g_vars.monster.type10_dist and 7];
+  Inc(g_vars.monster.type10_dist);
+  obj.data.m.x_velocity := 0;
+  bh := (g_vars.objects_tbl[1].y_pos shr 4) + 4;
+  bl := obj.x_pos shr 4;
+  lpos := (bh shl 8) or bl;
+  for i := 0 to 9 do 
+  begin
+    if lpos < $300 then
+      Break;
+
+    if lpos < g_vars.tilemap.h shl 8 then
+    begin
+      tile_num0 := level_get_tile(lpos);
+      if g_res.level.tile_attributes1[tile_num0] = 0 then
+      begin
+        lpos := lpos - $100;
+        Continue;
+      end;
+
+      tile_num1 := level_get_tile(lpos - $100);
       if g_res.level.tile_attributes1[tile_num1] <> 0 then
       begin
-        continue;
+        lpos := lpos - $100;
+        Continue;
       end;
-      const uint8_t tile_num2 := level_get_tile(pos - $200);
+
+      tile_num2 := level_get_tile(lpos - $200);
       if g_res.level.tile_attributes1[tile_num2] = 0 then
       begin
-        obj.y_pos := (pos shr 8) shl 4;
+        obj.y_pos := (lpos shr 8) shl 4;
         obj.spr_num := m.spr_num;
         obj.data.m.ref := m;
         m.flags := $17;
         obj.data.m.state := 0;
         obj.data.m.y_velocity := 0;
         obj.data.m.energy := m.energy;
-        return true;
+        Result := True;
+        Exit;
       end;
+
+      lpos := lpos - $100;
     end;
   end;
-  return false;
+
+  Result := False;
 end;
 
 static bool monster_func2_type11(struct level_monster_t *m)
