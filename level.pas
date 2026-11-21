@@ -2971,6 +2971,46 @@ begin
 end;
 
 procedure level_update_player;
+var
+  num, mask: uint16_t;
+  dl, al: uint8_t;
+  x: Integer;
+
+  procedure _update_pos;
+  var
+    x_pos, end_x;
+  begin
+    x_pos := (g_vars.objects_tbl[1].x_velocity shr 4) + g_vars.objects_tbl[1].x_pos;
+    end_x := (g_res.level.tilemap_w + 20) shl 4;
+    if (end_x > x_pos) and (x_pos >= 8) and (x_pos < 511 * 8) then
+      g_vars.objects_tbl[1].x_pos := x_pos;
+    g_vars.objects_tbl[1].y_pos +:= g_vars.objects_tbl[1].data.p.y_velocity shr 4;
+
+    level_update_player_decor;
+    level_update_player_flying;
+
+    if g_vars.player_club_powerup_duration > 0 then
+      Dec(g_vars.player_club_powerup_duration);
+
+    if g_vars.player_club_anim_duration > 0 then
+      Dec(g_vars.player_club_anim_duration);
+
+    if g_vars.shake_screen_counter > 0 then
+      Dec(g_vars.shake_screen_counter);
+
+    if g_vars.restart_level_flag > 0 then
+      Dec(g_vars.restart_level_flag);
+
+    if g_vars.player_action_counter > 0 then
+      Dec(g_vars.player_action_counter);
+
+    if g_vars.player_bonus_letters_blinking_counter > 0 then
+      Dec(g_vars.player_bonus_letters_blinking_counter);
+
+    if g_vars.player_hit_monster_counter > 0 then
+      Dec(g_vars.player_hit_monster_counter);
+  end;
+
 begin
   g_vars.objects_tbl[0].spr_num := $FFFF;
   input_check_ctrl_alt_w;
@@ -2981,231 +3021,147 @@ begin
       if g_vars.input.demo_offset = 0 then
       begin
         if g_res.keyb[1] = $FF then
-        begin
           g_vars.input.demo_offset := g_vars.input.demo_offset + 2;
-        end;
       end;
       if g_vars.input.demo_counter = 0 then
       begin
-        const uint16_t num := READ_LE_UINT16(g_res.keyb + g_vars.input.demo_offset);
+        num := READ_LE_UINT16(@g_res.keyb[g_vars.input.demo_offset]);
         g_vars.input.demo_offset := g_vars.input.demo_offset + 2;
         g_vars.input.demo_mask := num and 255;
         g_vars.input.demo_counter := num shr 8;
-      end;
-  else
-  begin
-    Dec(g_vars.input.demo_counter);
+      end
+      else
+        Dec(g_vars.input.demo_counter);
+      g_vars.input.key_left := g_vars.input.demo_mask and 1 <> 0;
+      g_vars.input.key_right := g_vars.input.demo_mask and 2 <> 0;
+      g_vars.input.key_up := g_vars.input.demo_mask and 4 <> 0;
+      g_vars.input.key_down := g_vars.input.demo_mask and 8 <> 0;
+      g_vars.input.key_space := g_vars.input.demo_mask and $10 <> 0;
+    end
+    else
+      g_vars.player_death_flag := 1;
   end;
-      g_vars.input.key_left := (g_vars.input.demo_mask) and (1) <> 0;
-      g_vars.input.key_right := (g_vars.input.demo_mask) and (2) <> 0;
-      g_vars.input.key_up := (g_vars.input.demo_mask) and (4) <> 0;
-      g_vars.input.key_down := (g_vars.input.demo_mask) and (8) <> 0;
-      g_vars.input.key_space := (g_vars.input.demo_mask) and ($10) <> 0;
-    end;
-  else
-  begin
-    g_vars.player_death_flag := 1;
-  end;
-end;
   g_vars.input.key_vdir := g_vars.input.key_up or g_vars.input.key_down;
   g_vars.input.key_hdir := g_vars.input.key_left or g_vars.input.key_right;
   if g_vars.input.key_right <> 0 then
   begin
     if g_vars.input.key_left = 0 then
-    begin
       if g_vars.objects_tbl[1].data.p.hdir <> 1 then
       begin
         g_vars.objects_tbl[1].data.p.hdir := 1;
         g_vars.player_update_counter := 0;
       end;
-    end;
-  end;
+  end
   else
   begin
     if g_vars.input.key_left <> 0 then
-    begin
       if g_vars.objects_tbl[1].data.p.hdir <> -1 then
       begin
         g_vars.objects_tbl[1].data.p.hdir := -1;
         g_vars.player_update_counter := 0;
       end;
-    end;
   end;
-  uint16_t mask := 0;
-  mask |:= g_vars.input.key_right and 1;
-  mask := mask shl 1;
-  mask |:= g_vars.input.key_left and 1;
-  mask := mask shl 1;
-  mask |:= (g_options.jump_button ? g_vars.input.key_jump : g_vars.input.key_up)) and (1;
-  mask := mask shl 1;
-  mask |:= g_vars.input.key_down and 1;
-  mask := mask shl 1;
-  mask |:= g_vars.input.key_space and 1;
-  if g_vars.player_club_anim_duration <> 0 then
+
+  mask := 0;
+  if g_vars.player_club_anim_duration = 0 then
   begin
-    mask := 0;
+    mask := mask or (g_vars.input.key_right and 1);
+    mask := mask shl 1;
+    mask := mask or (g_vars.input.key_left and 1);
+    mask := mask shl 1;
+    if g_options.jump_button then
+      mask := mask or (g_vars.input.key_jump and 1)
+    else
+      mask := mask or (g_vars.input.key_up and 1)
+    mask := mask shl 1;
+    mask := mask or (g_vars.input.key_down and 1);
+    mask := mask shl 1;
+    mask := mask or (g_vars.input.key_space and 1);
   end;
-  uint8_t dl := g_vars.objects_tbl[1].hit_counter;
+  
+  dl := g_vars.objects_tbl[1].hit_counter;
   g_vars.objects_tbl[0].hit_counter := dl;
-  uint8_t al := player_anim_lut[mask];
+  al := player_anim_lut[mask];
   if dl >= 22 then
-  begin
     al := 8;
-  end;
   if g_vars.objects_tbl[1].data.p.current_anim_num <> al then
   begin
     g_vars.player_update_counter := 0;
     g_vars.objects_tbl[1].data.p.special_anim_num := 0;
   end;
   if g_vars.player_update_counter < USHRT_MAX then
-  begin
-    Inc(g_vars.player_update_counter);  
-  end;
+    Inc(g_vars.player_update_counter);
   if g_vars.player_flying_flag then
   begin
     al := al + $20;
-    if ((g_vars.player_gravity_flag &:= 1) <> 0) then
+    g_vars.player_gravity_flag := g_vars.player_gravity_flag and 1;
+    if g_vars.player_gravity_flag <> 0 then
     begin
       if g_vars.input.key_up then
       begin
         if g_vars.player_flying_anim_index = 6 then
         begin
           if g_vars.objects_tbl[1].data.p.y_velocity > 16 then
-          begin
             g_vars.player_gravity_flag := g_vars.player_gravity_flag or 2;
-          end;
-        end;
-  else
-  begin
-    Inc(g_vars.player_flying_anim_index); 
-  end;
+        end
+        else
+          Inc(g_vars.player_flying_anim_index);
         if g_vars.player_flying_counter <> 0 then
         begin
-          Dec(g_vars.player_flying_counter);  
+          Dec(g_vars.player_flying_counter);
           if g_vars.player_flying_anim_index >= 4 then
-          begin
             g_vars.objects_tbl[1].data.p.y_velocity := -64;
-          end;
-          goto update_pos;
+          _update_pos;
+          Exit;
         end;
       end;
+
       if g_vars.input.key_down then
       begin
         if g_vars.player_flying_counter <> 0 then
-        begin
-          Dec(g_vars.player_flying_counter);  
-        end;
-        goto update_pos;
-      end;
-  else
-  begin
-    if g_vars.player_flying_anim_index <> 0 then
-        begin
-          Dec(g_vars.player_flying_anim_index); 
-        end;
+          Dec(g_vars.player_flying_counter);
+          _update_pos;
+          Exit;
+      end
+      else
+      begin
+        if g_vars.player_flying_anim_index <> 0 then
+          Dec(g_vars.player_flying_anim_index);
         g_vars.player_gravity_flag := g_vars.player_gravity_flag or 2;
         if g_vars.player_flying_anim_index <= 1 then
         begin
-          const int x := abs(g_vars.objects_tbl[1].x_velocity shr 4);
+          x := abs(g_vars.objects_tbl[1].x_velocity shr 4);
           if g_vars.player_flying_counter < x * 5 then
-          begin
             g_vars.player_flying_counter := g_vars.player_flying_counter + x;
-          end;
         end;
-        goto update_pos;
+        _update_pos;
+        Exit;
       end;
-    end;
-  else
-  begin
-    if g_vars.objects_tbl[1].data.p.y_velocity > 160 then
-      begin
-        g_vars.player_gravity_flag := 1;
-      end;
-    end;
-  end;
-  case al  of
-  begin
-    0:
-    level_update_player_anim_0(al);
-    break;
-  1:
-    level_update_player_anim_1(al);
-    break;
-  2:
-    level_update_player_anim_2(al);
-    break;
-  3:
-  6:
-  7:
-    level_update_player_anim_3_6_7(al);
-    break;
-  4:
-    level_update_player_anim_4(al);
-    break;
-  5:
-    level_update_player_anim_5(al);
-    break;
-  8:
-    level_update_player_anim_8(al);
-    break;
-  32:
-  35:
-  36:
-  37:
-  38:
-  39:
-    level_update_player_anim_5(al);
-    break;
-  33:
-    level_update_player_anim_1(al);
-    break;
-  34:
-    level_update_player_anim_34(al);
-    break;
-  default:
-    print_warning('Unhandled anim_lut %d mask %d', al, mask);
-    break;
-  end;
-update_pos:
-begin
-  const int x_pos := (g_vars.objects_tbl[1].x_velocity shr 4) + g_vars.objects_tbl[1].x_pos;
-    const int end_x := (g_res.level.tilemap_w + 20) shl 4;
-    if (end_x > x_pos) and (x_pos >= 8) and (x_pos < 511 * 8) then
+
+    end
+    else
     begin
-      g_vars.objects_tbl[1].x_pos := x_pos;
+      if g_vars.objects_tbl[1].data.p.y_velocity > 160 then
+        g_vars.player_gravity_flag := 1;
     end;
   end;
-  g_vars.objects_tbl[1].y_pos +:= g_vars.objects_tbl[1].data.p.y_velocity shr 4;
-  level_update_player_decor;
-  level_update_player_flying;
-  if g_vars.player_club_powerup_duration > 0 then
-  begin
-    Dec(g_vars.player_club_powerup_duration); 
+
+  case al of
+    0: level_update_player_anim_0(al);
+    1: level_update_player_anim_1(al);
+    2: level_update_player_anim_2(al);
+    3, 6, 7: level_update_player_anim_3_6_7(al);
+    4: level_update_player_anim_4(al);
+    5: level_update_player_anim_5(al);
+    8: level_update_player_anim_8(al);
+   32, 35, 36, 37, 38, 39: level_update_player_anim_5(al);
+   33: level_update_player_anim_1(al);
+   34: level_update_player_anim_34(al);
+  else
+    print_warning('Unhandled anim_lut %d mask %d', [al, mask]);
   end;
-  if g_vars.player_club_anim_duration > 0 then
-  begin
-    Dec(g_vars.player_club_anim_duration);  
-  end;
-  if g_vars.shake_screen_counter > 0 then
-  begin
-    Dec(g_vars.shake_screen_counter); 
-  end;
-  if g_vars.restart_level_flag > 0 then
-  begin
-    Dec(g_vars.restart_level_flag); 
-  end;
-  if g_vars.player_action_counter > 0 then
-  begin
-    Dec(g_vars.player_action_counter);  
-  end;
-  if g_vars.player_bonus_letters_blinking_counter > 0 then
-  begin
-    Dec(g_vars.player_bonus_letters_blinking_counter);  
-  end;
-  if g_vars.player_hit_monster_counter > 0 then
-  begin
-    Dec(g_vars.player_hit_monster_counter); 
-  end;
+
+  _update_pos;
 end;
 
 procedure level_add_object23_bones;
