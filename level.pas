@@ -2756,20 +2756,14 @@ begin
   level_update_screen_x_velocity; // SOS
 end;
 
-procedure level_update_player_anim_2(uint8_t al);
+procedure level_update_player_anim_2(const al: uint8_t);
 begin
   if g_vars.player_anim_0x40_flag <> 0 then
-  begin
-    level_update_player_anim_3_6_7(g_vars.objects_tbl[1].data.p.current_anim_num);
-  end
+    level_update_player_anim_3_6_7(g_vars.objects_tbl[1].data.p.current_anim_num)
   else if g_vars.player_nojump_counter <> 0 then
-  begin
     level_update_player_anim_0(al);
-  end;
   else
-  begin
     level_update_player_anim_2_helper(al);
-  end;
 end;
 
 procedure level_update_player_club_power;
