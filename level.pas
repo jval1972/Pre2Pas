@@ -4208,53 +4208,57 @@ begin
 end;
 
 procedure level_draw_snow;
+var
+  half: Integer;
+  p: uint16_pa;
+  i: Integer;
+  al, cl: uint8_t;
+  lpos: uint16_t;
+  x_pos, y_pos: Integer;
+  num, nhi, nlo: uint8_t;
 begin
-  Inc(g_vars.snow.counter); 
-  if ((g_vars.level_draw_counter) and (3) = 0) then
+  Inc(g_vars.snow.counter);
+  if g_vars.level_draw_counter and 3 = 0 then
   begin
-    const uint16_t *p := g_vars.snow.pattern;
+    p := g_vars.snow.pattern;
     if p[0] <> $FFFF then
     begin
       if p[0] < g_vars.snow.counter then
       begin
         g_vars.snow.value := g_vars.snow.value + p[1];
         if p[3] < g_vars.snow.counter then
-        begin
           g_vars.snow.counter := g_vars.snow.counter + 3;
-        end;
       end;
-      g_vars.snow.value := MIN(g_vars.snow.value, p[2]);
+      g_vars.snow.value := MinI(g_vars.snow.value, p[2]));
     end;
   end;
+
   if g_vars.snow.value = 0 then
-  begin
-    exit;
-  end;
-  const int half := g_vars.snow.value shr 1;
-  uint16_t *p := g_vars.snow.random_tbl;
+    Exit;
+
+  half := g_vars.snow.value shr 1;
+  p := @g_vars.snow.random_tbl[0];
   for i := 0 to g_vars.snow.value - 1 do
   begin
     p[i] := p[i] + 79;
-    uint8_t al := p[i];
-    uint8_t cl := ((al shl 1)) or ((al shr 7))) and (3;
-    uint16_t pos := (p[i] - g_vars.tilemap.x)) and ($1FFF;
-    if pos >= 7000 then
+    al := p[i];
+    cl := ((al shl 1) or (al shr 7)) and 3;
+    lpos := (p[i] - g_vars.tilemap.x) and $1FFF;
+    if lpos >= 7000 then
     begin
-      pos := pos - 7000;
-      p[i] := pos;
+      lpos := lpos - 7000;
+      p[i] := lpos;
     end;
-    const int y_pos := (pos / 40);
-    const int x_pos := (pos  mod  40) * 8 + cl * 2;
+    y_pos := (lpos div 40);
+    x_pos := (lpos  mod  40) * 8 + cl * 2;
     video_put_pixel(x_pos, y_pos, 15);
-    if ((g_vars.snow.value - i) > half) then
-    begin
+    if g_vars.snow.value - i > half then
       video_put_pixel(x_pos, y_pos + 1, 15);
-    end;
   end;
-  const uint8_t num := random_get_number;
-  const uint8_t hi := random_get_number;
-  const uint8_t lo := random_get_number;
-  g_vars.snow.random_tbl[num] := (hi shl 8)) or (lo;
+  num := random_get_number;
+  nhi := random_get_number;
+  nlo := random_get_number;
+  g_vars.snow.random_tbl[num] := (nhi shl 8) or nlo;
 end;
 
 procedure level_update_player_bonuses;
