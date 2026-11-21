@@ -2363,23 +2363,22 @@ begin
 end;
 
 procedure level_update_player_x_velocity;
+var
+  isleft: Boolean;
+  x_vel: Integer;
 begin
-  left := false: boolean;
-  int x_vel := g_vars.objects_tbl[1].x_velocity;
+  isleft := False;
+  x_vel := g_vars.objects_tbl[1].x_velocity;
   if x_vel < 0 then
   begin
     x_vel := -x_vel;
-    left := true;
+    isleft := True;
   end;
-  x_vel -:= 12 shr g_vars.objects_tbl[1].x_friction;
+  x_vel := x_vel - (12 shr g_vars.objects_tbl[1].x_friction);
   if x_vel < 0 then
-  begin
     x_vel := 0;
-  end;
-  if left then
-  begin
+  if isleft then
     x_vel := -x_vel;
-  end;
   g_vars.objects_tbl[1].x_velocity := x_vel;
 end;
 
