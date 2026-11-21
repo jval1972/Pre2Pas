@@ -2753,7 +2753,7 @@ begin
   p := level_update_player_anim2_num(2, 4);
   level_update_object_anim(p);
   level_update_screen_x_velocity;
-  level_update_screen_x_velocity; // SOS
+  level_update_screen_x_velocity; // SOS (level_update_player_x_velocity?)
 end;
 
 procedure level_update_player_anim_2(const al: uint8_t);
