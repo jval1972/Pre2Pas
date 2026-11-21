@@ -4381,16 +4381,16 @@ begin
 end;
 
 procedure level_completed_bonuses_animation_fixup_object4_spr_num;
+var
+  spr_num: Integer;
 begin
-  if (g_vars.level_draw_counter) and (3) then
-  begin
-    exit;
-  end;
-  int spr_num := (g_vars.objects_tbl[4].spr_num) and ($1FFF) + 1;
+  if g_vars.level_draw_counter and 3 <> 0 then
+    Exit;
+
+  spr_num := (g_vars.objects_tbl[4].spr_num and $1FFF) + 1;
   if spr_num >= 110 then
-  begin
     spr_num := 104;
-  end;
+
   g_vars.objects_tbl[4].spr_num := spr_num;
 end;
 
