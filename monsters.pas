@@ -859,13 +859,15 @@ begin
   Result := True;
 end;
 
-static bool monster_func2_type1(struct level_monster_t *m)
+function monster_func2_type1(const m: level_monster_t): Boolean;
 begin
-  if (not monster_is_visible(m.x_pos, m.y_pos)) then
+  if not monster_is_visible(m.x_pos, m.y_pos) then
   begin
-    return false;
+    Result := False;
+    Exit;
   end;
-  return monster_init_object(m);
+
+  Result := monster_init_object(m);
 end;
 
 static bool monster_func2_type2(struct level_monster_t *m)
