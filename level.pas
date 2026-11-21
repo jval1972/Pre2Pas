@@ -3989,8 +3989,10 @@ begin
 end;
 
 procedure level_update_panel;
+var
+  count: Integer;
 begin
-  const int count := (g_vars.score / 25000) - g_vars.score_extra_life;
+  count := (g_vars.score div 25000) - g_vars.score_extra_life;
   if count <> 0 then
   begin
     g_vars.score_extra_life := g_vars.score_extra_life + count;
