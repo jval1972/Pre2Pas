@@ -900,14 +900,16 @@ begin
   Result := False;
 end;
 
-static bool monster_func2_type3(struct level_monster_t *m)
+function monster_func2_type3(const m: level_monster_p): Boolean;
 begin
-  if (not monster_func2_type1(m)) then
+  if not monster_func2_type1(m) then
   begin
-    return false;
+    Result := False;
+    Exit;
   end;
+
   m.flags := $37;
-  return true;
+  Result := True;
 end;
 
 static bool monster_func2_type4(struct level_monster_t *m)
