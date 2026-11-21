@@ -2131,45 +2131,45 @@ begin
   end;
 end;
 
-static bool level_update_objects_decors_helper(struct object_t *obj)
+function level_update_objects_decors_helper(const obj: object_p): Boolean;
+var
+  prev_spr_num, y: Integer;
 begin
   if g_vars.level_force_x_scroll_flag <> 0 then
   begin
-    return false;
+    Result := False;
+    Exit;
   end;
+
   if obj.y_pos <= g_vars.objects_tbl[1].y_pos then
   begin
-    return false;
+    Result := False;
+    Exit;
   end;
-  const int prev_y_pos := g_vars.objects_tbl[1].y_pos;
+
+  prev_y_pos := g_vars.objects_tbl[1].y_pos;
   if g_vars.current_platform_dy >= 0 then
-  begin
     g_vars.objects_tbl[1].y_pos := g_vars.objects_tbl[1].y_pos + g_vars.current_platform_dy;
-  end;
-  const int prev_spr_num := g_vars.objects_tbl[1].spr_num;
+  prev_spr_num := g_vars.objects_tbl[1].spr_num;
   g_vars.objects_tbl[1].spr_num := 7;
-  const bool ret := level_objects_collide(@g_vars.objects_tbl[1], obj);
+  Result := level_objects_collide(@g_vars.objects_tbl[1], obj);
   g_vars.objects_tbl[1].y_pos := prev_y_pos;
   g_vars.objects_tbl[1].spr_num := prev_spr_num;
-  if not ret then
-  begin
-    return false;
-  end;
+  if not Result then
+    Exit;
+
   g_vars.level_force_x_scroll_flag := 1;
   g_vars.objects_tbl[1].x_friction := 0;
   g_vars.objects_tbl[1].x_pos := g_vars.objects_tbl[1].x_pos + g_vars.current_platform_dx;
   level_player_reset;
-  const int y := obj.y_pos - spr_size_tbl[(obj.spr_num) and ($1FFF) * 2 + 1];
+  y := obj.y_pos - spr_size_tbl[(obj.spr_num) and ($1FFF) * 2 + 1];
   if g_vars.objects_tbl[1].y_pos > y then
   begin
     g_vars.objects_tbl[1].y_pos := y + 1;
     g_vars.objects_tbl[1].data.p.y_velocity := 1;
-  end;
+  end
   else
-  begin
     g_vars.objects_tbl[1].data.p.y_velocity := g_vars.current_platform_dy shl 4;
-  end;
-  return true;
 end;
 
 procedure level_update_objects_decors;
