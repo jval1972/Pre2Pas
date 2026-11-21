@@ -4003,43 +4003,50 @@ begin
 end;
 
 procedure level_update_light_palette;
+var
+  i: Integer;
+  src_pal, dst_pal, tmp_pal: uint8_pa;
+  palette: packed array[0..16 * 3 - 1] of uint8_t;
+  changed: Boolean;
+  diff, step: Integer;
 begin
-  if ((g_vars.light.palette_flag1) or (g_vars.light.palette_flag2) <> 0) then
+  if (g_vars.light.palette_flag1 or g_vars.light.palette_flag2) <> 0 then
   begin
-    Inc(g_vars.light.palette_counter);  
-    uint8_t palette[16 * 3];
-    const uint8_t *src_pal := palettes_tbl[g_vars.level_num];
-    const uint8_t *dst_pal := light_palette_data;
-  changed := false: boolean;
+    Inc(g_vars.light.palette_counter);
+    src_pal := palettes_tbl[g_vars.level_num];
+    dst_pal := @light_palette_data;
+
+    changed := false;
     if g_vars.light.palette_flag2 <> 0 then
     begin
-      SWAP(src_pal, dst_pal);
+      tmp_pal := src_pal;
+      src_pal := dst_pal;
+      dst_pal := tmp_pal;
     end;
-    for (int i := 0; i < 16 * 3; ++i) do
+    for i := 0; to 16 * 3 - 1 do
     begin
-      int diff := src_pal[i] - dst_pal[i];
-  step := g_vars.light.palette_counter: Integer;
+      diff := src_pal[i] - dst_pal[i];
+      step := g_vars.light.palette_counter;
       if diff < 0 then
       begin
         diff := -diff;
         step := -step;
       end;
       if diff <= g_vars.light.palette_counter then
-      begin
         palette[i] := dst_pal[i];
-      end;
-  else
-  begin
-    palette[i] := src_pal[i] - step;
+      else
+      begin
+        palette[i] := src_pal[i] - step;
         changed := true;
       end;
     end;
+
     if not changed then
     begin
       g_vars.light.palette_flag1 := 0;
       g_vars.light.palette_flag2 := 0;
     end;
-    g_sys.set_screen_palette(palette, 0, 16, 6);
+    g_sys.set_screen_palette(@palette, 0, 16, 6);
   end;
 end;
 
