@@ -2724,37 +2724,36 @@ begin
   level_update_object_anim(p);
 end;
 
-procedure level_update_player_anim_2_helper(uint8_t al);
+procedure level_update_player_anim_2_helper(const al: uint8_t);
+const
+  y_tbl: array[0..0] of int8_t = (
+    -65, -51, -35, -20, -10, -5, -2, -1, 0
+  );
+var
+  value: uint8_t;
+  ax: int16_t;
+  p: uint8_pa;
 begin
   g_vars.level_force_x_scroll_flag := 0;
-  const uint8_t value := g_vars.player_anim2_counter;
-  Inc(g_vars.player_anim2_counter); 
+  value := g_vars.player_anim2_counter;
+  Inc(g_vars.player_anim2_counter);
   if value < 9 then
   begin
-    static const int8_t y_tbl[] :=  begin  -65, -51, -35, -20, -10, -5, -2, -1, 0  end;
-    int16_t ax := y_tbl[value];
+    ax := y_tbl[value];
     if g_vars.player_flying_flag then
-    begin
       ax := ax shr 1;
-    end;
     g_vars.objects_tbl[1].data.p.y_velocity := g_vars.objects_tbl[1].data.p.y_velocity + ax;
-  end;
+  end
   else
-  begin
     level_update_player_y_velocity(192);
-  end;
   if g_vars.objects_tbl[1].x_velocity >= 48 then
-  begin
-    level_update_player_x_velocity;
-  end;
+    level_update_player_x_velocity
   else
-  begin
     level_update_player_hdir_x_velocity(48);
-  end;
-  const uint8_t *p := level_update_player_anim2_num(2, 4);
+  p := level_update_player_anim2_num(2, 4);
   level_update_object_anim(p);
   level_update_screen_x_velocity;
-  level_update_screen_x_velocity;
+  level_update_screen_x_velocity; // SOS
 end;
 
 procedure level_update_player_anim_2(uint8_t al);
