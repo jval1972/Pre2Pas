@@ -3770,10 +3770,12 @@ begin
   end;
 end;
 
-procedure level_draw_front_tile(uint8_t tile_num, int x, int y);
+procedure level_draw_front_tile(const tile_num: uint8_t; const x, y: Integer);
+var
+  num: Integer;
 begin
-  const int num := g_res.level.front_tiles_lut[tile_num];
-  assert(num < (g_res.frontlen / 128));
+  num := g_res.level.front_tiles_lut[tile_num];
+  assert(num < (g_res.frontlen div 128));
   g_sys.render_add_sprite(RENDER_SPR_FG, num, x * 16 - g_vars.tilemap.scroll_dx, y * 16 - g_vars.tilemap.scroll_dy, 0);
 end;
 
