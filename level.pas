@@ -3,8 +3,17 @@ unit level;
 interface
 
 uses
-  basetypes;
-  
+  basetypes,
+  gamedefs;
+
+procedure level_player_die;
+
+procedure level_add_object23_bonus(x_vel, y_vel: Integer; count: Integer);
+
+function level_objects_collide(si, di: object_p): Boolean;
+
+procedure level_add_bonuses_4x;
+
 procedure level_completed_bonuses_animation;
 
 procedure level_player_death_animation;
@@ -24,7 +33,6 @@ uses
   quicksort,
   io,
   sys_h,
-  gamedefs,
   game,
   resources,
   staticres,
@@ -3852,7 +3860,7 @@ function level_update_objects_anim: Boolean;
 var
   num: Integer;
   i: Integer;
-  spr_num_tbl: array[0..MAX_LEVEL_ITEMS - 1] of uint16_t;
+  spr_num_tbl: packed array[0..MAX_LEVEL_ITEMS - 1] of uint16_t;
   spr_num: uint16_t;
 begin
   if g_vars.level_completed_flag = 1 then
@@ -3961,7 +3969,7 @@ end;
 
 procedure level_draw_panel;
 const
-  panel_bonus_letters_pos_tbl: array[0..4] of uint16_t = (
+  panel_bonus_letters_pos_tbl: packed array[0..4] of uint16_t = (
     $1C91, $1BF2, $1CE3, $1C6C, $1C1D
   );
 var

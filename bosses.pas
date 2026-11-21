@@ -7,11 +7,19 @@ procedure boss_update;
 implementation
 
 uses
-  game;
+  basetypes,
+  io,
+  game,
+  gamedefs,
+  sound,
+  level,
+  resources,
+  staticres;
   
 procedure level_update_objects_boss_energy(count: Integer);
 var
   obj: object_p;
+  i: integer;
 begin
   if count > 8 then
     count := 8;
@@ -63,10 +71,10 @@ var
   count: Integer;
 begin
   if (obj.spr_num = $FFFF) or (obj.spr_num and $2000 = 0) then
-    exit;
+    Exit;
 
   if not level_objects_collide(obj_player, obj) then
-    exit;
+    Exit;
 
   count := 4 - g_res.level.boss_speed;
   if g_vars.boss.change_counter < count then
@@ -75,7 +83,7 @@ begin
     g_vars.boss.change_counter := g_vars.boss.change_counter - count;
 
   if g_options.cheats and CHEATS_NO_HIT <> 0 then
-    exit;
+    Exit;
 
   level_update_objects_boss_hit_player;
   play_sound(1);
@@ -104,7 +112,7 @@ begin
   begin
     if g_vars.player_jump_monster_flag <> 0 then
     begin
-      y_vel := -64:
+      y_vel := -64;
       if g_vars.input.key_up <> 0 then
       begin
         play_sound(3);
@@ -136,11 +144,11 @@ begin
     end;
     p := p + 3;
   end;
-  print_warning('boss_gorilla spr range (%d,%d) not found', num1, num2);
+  print_warning('boss_gorilla spr range (%d,%d) not found', [num1, num2]);
   Result := $FFFF;
 end;
 
-procedure level_update_boss_gorilla_init_objects(const p: uint16_p);
+procedure level_update_boss_gorilla_init_objects(p: uint16_p);
 var
   i: Integer;
   d: uint16_t;
@@ -213,7 +221,7 @@ end;
 
 function level_update_boss_gorilla_collides_obj3(const obj: object_p): boolean;
 var
-  spr_num: Integer;;
+  spr_num: Integer;
 begin
   if obj.spr_num = $FFFF then
   begin
@@ -233,7 +241,7 @@ end;
 procedure level_update_boss_gorilla_helper2;
 var
   obj: object_p;
-  j: Integer;
+  i, j: Integer;
 begin
   for i := 0 to 5 {6 - 1} do
   begin
@@ -249,7 +257,7 @@ begin
 
     play_sound(8);
     g_vars.boss.draw_counter := g_vars.level_draw_counter;
-    for j := 103; to 107 do
+    for j := 103 to 107 do
       g_vars.objects_tbl[j].spr_num := g_vars.objects_tbl[j].spr_num or $4000;
 
     g_vars.player_flying_flag := false;
@@ -281,70 +289,70 @@ begin
 end;
 
 const
-  data_st0: array[0..12] of uint8_t = (
+  data_st0: packed array[0..12] of uint8_t = (
     $00, $00, $00, $00, $00, $00, $40, $40, $40, $40, $40, $40, $F4
   );
 
-  data_st1: array[0..6] of uint8_t = (
+  data_st1: packed array[0..6] of uint8_t = (
     $00, $00, $00, $40, $40, $40, $FA
   );
 
-  data_st2a: array[0..1] of uint8_t = (
+  data_st2a: packed array[0..1] of uint8_t = (
     $04, $FF
   );
 
-  data_st2b: array[0..1] of uint8_t = (
+  data_st2b: packed array[0..1] of uint8_t = (
     $07, $FF
   );
 
-  data_st2c: array[0..1] of uint8_t = (
+  data_st2c: packed array[0..1] of uint8_t = (
     $03, $FF
   );
 
-  data_st2d: array[0..34] of uint8_t = (
+  data_st2d: packed array[0..34] of uint8_t = (
     $10, $50, $10, $11, $51, $11, $10, $50, $10, $11, $51, $11, $10, $50, $10,
     $11, $51, $11, $00, $00, $40, $40, $00, $00, $40, $40, $00, $00, $40, $40,
     $00, $00, $40, $40, $DE
   );
 
-  data_st2e: array[0..1] of uint8_t = (
+  data_st2e: packed array[0..1] of uint8_t = (
     $03, $FF
   );
 
-  data_st3a: array[0..4] of uint8_t = (
+  data_st3a: packed array[0..4] of uint8_t = (
     $0D, $0D, $0E, $0E, $FC
   );
 
-  data_st3b: array[0..4] of uint8_t = (
+  data_st3b: packed array[0..4] of uint8_t = (
     $0D, $0D, $0C, $0C, $FC
   );
 
-  data_st3c: array[0..1] of uint8_t = (
+  data_st3c: packed array[0..1] of uint8_t = (
     $03, $FF
   );
 
-  data_st3d: array[0..6] of uint8_t = (
+  data_st3d: packed array[0..6] of uint8_t = (
     $0D, $0D, $0D, $0E, $0E, $0E, $FA
   );
 
 
-  data_st4: array[0..8] of uint8_t = (
+  data_st4: packed array[0..8] of uint8_t = (
     $12, $12, $52, $12, $0E, $0E, $4E, $0E, $F8
   );
 
-  data_st5: array[0..1] of uint8_t = (
+  data_st5: packed array[0..1] of uint8_t = (
     $05, $FF
   );
 
-  data_st6: array[0..4] of uint8_t = (
+  data_st6: packed array[0..4] of uint8_t = (
     $05, $05, $0F, $0F, $FC
   );
 
-  data_st7a: array[0..1] of uint8_t = (
+  data_st7a: packed array[0..1] of uint8_t = (
     $03, $FF
   );
 
-  data_st7b: array[0..1] of uint8_t = (
+  data_st7b: packed array[0..1] of uint8_t = (
     $04, $FF
   );
 
@@ -353,8 +361,12 @@ var
   x: Integer;
   p: uint16_t;
   tile_num: uint8_t;
+  i: Integer;
   dx, x_vel, y_vel: Integer;
   counter: Integer;
+  pp: uint8_pa;
+  pu: uint16_p;
+  num: uint8_t;
 begin
   if (g_vars.objects_tbl[103].spr_num = $FFFF) or (g_res.level.boss_state = 6) or (g_vars.objects_tbl[103].spr_num and $2000 = 0) then
     level_update_objects_boss_energy(0)
@@ -373,7 +385,7 @@ begin
     tile_num := level_get_tile(p);
     if g_res.level.tile_attributes1[tile_num] <> 0 then
     begin
-      g_res.level.boss_y_pos := g_res.level.boss_y_pos not 15;
+      g_res.level.boss_y_pos := g_res.level.boss_y_pos and not 15;
       if g_vars.boss.y_velocity <> 0 then
         g_vars.shake_screen_counter := 7;
       g_vars.boss.y_velocity := 0;
@@ -395,7 +407,7 @@ begin
     if g_vars.boss.x_dist >= 250 then
     begin
       g_vars.boss.change_counter := 0;
-      g_vars.boss.next_anim := @data_st0;
+      g_vars.boss.next_anim := @data_st0[0];
     end
     else
     begin
@@ -414,7 +426,7 @@ begin
         g_res.level.boss_state := 2
       else
       begin
-        g_vars.boss.next_anim := @data_st1;
+        g_vars.boss.next_anim := @data_st1[0];
         if g_vars.boss.state_counter >= 110 then
         begin
           g_res.level.boss_state := 2;
@@ -446,9 +458,9 @@ begin
         if g_vars.boss.y_velocity > 0 then
         begin
           if g_res.level.boss_energy >= 100 then
-            g_vars.boss.next_anim := @data_st2a
+            g_vars.boss.next_anim := @data_st2a[0]
           else
-            g_vars.boss.next_anim := @data_st2b;
+            g_vars.boss.next_anim := @data_st2b[0];
         end;
         if g_vars.boss.x_dist <= 80 then
         begin
@@ -458,7 +470,7 @@ begin
         end
         else if g_vars.boss.state_counter = 88 then
         begin
-          g_vars.boss.next_anim := @data_st2c;
+          g_vars.boss.next_anim := @data_st2c[0];
           dx := g_res.level.boss_x_pos - g_vars.objects_tbl[1].x_pos;
           x_vel := 48;
           y_vel := abs(dx);
@@ -466,7 +478,7 @@ begin
             y_vel := -96
           else
           begin
-            y_vel := (y_vel / 14) shl 4;
+            y_vel := (y_vel div 14) shl 4;
             x_vel := y_vel shr 1;
             y_vel := -y_vel;
           end;
@@ -494,7 +506,7 @@ begin
           g_vars.boss.state_counter := 0;
         end
         else
-          g_vars.boss.next_anim := @data_st2d;
+          g_vars.boss.next_anim := @data_st2d[0];
       end;
     end
     else
@@ -506,7 +518,7 @@ begin
         g_res.level.boss_state := 4;
         g_vars.boss.state_counter := 0;
       end;
-      g_vars.boss.next_anim := @data_st2e;
+      g_vars.boss.next_anim := @data_st2e[0];
     end;
   end
   else if g_res.level.boss_state = 3 then (* attack player *)
@@ -529,7 +541,7 @@ begin
         begin
           if g_vars.boss.x_dist <= 25 then
           begin
-            g_vars.boss.next_anim := data_st3a;
+            g_vars.boss.next_anim := @data_st3a[0];
           end
           else if g_vars.boss.x_dist <= 35 then
           begin
@@ -543,7 +555,7 @@ begin
               g_res.level.boss_state := 7;
               g_vars.boss.state_counter := 0;
             end;
-            g_vars.boss.next_anim := @data_st3b;
+            g_vars.boss.next_anim := @data_st3b[0];
           end;
         end
         else
@@ -556,9 +568,9 @@ begin
         end;
       end
       else if g_vars.boss.y_velocity < 0 then
-        g_vars.boss.next_anim := @data_st3c
+        g_vars.boss.next_anim := @data_st3c[0]
       else
-        g_vars.boss.next_anim := @data_st3d;
+        g_vars.boss.next_anim := @data_st3d[0];
     end;
   end
   else if g_res.level.boss_state = 4 then
@@ -586,11 +598,11 @@ begin
       g_res.level.boss_state := 1;
     end
     else
-      g_vars.boss.next_anim := @data_st5;
+      g_vars.boss.next_anim := @data_st5[0];
   end
   else if g_res.level.boss_state = 6 then (* defeated *)
   begin
-    g_vars.boss.next_anim := data_st6;
+    g_vars.boss.next_anim := @data_st6[0];
     if g_vars.boss.y_velocity >= 0 then
     begin
       g_res.level.boss_state := $FF;
@@ -638,41 +650,45 @@ begin
     g_vars.boss.prev_anim := g_vars.boss.next_anim;
     g_vars.boss.current_anim := g_vars.boss.next_anim;
   end;
-  p := 0;
+
+  pp := g_vars.boss.current_anim;
   while true do
   begin
-    if g_vars.boss.current_anim[p] and $80 <> 0 then
-      p := p + g_vars.boss.current_anim[p]
+    num := pp[0];
+    if num and $80 <> 0 then
+      pp := @pp[int8_t(num)]
     else
     begin
-      g_vars.boss.current_anim := @g_vars.boss.current_anim[p + 1];
+      g_vars.boss.current_anim := @pp[1];
       g_vars.boss.anim_num := num;
       g_vars.boss.parts[0].x_pos := g_res.level.boss_x_pos;
       g_vars.boss.parts[0].y_pos := g_res.level.boss_y_pos;
-      level_update_boss_gorilla_init_objects(@boss_gorilla_data[((num and not $40) * 20) div sizeof(uint16_t)]);
+      pu := @boss_gorilla_data[(num and not $40) * 20 div SizeOf(uint16_t)];
+      level_update_boss_gorilla_init_objects(pu);
       level_update_boss_gorilla_helper2;
-      break;
+      Break;
     end;
   end;
 end;
 
 const
-  pos1_data: array[0..23] of uint16_t = (
+  pos1_data: packed array[0..23] of uint16_t = (
     $3A9, $7D4, $1A4, $3D1, $7B9, $1A5, $3A2, $7A6, $1A6, $3B4, $79F, $1A7, $396,
     $78A, $1A8, $3B6, $79C, $1A9, $3E0, $795, $1B6, 0, 0, $FFFF
   );
 
-  pos2_data: array[0..23] of uint16_t = (
+  pos2_data: packed array[0..23] of uint16_t = (
     $3D5, $7C1, $1AA, $3FA, $7B6, $1AB, $3E8, $7A8, $1AC, $3FF, $788, $1AD, $3D9,
     $79B, $1AE, $3FF, $7A8, $1AF, $405, $7A9, $1B7, 0, 0, $FFFF
   );
 
-  pos3_data: array[0..8] of uint16_t = (
+  pos3_data: packed array[0..8] of uint16_t = (
     $3E3, $773, $1B0, $3E4, $771, $1B1, $3E4, $773, $1B2
   );
 
 procedure level_update_boss_tree;
 var
+  i, j: Integer;
   obj_player, obj: object_p;
   leaf: boss_level5_leaf_p;
   dx: Integer;
@@ -734,7 +750,7 @@ begin
   g_vars.objects_tbl[104].spr_num := $FFFF;
   if g_vars.boss_level5.state < 2 then
   begin
-    *p := @pos2_data[g_vars.boss_level5.state * 6];
+    p := @pos2_data[g_vars.boss_level5.state * 6];
     g_vars.objects_tbl[105].x_pos := p[0];
     g_vars.objects_tbl[105].y_pos := p[1];
     g_vars.objects_tbl[105].spr_num := p[2];
@@ -754,16 +770,19 @@ begin
   q := @pos3_data[g_vars.boss_level5.spr103_pos * 3];
   g_vars.objects_tbl[103].x_pos := q[0];
   g_vars.objects_tbl[103].y_pos := q[1];
+
   if g_vars.boss_level5.state <> 0 then
     g_vars.objects_tbl[103].spr_num := $FFFF
    else
     g_vars.objects_tbl[103].spr_num := q[2];
+
   if g_vars.level_draw_counter and 3 = 0 then
   begin
     Inc(g_vars.boss_level5.spr103_pos);
     if g_vars.boss_level5.spr103_pos > 2 then
       g_vars.boss_level5.spr103_pos := 0;
   end;
+
   if g_vars.boss_level5.unk1 >= 1 then
   begin
     if g_vars.boss_level5.unk1 = 1 then
@@ -820,7 +839,7 @@ begin
     begin
       if level_objects_collide(obj_player, @g_vars.objects_tbl[107]) or level_objects_collide(obj_player, @g_vars.objects_tbl[106]) then
       begin
-        obj_player.data.p.y_velocity := -160
+        obj_player.data.p.y_velocity := -160;
         if obj_player.y_pos > 1979 then
         begin
           obj_player.data.p.y_velocity := -160;
@@ -837,14 +856,15 @@ begin
   end
   else if g_vars.restart_level_flag = 0 then
   begin
-    if (level_objects_collide(obj_player,) and (g_vars.objects_tbl[107])) and (g_vars.player_jump_monster_flag) then
+    if level_objects_collide(obj_player,@g_vars.objects_tbl[107]) and (g_vars.player_jump_monster_flag <> 0) then
     begin
-      if g_vars.input.key_up then
+      if g_vars.input.key_up <> 0 then
         obj_player.data.p.y_velocity := -128
       else
         obj_player.data.p.y_velocity := -64;
     end;
   end;
+
   if g_vars.restart_level_flag = 0 then
   begin
     _si := @g_vars.objects_tbl[103 + g_vars.boss_level5.state * 2];
@@ -853,7 +873,7 @@ begin
     begin
       _di := @g_vars.objects_tbl[i];
       if (_di.spr_num = $FFFF) or (_di = obj_player) then
-        continue;
+        Continue;
       g_vars.player_using_club_flag := true;
       ret := level_objects_collide(_si, _di);
       g_vars.player_using_club_flag := false;
@@ -890,14 +910,14 @@ begin
             level_add_bonuses_4x;
             g_vars.current_bonus.spr_num := 99; (* end of level lighter *)
             level_add_object23_bonus(0, 0, 1);
-            for i := 0 to 4 {5 - 1} do
+            for j := 0 to 4 {5 - 1} do
             begin
-              g_vars.objects_tbl[98 + i].spr_num := $FFFF;
-              g_vars.objects_tbl[103 + i].spr_num := $FFFF;
+              g_vars.objects_tbl[98 + j].spr_num := $FFFF;
+              g_vars.objects_tbl[103 + j].spr_num := $FFFF;
             end;
           end;
         end;
-        break;
+        Break;
       end;
     end;
     if obj_player.x_pos > 984 then
@@ -962,7 +982,7 @@ begin
     obj.y_pos := 88;
     obj.hit_counter := 0;
     obj.data.t.counter := 132;
-    obj.data.t.ref := 0;
+    obj.data.t.ref := nil;
     obj.x_velocity := -((random_get_number and 15) shl 3);
     obj.data.t.y_velocity := 0;
     break;
@@ -984,7 +1004,7 @@ begin
     obj.y_pos := 0;
     obj.hit_counter := 0;
     obj.data.t.counter := 66;
-    obj.data.t.ref := 0;
+    obj.data.t.ref := nil;
     obj.x_velocity := 0;
     obj.data.t.y_velocity := 0;
     break;
@@ -992,12 +1012,13 @@ begin
 end;
 
 const
-  minotaur_data: array[0..12] of uint16_t = (
+  minotaur_data: packed array[0..12] of uint16_t = (
     $A70F, 5, $A74E, 1, $A70F, 3, $A74E, 2, $A70F, 2, $A734, 1, $FFFF
   );
 
 procedure level_update_boss_minotaur;
 var
+  i: Integer;
   obj: object_p;
   p: uint16_pa;
   b: uint8_pa;
@@ -1009,24 +1030,25 @@ begin
     g_vars.boss_level9.seq_counter := 0;
     g_vars.boss_level9.hit_counter := 3;
   end;
+
   level_update_objects_boss_energy(g_vars.boss_level9.energy shr 2);
   if g_vars.boss_level9.energy = 0 then
   begin
     level_update_boss_minotaur_set_frame(2);
-    exit;
+    Exit;
   end;
+
   if g_vars.boss_level9.seq_counter = 0 then
   begin
     p := g_vars.boss_level9.anim;
     if p[0] = $FFFF then
-    begin
-      p := @minotaur_data;
-    end;
+      p := @minotaur_data[0];
     assert(p[0] >= $A70F);
     g_vars.boss_level9.seq := @boss_minotaur_seq_data[p[0] - $A70F];
     g_vars.boss_level9.seq_counter := p[1];
     g_vars.boss_level9.anim := @p[2];
   end;
+
   for i := 0 to 3 {4 - 1} do
   begin
     obj := @g_vars.objects_tbl[2 + i];
@@ -1045,6 +1067,7 @@ begin
       g_vars.boss_level9.seq := @boss_minotaur_seq_data[$25];
     break;
   end;
+
   b := g_vars.boss_level9.seq;
   while true do
   begin
@@ -1090,3 +1113,5 @@ begin
   if g_vars.level_num = 9 then
     level_update_boss_minotaur;
 end;
+
+end.

@@ -25,7 +25,7 @@ var
 
 const
   { JOYSTICK palette data from game.c }
-  joystickPaletteData: array[0..47] of uint8_t = (
+  joystick_palette_data: packed array[0..47] of uint8_t = (
     $08, $14, $22, $10, $00, $00, $18, $00, $00, $20, $00, $08, $06, $0F, $1A, $28,
     $10, $08, $28, $18, $08, $30, $20, $08, $30, $28, $08, $38, $30, $10, $38, $30,
     $18, $38, $30, $20, $38, $30, $28, $38, $30, $30, $38, $38, $38, $00, $00, $00
@@ -230,7 +230,7 @@ end;
 procedure do_present_screen;
 var
   data: uint8_pa;
-  palette: array[0..767] of uint8_t;
+  palette: packed array[0..767] of uint8_t;
   nblocks, bsize: Integer;
 begin
   data := load_file('PRESENT.SQZ');
@@ -251,7 +251,7 @@ begin
       update_screen_img(@data[768], 0);
       g_sys.fade_in_palette;
       memcpy(@palette[0], @data[0], 256 * 3);
-      while fade_palettes(@present_palette_data[0], @palette[0]) and (not g_sys.input.quit) do
+      while fade_palettes(@present_palette_data[0], @palette[0]) and not g_sys.input.quit do
       begin
         g_sys.set_screen_palette(@palette[0], 0, 256, 6);
         update_screen_img(@data[768], 1);
@@ -271,7 +271,7 @@ begin
   if data <> nil then
   begin
     video_copy_img(data);
-    g_sys.set_screen_palette(@joystickPaletteData[0], 0, 16, 6);
+    g_sys.set_screen_palette(@joystick_palette_data[0], 0, 16, 6);
     update_screen_img(g_res.background, 0);
     g_sys.fade_in_palette;
     FreeMem(data);

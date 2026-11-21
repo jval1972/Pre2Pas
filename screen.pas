@@ -308,7 +308,7 @@ end;
 procedure video_convert_tiles(const data: uint8_pa; const len: Integer);
 var
   offset: Integer;
-  buffer: array[0..16 * 8 - 1] of uint8_t;
+  buffer: packed array[0..16 * 8 - 1] of uint8_t;
 begin
   offset := 0;
   while offset < (len and not 127) do 

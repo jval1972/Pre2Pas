@@ -289,9 +289,9 @@ type
       x_dist: int16_t; { horizontal distance from player }
       state_counter: int16_t;
       anim_num: uint8_t;
-      prev_anim: uint8_p;
-      next_anim: uint8_p;
-      current_anim: uint8_p;
+      prev_anim: uint8_pa;
+      next_anim: uint8_pa;
+      current_anim: uint8_pa;
       parts: packed array[0..4] of record
         x_pos: int16_t;
         y_pos: int16_t;

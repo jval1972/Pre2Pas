@@ -367,7 +367,7 @@ begin
 end;
 
 const
-  type6_data: array[0..19] of uint8_t = (
+  type6_data: packed array[0..19] of uint8_t = (
     $40, $28, $50, $26, $10, $30, $20, $36, $10, $3C, $08, $32, $F8, $32, $F0,
     $30, $E0, $28, $F0, $FF
   );
