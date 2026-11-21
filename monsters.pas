@@ -117,19 +117,15 @@ begin
   monster_add_orb(m, m.type4.angle, m.type4.radius);
 end;
 
-procedure monster_update_y_velocity(struct object_t *obj, struct level_monster_t *m);
+procedure monster_update_y_velocity(const obj: object_p; const m: level_monster_p);
 begin
-  if ((m.flags) and (1) <> 0) and (((obj.spr_num) and ($2000) <> 0) or (g_vars.objects_tbl[1].y_pos >= obj.y_pos)) then
+  if (m.flags and 1 <> 0) and ((obj.spr_num and $2000 <> 0) or (g_vars.objects_tbl[1].y_pos >= obj.y_pos)) then
   begin
     if obj.data.m.y_velocity < 240 then
-    begin
       obj.data.m.y_velocity := obj.data.m.y_velocity + 15;
-    end;
-  end;
+  end
   else
-  begin
     monster_reset(obj, m);
-  end;
 end;
 
 procedure monster_func1_type0(struct object_t *obj);
