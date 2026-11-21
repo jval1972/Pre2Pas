@@ -720,52 +720,24 @@ begin
     monster_update_y_velocity(obj, m);
 end;
 
-procedure monster_func1(int type, struct object_t *obj);
+procedure monster_func1(const monster_type: Integer; const obj: object_p);
 begin
-  case type  of
-  begin
-    0:
-    monster_func1_type0(obj);
-    break;
-  1:
-    monster_func1_helper(obj, obj.x_pos, obj.y_pos);
-    break;
-  2:
-    monster_func1_type2(obj);
-    break;
-  3:
-    monster_func1_type3(obj);
-    break;
-  4:
-    monster_func1_type4(obj);
-    break;
-  5:
-    monster_func1_type5(obj);
-    break;
-  6:
-    monster_func1_type6(obj);
-    break;
-  7:
-    monster_func1_type7(obj);
-    break;
-  8:
-    monster_func1_type8(obj);
-    break;
-  9:
-    monster_func1_type9(obj);
-    break;
-  10:
-    monster_func1_type10(obj);
-    break;
-  11:
-    monster_func1_type11(obj);
-    break;
-  12:
-    monster_func1_type12(obj);
-    break;
-  default:
-    print_warning('monster_func1 unhandled monster type %d', type);
-    break;
+  case monster_type of
+    0: monster_func1_type0(obj);
+    1: monster_func1_helper(obj, obj.x_pos, obj.y_pos);
+    2: monster_func1_type2(obj);
+    3: monster_func1_type3(obj);
+    4: monster_func1_type4(obj);
+    5: monster_func1_type5(obj);
+    6: monster_func1_type6(obj);
+    7: monster_func1_type7(obj);
+    8: monster_func1_type8(obj);
+    9: monster_func1_type9(obj);
+   10: monster_func1_type10(obj);
+   11: monster_func1_type11(obj);
+   12: monster_func1_type12(obj);
+  else
+    print_warning('monster_func1 unhandled monster type %d', [monster_type]);
   end;
 end;
 
