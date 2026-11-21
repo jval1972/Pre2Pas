@@ -3650,54 +3650,51 @@ begin
 end;
 
 procedure level_update_gates;
+var
+  lpos: uint16_t;
+  i: Integer;
+  gate: level_gate_p;
+  tmp: uint8_t;
+  dst_pos: uint16_t;
+  tilemap_x, tilemap_y: uint8_t;
 begin
   if g_vars.player_action_counter = 0 then
-  begin
-    exit;
-  end;
+    Exit;
+
   if g_vars.player_flying_flag then
-  begin
-    exit;
-  end;
-  uint16_t pos := level_get_player_tile_pos;
+    Exit;
+
+  lpos := level_get_player_tile_pos;
   for i := 0 to MAX_LEVEL_GATES - 1 do
   begin
-    struct level_gate_t *gate := @g_res.level.gates_tbl[i];
-    if (gate.enter_pos = pos) and (g_vars.input.key_down) then
+    gate := @g_res.level.gates_tbl[i];
+    if (gate.enter_pos = lpos) and (g_vars.input.key_down <> 0) then
     begin
       g_vars.objects_tbl[1].x_velocity := 0;
       g_vars.objects_tbl[1].data.p.y_velocity := 0;
       video_transition_close;
       g_vars.tilemap.scroll_dy := 0;
-      const uint8_t tmp := g_res.level.tilemap_w;
+      tmp := g_res.level.tilemap_w;
       g_res.level.tilemap_w := 256 - 20;
-      const uint16_t dst_pos := gate.dst_pos;
-      g_vars.objects_tbl[1].x_pos := (dst_pos) and (255) shl 4;
-      g_vars.objects_tbl[1].y_pos := (dst_pos shr  8) shl 4;
-      const uint8_t tilemap_y := gate.tilemap_pos shr 8;
+      dst_pos := gate.dst_pos;
+      g_vars.objects_tbl[1].x_pos := (dst_pos and 255) shl 4;
+      g_vars.objects_tbl[1].y_pos := (dst_pos shr 8) shl 4;
+      tilemap_y := gate.tilemap_pos shr 8;
       while g_vars.tilemap.y <> tilemap_y do
       begin
         if g_vars.tilemap.y > tilemap_y then
-        begin
-          level_adjust_vscroll_up(16);
-        end;
-  else
-  begin
-    level_adjust_vscroll_down(16);
-  end;
-end;
-      const uint8_t tilemap_x := gate.tilemap_pos and 255;
+          level_adjust_vscroll_up(16)
+        else
+          level_adjust_vscroll_down(16);
+      end;
+      tilemap_x := gate.tilemap_pos and 255;
       while g_vars.tilemap.x <> tilemap_x do
       begin
         if g_vars.tilemap.x > tilemap_x then
-        begin
-          level_adjust_hscroll_left;
-        end;
-  else
-  begin
-    level_adjust_hscroll_right;
-  end;
-end;
+          level_adjust_hscroll_left
+        else
+          level_adjust_hscroll_right;
+      end;
       g_res.level.tilemap_w := tmp;
       g_vars.tilemap_noscroll_flag := gate.scroll_flag;
       g_vars.player_action_counter := 0;
@@ -3713,13 +3710,13 @@ end;
         g_vars.boss_level5.unk6 := 0;
         g_vars.boss_level5.tick_counter := 110;
         g_vars.boss_level5.idle_counter := 8;
-        memset(@g_vars.objects_tbl[91], $FF, sizeof(struct object_t) * 6);
+        memset(@g_vars.objects_tbl[91], $FF, SizeOf(object_t) * 6);
       end;
       level_update_objects_decors;
       level_update_objects_items;
       level_update_objects_monsters;
       video_transition_open;
-      break;
+      Break;
     end;
   end;
 end;
