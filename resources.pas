@@ -191,9 +191,9 @@ type
 
 type
   level_t = packed record
-    tile_attributes0: array[0..255] of uint8_t;
-    tile_attributes1: array[0..255] of uint8_t;
-    tile_attributes2: array[0..255] of uint8_t;
+    tile_attributes0: packed array[0..255] of uint8_t;
+    tile_attributes1: packed array[0..255] of uint8_t;
+    tile_attributes2: packed array[0..255] of uint8_t;
 
     scrolling_top: uint8_t;
 
@@ -204,23 +204,23 @@ type
 
     scrolling_mask: uint16_t;
 
-    front_tiles_lut: array[0..255] of uint16_t;
+    front_tiles_lut: packed array[0..255] of uint16_t;
 
-    gates_tbl: array[0..MAX_LEVEL_GATES - 1] of level_gate_t;
-    columns_tbl: array[0..MAX_LEVEL_COLUMNS - 1] of level_column_t;
-    monsters_tbl: array[0..MAX_LEVEL_MONSTERS - 1] of level_monster_t;
+    gates_tbl: packed array[0..MAX_LEVEL_GATES - 1] of level_gate_t;
+    columns_tbl: packed array[0..MAX_LEVEL_COLUMNS - 1] of level_column_t;
+    monsters_tbl: packed array[0..MAX_LEVEL_MONSTERS - 1] of level_monster_t;
 
     monsters_count: uint8_t;
 
     items_spr_num_offset: uint16_t;
     monsters_spr_num_offset: uint16_t;
 
-    bonuses_tbl: array[0..MAX_LEVEL_BONUSES - 1] of level_bonus_t;
+    bonuses_tbl: packed array[0..MAX_LEVEL_BONUSES - 1] of level_bonus_t;
 
-    tile_attributes3: array[0..255] of uint8_t;
+    tile_attributes3: packed array[0..255] of uint8_t;
 
-    items_tbl: array[0..MAX_LEVEL_ITEMS - 1] of level_item_t;
-    platforms_tbl: array[0..MAX_LEVEL_PLATFORMS - 1] of level_platform_t;
+    items_tbl: packed array[0..MAX_LEVEL_ITEMS - 1] of level_item_t;
+    platforms_tbl: packed array[0..MAX_LEVEL_PLATFORMS - 1] of level_platform_t;
 
     boss_xmin: uint16_t;
     boss_xmax: uint16_t;
