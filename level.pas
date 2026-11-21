@@ -2724,7 +2724,7 @@ begin
   level_update_object_anim(p);
 end;
 
-procedure level_update_player_anim_2_helper(const al: uint8_t);
+procedure level_update_player_anim_2_helper;
 const
   y_tbl: array[0..0] of int8_t = (
     -65, -51, -35, -20, -10, -5, -2, -1, 0
@@ -2763,7 +2763,7 @@ begin
   else if g_vars.player_nojump_counter <> 0 then
     level_update_player_anim_0(al);
   else
-    level_update_player_anim_2_helper(al);
+    level_update_player_anim_2_helper;
 end;
 
 procedure level_update_player_club_power;
@@ -2825,7 +2825,7 @@ procedure level_update_player_anim_34(uint8_t al);
 begin
   if g_vars.player_runup_counter < 24 then
   begin
-    level_update_player_anim_2_helper(al);
+    level_update_player_anim_2_helper;
   end;
   else
   begin
