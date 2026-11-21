@@ -2382,22 +2382,20 @@ begin
   g_vars.objects_tbl[1].x_velocity := x_vel;
 end;
 
-procedure level_update_player_hdir_x_velocity(int x_vel);
+procedure level_update_player_hdir_x_velocity(x_vel: Integer);
+var
+  f, dx: int16_t;
 begin
-  int16_t f := 0;
+  f := 0;
   if g_vars.input.key_hdir then
-  begin
     f := g_vars.objects_tbl[1].data.p.hdir shl 4;
-  end;
   f := f shr g_vars.objects_tbl[1].x_friction;
-  const int16_t dx := g_vars.objects_tbl[1].x_velocity + f;
+  dx := g_vars.objects_tbl[1].x_velocity + f;
   if dx < x_vel then
   begin
     x_vel := -x_vel;
     if dx > x_vel then
-    begin
       x_vel := dx;
-    end;
   end;
   g_vars.objects_tbl[1].x_velocity := x_vel;
 end;
