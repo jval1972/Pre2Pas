@@ -68,7 +68,7 @@ type
 
   { struct club_anim_t }
   club_anim_t = packed record
-    anim: uint8_p; { uint16_t[4] : player spr, club spr, x, y }
+    anim: uint8_pa; { uint16_t[4] : player spr, club spr, x, y }
     a: uint8_t;
     power: uint8_t; { damage }
     c: uint8_t;
@@ -79,7 +79,7 @@ type
   player_t = packed record
     hdir: int16_t;          { left:-1 right:1 }
     current_anim_num: uint8_t;
-    anim: uint8_p;
+    anim: uint8_pa;
     y_velocity: int16_t;
     special_anim_num: uint8_t;    { idle, exhausted }
   end;
@@ -87,7 +87,7 @@ type
 
   { struct club_projectile_t }
   club_projectile_t = packed record
-    anim: uint8_p;
+    anim: uint8_pa;
     y_velocity: int16_t;
   end;
   club_projectile_p = ^club_projectile_t;
@@ -98,7 +98,7 @@ type
     ref: Pointer;
     x_velocity: int16_t;
     y_velocity: int16_t;
-    anim: uint8_p;
+    anim: uint8_pa;
     state: uint8_t;
     energy: int8_t;
     hit_jump_counter: uint8_t;
@@ -133,6 +133,8 @@ type
     hit_counter: uint8_t;
   end;
   object_p = ^object_t;
+  object_a = array[0..$FFFF] of object_t;
+  object_pa = ^object_a;
 
   { struct boss_level5_leaf_t }
   boss_level5_leaf_t = packed record
@@ -254,7 +256,7 @@ type
     tile_attr2_flags: uint8_t; { current tilemap tile types (eg. front) }
 
     level_animated_tiles_counter: uint8_t; { animated tiles update counter }
-    level_animated_tiles_current_tbl: uint8_p; { pointer to current tile_tbl }
+    level_animated_tiles_current_tbl: uint8_pa; { pointer to current tile_tbl }
     tile_tbl1: packed array[0..255] of uint8_t; { animated tile state 1 }
     tile_tbl2: packed array[0..255] of uint8_t; { animated tile state 2 }
     tile_tbl3: packed array[0..255] of uint8_t; { animated tile state 3 }
@@ -325,7 +327,7 @@ type
     snow: packed record
       value: uint16_t; { wind }
       counter: uint16_t;
-      pattern: uint16_p;
+      pattern: uint16_pa;
       random_tbl: packed array[0..255] of uint16_t;
     end;
     light: packed record

@@ -23,10 +23,42 @@ procedure video_copy_background;
 
 procedure video_convert_tiles(const data: uint8_pa; const len: Integer);
 
+procedure video_draw_tile(src: uint8_pa; x_offset, y_offset: Integer);
+
+procedure video_transition_open;
+
+procedure video_transition_close;
+
+procedure video_load_sprites;
+
+procedure video_draw_panel(const src: uint8_pa);
+
+procedure video_draw_panel_number(const offset: Integer; const num: Integer);
+
+procedure video_draw_sprite(const num, x, y: Integer; const flag: Integer);
+
+procedure video_draw_string2(offset: Integer; const s: string);
+
+procedure video_draw_number(const offset: Integer; const num: Integer);
+
+procedure video_draw_character_spr(const offset: Integer; const chr: uint8_t);
+
+procedure video_set_sprite_pos_flags(const flags: Integer);
+
+procedure video_put_pixel(const x, y: Integer; const color: uint8_t);
+
+procedure video_load_front_tiles;
+
 implementation
 
 uses
-  util, io, game, gamedefs, resources, staticres, sys_h;
+  util,
+  io,
+  game,
+  gamedefs,
+  resources,
+  staticres,
+  sys_h;
 
 var
   _spr_pos_flags: Integer;

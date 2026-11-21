@@ -27,12 +27,12 @@ type
 
   level_column_t = packed record
     tilemap_pos: uint16_t;
-    W      : uint8_t;
-    H      : uint8_t;
+    w: uint8_t;
+    h: uint8_t;
     trigger_pos: uint16_t;
     tiles_offset_buf: uint16_t;
     y_target: uint8_t;
-    unk9   : uint8_t;
+    unk9: uint8_t;
   end;
   level_column_p = ^level_column_t;
 
@@ -65,8 +65,8 @@ type
 
   level_platform_other_t = packed record
     max_velocity: int8_t;
-    unk9 : uint8_t;
-    unkA : uint16_t;
+    unk9: uint8_t;
+    unkA: uint16_t;
     counter: uint16_t;
     velocity: int8_t;
   end;

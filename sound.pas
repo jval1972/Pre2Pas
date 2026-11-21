@@ -13,7 +13,12 @@ procedure play_music(num: Integer);
 implementation
 
 uses
-  SysUtils, game, resource, mixer, util;
+  basetypes,
+  io,
+  game,
+  resources,
+//  mixer,
+  util;
 
 const
   sound_sizes_tbl: array[0..MAX_SOUNDS - 1] of Word = (
@@ -70,7 +75,7 @@ var
   sample_size: Integer;
 begin
   Assert(num < MAX_SOUNDS);
-  print_debug(DBG_SOUND, Format('play_sound %d', [num]));
+  print_debug(DBG_SOUND, 'play_sound %d', [num]);
   if g_res.samples = nil then
   begin
     { no SAMPLE. file with demo }
@@ -78,17 +83,16 @@ begin
   end;
   sample_offset := sound_offsets_tbl[num];
   sample_size := sound_sizes_tbl[num];
-  print_debug(DBG_SOUND, Format('sample num %d offset 0x%x size %d',
-    [num, sample_offset, sample_size]));
+  print_debug(DBG_SOUND, 'sample num %d offset 0x%x size %d', [num, sample_offset, sample_size]);
   if sample_size = 0 then
     Exit;
-  g_mix.play_sound(g_res.samples + sample_offset, sample_size, 8000, 0);
+//  g_mix.play_sound(g_res.samples + sample_offset, sample_size, 8000, 0);
 end;
 
 procedure play_music(num: Integer);
 var
   filename: string;
-  data: PByte;
+  data: uint8_pa;
 begin
   if g_res.dos_demo then
   begin
@@ -100,11 +104,11 @@ begin
   filename := trk_names_tbl[num];
   if filename <> '' then
   begin
-    print_debug(DBG_SOUND, Format('play_music ''%s''', [filename]));
+    print_debug(DBG_SOUND, 'play_music ''%s''', [filename]);
     data := load_file(filename);
     if data <> nil then
     begin
-      g_mix.play_music(data, g_uncompressed_size);
+//      g_mix.play_music(data, g_uncompressed_size);
       FreeMem(data);
       _music_num := num;
     end;

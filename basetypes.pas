@@ -37,7 +37,8 @@ type
   CPOINTER = LongWord;
 
 const
-  UCHAR_MAX = 255;  
+  UCHAR_MAX = 255;
+  USHRT_MAX = 65535;
 
 implementation
 

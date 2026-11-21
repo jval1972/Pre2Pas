@@ -7,7 +7,11 @@ interface
   other C files are provided as stubs (see conversion notes). }
 
 uses
-  SysUtils, DateUtils, basetypes, gamedefs, sys_h;
+  SysUtils,
+  DateUtils,
+  basetypes,
+  gamedefs,
+  sys_h;
 
 var
   { extern struct options_t g_options; (defined outside this file) }
@@ -35,12 +39,36 @@ function TILEMAP_SCREEN_W: Integer;
 
 function TILEMAP_SCREEN_H: Integer;
 
+procedure random_reset;
+
 function random_get_number: uint8_t;
+
+function random_get_number2: uint16_t;
+
+function random_get_number3(x: uint16_t): uint16_t;
+
+function timer_get_counter: LongWord;
+
+procedure input_check_ctrl_alt_w;
+
+procedure do_theend_screen;
+
+procedure input_check_ctrl_alt_e;
+
+procedure do_gameover_screen;
+
+procedure update_input;
 
 implementation
 
 uses
-  resources, staticres, util, screen, io, level;
+  resources,
+  staticres,
+  util,
+  screen,
+  io,
+  level,
+  sound;
 
 { C macro: GAME_SCREEN_W / GAME_SCREEN_H }
 function GAME_SCREEN_W: Integer;

@@ -3,12 +3,26 @@ unit monsters;
 interface
 
 uses
-  basetypes, gamedefs, game, resources, util;
+  basetypes,
+  gamedefs,
+  game,
+  resources,
+  util;
+
+procedure monster_change_prev_anim(const obj: object_p);
+
+procedure monster_change_next_anim(const obj: object_p);
+
+procedure monster_func1(const monster_type: Integer; const obj: object_p);
+
+function monster_func2(const monster_type: integer; const m: level_monster_p): Boolean;
 
 implementation
 
 uses
-  io, staticres, level;
+  io,
+  staticres,
+  level;
 
 procedure monster_reset(const obj: object_p; const m: level_monster_p);
 begin
@@ -59,23 +73,27 @@ end;
 
 procedure monster_change_next_anim(const obj: object_p);
 var
-  p: uint8_p;
+  p: uint8_pa;
 begin
   p := obj.data.m.anim;
-  while int16_t(READ_LE_UINT16(p)) >= 0 do
-    Inc(p, 2);
-  Inc(p, 2);
+  while int16_t(READ_LE_UINT16(@p[0])) >= 0 do
+    p := @p[2];
+  p := @p[2];
   obj.data.m.anim := p;
 end;
 
 procedure monster_change_prev_anim(const obj: object_p);
 var
-  p: uint8_p;
+  p: uint8_pa;
+  offs: Integer;
 begin
+  offs := -2;
+
   p := obj.data.m.anim;
   repeat
-    Dec(p, 2);
-  until int16_t(READ_LE_UINT16(p)) < 0;
+    p := @p[offs];
+  until int16_t(READ_LE_UINT16(@p[0])) < 0;
+
   obj.data.m.anim := p;
 end;
 
