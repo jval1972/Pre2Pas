@@ -1314,18 +1314,18 @@ procedure level_update_object_anim(anim: uint8_pa);
 var
   num: int16_t;
 begin
-  num := READ_LE_UINT16(anim);
+  num := READ_LE_UINT16(@anim[0]);
   if num < 0 then
   begin
-    Inc(anim, num);
-    num := READ_LE_UINT16(anim);
+    anim := @anim[num];
+    num := READ_LE_UINT16(@anim[0]);
   end;
   g_vars.player_current_anim_type := num shr 8;
   g_vars.objects_tbl[1].spr_num := num and $1FFF;
   if g_vars.objects_tbl[1].data.p.hdir < 0 then
     g_vars.objects_tbl[1].spr_num := g_vars.objects_tbl[1].spr_num or $8000;
-  Inc(anim, 2);
-  g_vars.objects_tbl[1].data.p.anim := anim;
+  anim := @anim[2];
+  g_vars.objects_tbl[1].data.p.anim := @anim[0];
 end;
 
 procedure level_update_objects_hit_animation;
