@@ -2814,11 +2814,13 @@ begin
   level_update_player_club_power;
 end;
 
-procedure level_update_player_anim_8(uint8_t al);
+procedure level_update_player_anim_8(const al: uint8_t);
+var
+  p: uint8_pa;
 begin
   level_update_screen_x_velocity;
   level_update_player_x_velocity;
-  const uint8_t *p := level_update_player_anim2_num(al, al * 2);
+  p := level_update_player_anim2_num(al, al * 2);
   level_update_object_anim(p);
 end;
 
