@@ -166,41 +166,41 @@ begin
     monster_update_y_velocity(obj, m);
 end;
 
-procedure monster_func1_type2(struct object_t *obj);
+procedure monster_func1_type2(const obj: object_p);
+var
+  state: uint8_t;
+  m: level_monster_p;
+  dy: Integer;
 begin
   monster_func1_helper(obj, obj.x_pos, obj.y_pos);
-  struct level_monster_t *m := obj.data.m.ref;
-  const uint8_t state := obj.data.m.state;
+  m := obj.data.m.ref;
+  state := obj.data.m.state;
   if state < 2 then
   begin
     monster_add_orb(m, 0, obj.y_pos - m.y_pos);
     if state = 0 then
     begin
       obj.data.m.y_velocity := m.type2.unkE shl 4;
-      const int dy := obj.y_pos - m.y_pos;
+      dy := obj.y_pos - m.y_pos;
       if m.type2.y_range >= dy then
-      begin
-        exit;
-      end;
+        Exit;
+
       obj.data.m.state := 1;
       monster_change_next_anim(obj);
-  end
-  else if state = 1 then
-  begin
-    obj.data.m.y_velocity := -(m.type2.unkE shl 4);
-      const int dy := obj.y_pos - m.y_pos;
+    end
+    else if state = 1 then
+    begin
+      obj.data.m.y_velocity := -(m.type2.unkE shl 4);
+      dy := obj.y_pos - m.y_pos;
       if dy >= 0 then
-      begin
-        exit;
-      end;
+        Exit;
+
       obj.data.m.state := 0;
       monster_change_prev_anim(obj);
     end;
   end
   else if state = $FF then
-  begin
     monster_update_y_velocity(obj, m);
-  end;
 end;
 
 procedure monster_func1_type3(struct object_t *obj);
