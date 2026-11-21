@@ -2402,14 +2402,10 @@ end;
 
 procedure level_update_screen_x_velocity;
 begin
-  if ((g_options.cheats) and (CHEATS_NO_WIND) = 0) then
-  begin
-    g_vars.objects_tbl[1].x_velocity -:= g_vars.snow.value shr 3;
-  end;
+  if g_options.cheats and CHEATS_NO_WIND = 0 then
+    g_vars.objects_tbl[1].x_velocity := g_vars.objects_tbl[1].x_velocity - g_vars.snow.value shr 3;
   if g_vars.objects_tbl[1].x_velocity < -96 then
-  begin
     g_vars.objects_tbl[1].x_velocity := -96;
-  end;
 end;
 
 procedure level_update_player_y_velocity(int y_vel);
