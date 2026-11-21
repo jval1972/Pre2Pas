@@ -3722,53 +3722,51 @@ begin
 end;
 
 procedure level_update_columns;
+var
+  player_pos: uint16_t;
+  i, x, y: Integer;
+  column: level_column_p;
+  lpos, offset: uint16_t;
 begin
-  const uint16_t player_pos := level_get_player_tile_pos;
+  player_pos := level_get_player_tile_pos;
   for i := 0 to MAX_LEVEL_COLUMNS - 1 do
   begin
-    struct level_column_t *column := @g_res.level.columns_tbl[i];
-    uint16_t pos := column.trigger_pos;
-    if pos = $FFFF then
+    column := @g_res.level.columns_tbl[i];
+    lpos := column.trigger_pos;
+    if lpos = $FFFF then
+      Continue;
+
+    if lpos <> $FFFE then
     begin
-      continue;
-    end;
-    if pos <> $FFFE then
-    begin
-      const int x := -(pos - player_pos);
+      x := -(lpos - player_pos);
       if x <= 8 then
       begin
         column.trigger_pos := $FFFE;
         g_vars.shake_screen_counter := 7;
       end;
-      continue;
+      Continue;
     end;
+
     g_vars.shake_screen_counter := 7;
-    if ((g_vars.level_draw_counter) and (3) <> 0) then
-    begin
-      continue;
-    end;
+    if g_vars.level_draw_counter and 3 <> 0 then
+      Continue;
+
     (* scroll the column up *)
-    pos := column.tilemap_pos - $100;
+    lpos := column.tilemap_pos - $100;
     for y := 0 to column.h - 1 do
     begin
       for x := 0 to column.w - 1 do
-      begin
-        g_res.leveldat[pos + x] := g_res.leveldat[pos + $100 + x];
-      end;
-      pos := pos + $100;
+        g_res.leveldat[lpos + x] := g_res.leveldat[lpos + $100 + x];
+      lpos := lpos + $100;
     end;
     column.tilemap_pos := column.tilemap_pos - $100;
-    const uint16_t offset := column.tiles_offset_buf;
+    offset := column.tiles_offset_buf;
     for x := 0 to column.w - 1 do
-    begin
-      g_res.leveldat[pos + x] := g_vars.columns_tiles_buf[offset + x];
-    end;
+      g_res.leveldat[lpos + x] := g_vars.columns_tiles_buf[offset + x];
     column.tiles_offset_buf := column.tiles_offset_buf - column.w;
     Dec(column.y_target); 
     if column.y_target = 0 then
-    begin
       column.trigger_pos := $FFFF;
-    end;
   end;
 end;
 
