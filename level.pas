@@ -1310,7 +1310,7 @@ begin
   Result :=  nil;
 end;
 
-procedure level_update_object_anim(anim: uint8_p);
+procedure level_update_object_anim(anim: uint8_pa);
 var
   num: int16_t;
 begin
