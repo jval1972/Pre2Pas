@@ -3193,314 +3193,302 @@ begin
 end;
 
 procedure level_update_player_collision;
+const
+  data: packed array[0..5] of uint16_t = (
+    $FF46, $E0, $E1, $12D, $12E, $12F
+  );
+var
+  obj_player, obj: object_p;
+  i, j: Integer;
+  m: level_monster_p;
+  num: Integer;
+  delta: Integer;
+  item: level_item_p;
+  idx, x: Integer;
+  energy: uint8_t;
 begin
-  struct object_t *obj_player := @g_vars.objects_tbl[1];
+  obj_player := @g_vars.objects_tbl[1];
   (* monsters *)
   if g_vars.objects_tbl[1].hit_counter = 0 then
   begin
     for i := 0 to MONSTERS_COUNT - 1 do
     begin
-      struct object_t *obj := @g_vars.objects_tbl[11 + i];
-      if (obj.spr_num = $FFFF) or ((obj.spr_num) and ($2000) = 0) then
-      begin
-        continue;
-      end;
-      struct level_monster_t *m := obj.data.m.ref;
-      if (m.flags) and ($10) then
-      begin
-        continue;
-      end;
+      obj := @g_vars.objects_tbl[11 + i];
+      if (obj.spr_num = $FFFF) or (obj.spr_num and $2000 = 0) then
+        Continue;
+
+      m := obj.data.m.ref;
+      if m.flags and $10 <> 0 then
+        Continue;
+
       if obj.data.m.state = $FF then
-      begin
-        continue;
-      end;
-      if (g_options.cheats) and (CHEATS_NO_HIT) then
-      begin
-        continue;
-      end;
-      if (not level_objects_collide(obj_player, obj)) then
-      begin
-        continue;
-      end;
+        Continue;
+
+      if g_options.cheats and CHEATS_NO_HIT <> 0 then
+        Continue;
+
+      if not level_objects_collide(obj_player, obj) then
+        Continue;
+
       if g_vars.player_hit_monster_counter <> 0 then
       begin
-        level_monster_die(obj, m,) and (g_vars.objects_tbl[1]);
-        continue;
+        level_monster_die(obj, m,@g_vars.objects_tbl[1]);
+        Continue;
       end;
-      if (not g_vars.player_jump_monster_flag) or (g_vars.objects_tbl[1].data.p.y_velocity < 0) then
+
+      if (g_vars.player_jump_monster_flag = 0) or (g_vars.objects_tbl[1].data.p.y_velocity < 0) then
       begin
         play_sound(9);
-        m.flags &:=  not 1;
+        m.flags := m.flags and not 1;
         g_vars.objects_tbl[1].hit_counter := 44;
         g_vars.player_anim_0x40_flag := 0;
         g_vars.objects_tbl[1].data.p.y_velocity := -128;
         g_vars.objects_tbl[1].x_velocity := -(g_vars.objects_tbl[1].x_velocity shl 2);
         g_vars.player_gravity_flag := 0;
         if g_vars.player_flying_flag then
+          g_vars.player_flying_flag := false
+        else
         begin
-          g_vars.player_flying_flag := false;
-        end;
-  else
-  begin
-    if ((g_options.cheats) and (CHEATS_UNLIMITED_ENERGY) = 0) then
+          if g_options.cheats and CHEATS_UNLIMITED_ENERGY = 0 then
           begin
             Dec(g_vars.player_energy);  
             if g_vars.player_energy < 0 then
-            begin
               level_player_die;
-            end;
           end;
         end;
-        exit;
+        Exit;
       end;
       if not g_vars.player_gravity_flag then
       begin
         (* jumping on a monster *)
         play_sound(3);
-  num := obj.data.m.hit_jump_counter shr 2: Integer;
+        num := obj.data.m.hit_jump_counter shr 2;
         if num <> 11 then
         begin
           obj.data.m.hit_jump_counter := obj.data.m.hit_jump_counter + 4;
-          Inc(num); 
-          if ((num) and (1) = 0) then
-          begin
-            
-const
-  data: array[0..1] of uint16_t = (
-    level_add_object75_score(obj_player, (int16_t)data[num shr 1]);
-  );
-end;
-        g_vars.objects_tbl[1].data.p.y_velocity := (g_options.jump_button ? g_vars.input.key_jump : g_vars.input.key_up) ? -224 : -64;
+          Inc(num);
+          if num and 1 = 0 then
+            level_add_object75_score(obj_player, int16_t(data[num shr 1]));
+        end;
+        
+        if g_options.jump_button then
+        begin
+          if g_vars.input.key_jump <> 0 then
+            g_vars.objects_tbl[1].data.p.y_velocity := -224;
+        end
+        else
+        begin
+          if g_vars.input.key_up <> 0 then
+            g_vars.objects_tbl[1].data.p.y_velocity := -64;
+        end
+
         g_vars.player_jumping_counter := 0;
         g_vars.objects_tbl[1].y_pos := g_vars.objects_tbl[1].y_pos - g_vars.monster.collide_y_dist;
-  end
-  else if g_vars.objects_tbl[1].data.p.y_velocity <= 32 then
-  begin
-    g_vars.objects_tbl[1].data.p.y_velocity := -96;
+      end
+      else if g_vars.objects_tbl[1].data.p.y_velocity <= 32 then
+      begin
+        g_vars.objects_tbl[1].data.p.y_velocity := -96;
         g_vars.player_jumping_counter := 0;
         g_vars.objects_tbl[1].y_pos := g_vars.objects_tbl[1].y_pos - g_vars.monster.collide_y_dist;
-      end;
-  else
-  begin
-    num := (obj.data.m.hit_jump_counter)) and (3: Integer;
+      end
+      else
+      begin
+        num := obj.data.m.hit_jump_counter and 3;
         level_add_object75_score(obj_player, 82 + (num shl 1));
         obj.spr_num := obj.spr_num or $4000;
         if num = 2 then
         begin
           obj.data.m.state := $FF;
           level_monster_update_anim(obj);
-          m.flags &:=  not 8;
+          m.flags := m.flags and not 8;
           obj.data.m.y_velocity := -200;
-          int delta := abs(g_vars.objects_tbl[1].data.p.y_velocity);
+          delta := abs(g_vars.objects_tbl[1].data.p.y_velocity);
           if obj.x_pos <= g_vars.objects_tbl[1].x_pos then
-          begin
             delta := -delta;
-          end;
           obj.data.m.x_velocity := delta * 3;
-        end;
-  else
-  begin
-    Inc(obj.data.m.hit_jump_counter); 
+        end
+        else
+        begin
+          Inc(obj.data.m.hit_jump_counter);
           g_vars.objects_tbl[1].data.p.y_velocity := -96;
           g_vars.player_jumping_counter := 0;
           g_vars.objects_tbl[1].y_pos := g_vars.objects_tbl[1].y_pos - g_vars.monster.collide_y_dist;
         end;
       end;
-      exit;
+      Exit;
     end;
   end;
   (* bonuses *)
   for i := 0 to 51 {52 - 1} do
   begin
-    struct object_t *obj := @g_vars.objects_tbl[23 + i];
-    if (obj.spr_num = $FFFF) or ((obj.spr_num) and ($2000) = 0) then
-    begin
-      continue;
-    end;
+    obj := @g_vars.objects_tbl[23 + i];
+    if (obj.spr_num = $FFFF) or (obj.spr_num and $2000 = 0) then
+      Continue;
+
     if obj.data.t.counter > 188 then
-    begin
-      continue;
-    end;
-    if (not level_objects_collide(obj, obj_player)) then
-    begin
-      continue;
-    end;
+      Continue;
+
+    if not level_objects_collide(obj, obj_player) then
+      Continue;
+
     g_vars.current_bonus.spr_num := obj.spr_num;
-    const int num := (obj.spr_num) and ($1FFF) - 53;
+    num := (obj.spr_num and $1FFF) - 53;
     obj.spr_num := $FFFF;
-    if (num = 226) then (* end of level semaphore *)
+    if num = 226 then (* end of level semaphore *)
     begin
       if g_vars.level_num = 2 then
-      begin
-        g_vars.level_num := 12;
-  end
-  else if g_vars.level_num = 13 then
-  begin
-    g_vars.level_num := 2;
-  end
-  else if g_vars.level_num = 6 then
-  begin
-    g_vars.level_num := 14;
-  end
-  else if g_vars.level_num = 15 then
-  begin
-    g_vars.level_num := 6;
-  end;
+        g_vars.level_num := 12
+      else if g_vars.level_num = 13 then
+        g_vars.level_num := 2
+      else if g_vars.level_num = 6 then
+        g_vars.level_num := 14
+      else if g_vars.level_num = 15 then
+        g_vars.level_num := 6
       g_vars.level_completed_flag := 1;
-      exit;
-  end
-  else if num = 258 then
-  begin
-    g_vars.level_completed_flag := $FF; (* game completed *)
-      exit;
-  end
-  else if (num = 228)   (* checkpoint *) then
-  begin
-    g_vars.tilemap_start_x_pos := g_vars.objects_tbl[1].x_pos;
+      Exit;
+    end
+    else if num = 258 then
+    begin
+      g_vars.level_completed_flag := $FF; (* game completed *)
+      Exit;
+    end
+    else if num = 228 then  (* checkpoint *)
+    begin
+      g_vars.tilemap_start_x_pos := g_vars.objects_tbl[1].x_pos;
       g_vars.tilemap_start_y_pos := g_vars.objects_tbl[1].y_pos;
       for i := 0 to MAX_LEVEL_ITEMS - 1 do
       begin
-        struct level_item_t *item := @g_res.level.items_tbl[i];
+        item := @g_res.level.items_tbl[i];
         if item.spr_num = 280 then
-        begin
-          Inc(item.spr_num);  
-        end;
+          Inc(item.spr_num);
       end;
-      struct level_item_t *item := obj.data.t.ref;
-      if item then
+      item := obj.data.t.ref;
+      if item <> nil then
       begin
-        assert(item >= @g_res.level.items_tbl[0]) and (item <) and (g_res.level.items_tbl[MAX_LEVEL_ITEMS]);
+        assert((CPOINTER(item) >= CPOINTER(@g_res.level.items_tbl[0])) and (CPOINTER(item) < CPOINTER(@g_res.level.items_tbl[MAX_LEVEL_ITEMS])));
         item.spr_num := item.spr_num - 1;
       end;
-  end
-  else if num = 174 then
-  begin
-    Inc(g_vars.player_lifes); 
+    end
+    else if num = 174 then
+    begin
+      Inc(g_vars.player_lifes);
       play_sound(4);
       level_add_object75_score(@g_vars.objects_tbl[1], 227);
       level_clear_item(obj);
-  end
-  else if num = 13 then
-  begin
-    play_sound(8);
+    end
+    else if num = 13 then
+    begin
+      play_sound(8);
       g_vars.player_club_type := 0;
       level_clear_item(obj);
-  end
-  else if num = 182 then
-  begin
-    play_sound(8);
+    end
+    else if num = 182 then
+    begin
+      play_sound(8);
       g_vars.player_club_type := 1;
       level_clear_item(obj);
-  end
-  else if num = 44 then
-  begin
-    play_sound(8);
+    end
+    else if num = 44 then
+    begin
+      play_sound(8);
       g_vars.player_club_type := 2;
       level_clear_item(obj);
-  end
-  else if num = 224 then
-  begin
-    play_sound(8);
+    end
+    else if num = 224 then
+    begin
+      play_sound(8);
       g_vars.player_club_type := 3;
       level_clear_item(obj);
-  end
-  else if num <= 20 then
-  begin
-    play_sound(8);
+    end
+    else if num <= 20 then
+    begin
+      play_sound(8);
       level_clear_item(obj);
-      Inc(g_vars.bonus_energy_counter); 
+      Inc(g_vars.bonus_energy_counter);
       if g_vars.bonus_energy_counter >= 6 then
       begin
         if g_vars.player_energy <> 3 then
         begin
-          Inc(g_vars.player_energy);  
+          Inc(g_vars.player_energy);
           g_vars.bonus_energy_counter := 0;
           level_add_object75_score(obj, 226);
         end;
       end;
-  end
-  else if num <= 44 then
-  begin
-    play_sound(8);
-      const int index := num - 39;
-      if (index >= 0) and (index <= 4) then
+    end
+    else if num <= 44 then
+    begin
+      play_sound(8);
+      idx := num - 39;
+      if (idx >= 0) and (idx <= 4) then
       begin
-        g_vars.player_bonus_letters_mask := g_vars.player_bonus_letters_mask or (1 shl index);
+        g_vars.player_bonus_letters_mask := g_vars.player_bonus_letters_mask or (1 shl idx);
         level_clear_item(obj);
       end;
-  end
-  else if num <= 50 then
-  begin
-    play_sound(8);
-      g_vars.player_utensils_mask |:= 1 shl (num - 45);
-      if (num = 46) then (* lighter *)
+    end
+    else if num <= 50 then
+    begin
+      play_sound(8);
+      g_vars.player_utensils_mask := g_vars.player_utensils_mask or (1 shl (num - 45));
+      if num = 46 then (* lighter *)
       begin
         for j := 0 to MAX_LEVEL_ITEMS - 1 do
         begin
-          struct level_item_t *item := @g_res.level.items_tbl[j];
-          if (item.spr_num = 278) then (* end of level semaphore *)
-          begin
-            Inc(item.spr_num);  
-          end;
+          item := @g_res.level.items_tbl[j];
+          if item.spr_num = 278 then (* end of level semaphore *)
+            Inc(item.spr_num);
         end;
       end;
       level_clear_item(obj);
-  end
-  else if (num <= 64)   (* food *) then
-  begin
-    play_sound(4);
+    end
+    else if num <= 64 then  (* food *)
+    begin
+      play_sound(4);
       if obj.data.t.y_velocity >= 128 then
       begin
         obj.data.t.y_velocity := -obj.data.t.y_velocity;
-  x := 32: Integer;
-        if ((random_get_number) and (1) <> 0) then
+        x := 32;
+        if random_get_number and 1 <> 0 then
         begin
           x := -x;
           g_vars.shake_screen_counter := 7;
         end;
         obj.x_velocity := x;
         obj.spr_num := g_vars.current_bonus.spr_num;
-      end;
-  else
-  begin
-    const int index := num - 57;
-        Inc(g_vars.level_items_count_tbl[index]); 
-        Inc(g_vars.level_items_total_count);  
-        level_add_object75_score(obj, score_spr_lut[index] + 74);
+      end
+      else
+      begin
+        idx := num - 57;
+        Inc(g_vars.level_items_count_tbl[idx]);
+        Inc(g_vars.level_items_total_count);
+        level_add_object75_score(obj, score_spr_lut[idx] + 74);
         if obj.data.t.ref then
-        begin
-          Inc(g_vars.level_complete_bonuses_count); 
-        end;
+          Inc(g_vars.level_complete_bonuses_count);
       end;
-  end
-  else if num <= 74 then
-  begin
-    play_sound(8);
+    end
+    else if num <= 74 then
+    begin
+      play_sound(8);
       if not g_vars.player_flying_flag then
       begin
         g_vars.player_flying_flag := true;
         g_vars.objects_tbl[1].data.p.current_anim_num := $FF;
         level_clear_item(obj);
       end;
-  end
-  else if num <= 166 then
-  begin
-    play_sound(8);
-      if (num = 145) then (* tap *)
-      begin
+    end
+    else if num <= 166 then
+    begin
+      play_sound(8);
+      if num = 145 then (* tap *)
         for i := 0 to 19 {20 - 1} do
-        begin
           g_vars.fly_tbl[i].x_pos := _undefined;
-        end;
-      end;
-      const int index := num - 57;
-      Inc(g_vars.level_items_count_tbl[index]); 
-      Inc(g_vars.level_items_total_count);  
-      level_add_object75_score(obj, score_spr_lut[index] + 74);
-  end
-  else if (num = 167) or (num = 168) then
-  begin
-    play_sound(1);
+      idx := num - 57;
+      Inc(g_vars.level_items_count_tbl[idx]);
+      Inc(g_vars.level_items_total_count);
+      level_add_object75_score(obj, score_spr_lut[idx] + 74);
+    end
+    else if (num = 167) or (num = 168) then
+    begin
+      play_sound(1);
       g_vars.objects_tbl[1].hit_counter := 44;
       g_vars.objects_tbl[1].data.p.special_anim_num := 0;
       g_vars.objects_tbl[1].data.p.current_anim_num := 8;
@@ -3508,60 +3496,54 @@ end;
       g_vars.shake_screen_counter := 7;
       level_clear_item(obj);
       level_add_object75_score(obj, 228);
-  end
-  else if num = 173 then
-  begin
-    play_sound(4);
+    end
+    else if num = 173 then
+    begin
+      play_sound(4);
       if g_vars.player_energy < 3 then
       begin
-        Inc(g_vars.player_energy);  
+        Inc(g_vars.player_energy);
         level_clear_item(obj);
       end;
-  end
-  else if num = 169 then
-  begin
-    play_sound(0);
+    end
+    else if num = 169 then
+    begin
+      play_sound(0);
       for i := 0 to MONSTERS_COUNT - 1 do
       begin
-        struct object_t *obj := @g_vars.objects_tbl[11 + i];
+        obj := @g_vars.objects_tbl[11 + i];
         if obj.spr_num = $FFFF then
-        begin
-          continue;
-        end;
-        struct level_monster_t *m := obj.data.m.ref;
-        if (m.flags) and ($10) then
-        begin
-          continue;
-        end;
-        if ((obj.spr_num) and ($2000) = 0) then
-        begin
-          continue;
-        end;
+          Continue;
+
+        m := obj.data.m.ref;
+        if m.flags and $10 <> 0 then
+          Continue;
+
+        if obj.spr_num and $2000 = 0 then
+          Continue;
+
         level_monster_die(obj, m, obj_player);
       end;
       g_vars.shake_screen_counter := 9;
       level_clear_item(obj);
       level_add_object75_score(obj, 230);
-  end
-  else if (num = 170)   (* bomb *) then
-  begin
-    play_sound(0);
+    end
+    else if num = 170 then  (* bomb *)
+    begin
+      play_sound(0);
       for i := 0 to MONSTERS_COUNT - 1 do
       begin
-        struct object_t *obj := @g_vars.objects_tbl[11 + i];
+        obj := @g_vars.objects_tbl[11 + i];
         if obj.spr_num = $FFFF then
-        begin
-          continue;
-        end;
-        struct level_monster_t *m := obj.data.m.ref;
-        if (m.flags) and ($10) then
-        begin
-          continue;
-        end;
-        if ((obj.spr_num) and ($2000) = 0) then
-        begin
-          continue;
-        end;
+          Continue;
+
+        m := obj.data.m.ref;
+        if m.flags and $10 <> 0 then
+          Continue;
+
+        if obj.spr_num and $2000 = 0 then
+          Continue;
+
         g_vars.current_bonus.x_pos := obj.x_pos;
         g_vars.current_bonus.y_pos := obj.y_pos;
         obj.data.m.state := $FF;
@@ -3569,10 +3551,10 @@ end;
         level_add_bonuses_4x;
       end;
       level_clear_item(obj);
-  end
-  else if (num = 181)   (* light off *) then
-  begin
-    if g_vars.light.state <> 1 then
+    end
+    else if num = 181 then (* light off *)
+    begin
+      if g_vars.light.state <> 1 then
       begin
         play_sound(1);
         g_vars.light.palette_flag2 := 0;
@@ -3581,10 +3563,10 @@ end;
         g_vars.light.state := 1;
       end;
       level_clear_item(obj);
-  end
-  else if (num = 180)   (* light on *) then
-  begin
-    if g_vars.light.state <> 0 then
+    end
+    else if num = 180 then (* light on *) 
+    begin
+      if g_vars.light.state <> 0 then
       begin
         g_vars.light.palette_flag1 := 0;
         g_vars.light.palette_flag2 := 1;
@@ -3592,25 +3574,22 @@ end;
         g_vars.light.state := 0;
       end;
       level_clear_item(obj);
-  end
-  else if (num = 458) or (num = 459)   (* boss projectiles *) then
-  begin
-    if (g_options.cheats) and (CHEATS_UNLIMITED_ENERGY) then
-      begin
-        continue;
-      end;
+    end
+    else if (num = 458) or (num = 459) then (* boss projectiles *)
+    begin
+      if g_options.cheats and CHEATS_UNLIMITED_ENERGY <> 0 then
+        Continue;
+
       if g_vars.player_energy < 1 then
-      begin
         level_player_die;
-      end;
-  else
-  begin
-    play_sound(1);
+      else
+      begin
+        play_sound(1);
         g_vars.objects_tbl[1].hit_counter := 44;
         g_vars.objects_tbl[1].data.p.special_anim_num := 0;
         g_vars.objects_tbl[1].data.p.current_anim_num := 8;
-        Dec(g_vars.player_energy);  
-        const uint8_t energy := g_vars.player_energy;
+        Dec(g_vars.player_energy);
+        energy := g_vars.player_energy;
         g_vars.player_energy := 1;
         level_add_object23_bones;
         g_vars.player_energy := energy;
