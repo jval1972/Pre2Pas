@@ -4148,76 +4148,61 @@ begin
 end;
 
 procedure level_draw_flies;
+var
+  p: fly_p;
+  i, x_vel, y_vel: Integer;
+  x_pos, y_pos: Integer;
 begin
   for i := 0 to 19 {20 - 1} do
   begin
-    struct fly_t *p := @g_vars.fly_tbl[i];
+    p := @g_vars.fly_tbl[i];
     if p.x_pos = _undefined then
-    begin
-      continue;
-    end;
-    Dec(p.unk6);  
-    if (p.unk6) and ($80) then
-    begin
-      p.unk6 := (random_get_number2) and (7) + 3;
-    end;
-  x_vel := random_get_number and 15: Integer;
-    if (g_vars.objects_tbl[1].x_pos < (p.x_pos shr 3)) then
-    begin
+      Continue;
+
+    Dec(p.unk6);
+    if p.unk6 and $80 <> 0 then
+      p.unk6 := (random_get_number2 and 7) + 3;
+
+    x_vel := random_get_number and 15;
+    if g_vars.objects_tbl[1].x_pos < p.x_pos shr 3 then
       x_vel := -x_vel;
-    end;
-    if (p.unk7) and (7) then
-    begin
+
+    if p.unk7 and 7 <> 0 then
       x_vel := -x_vel;
-    end;
-  y_vel := random_get_number and 15: Integer;
-    if (g_vars.objects_tbl[1].y_pos < (p.y_pos shr 3)) then
-    begin
+
+    y_vel := random_get_number and 15;
+    if g_vars.objects_tbl[1].y_pos < p.y_pos shr 3 then
       y_vel := -y_vel;
-    end;
-    if (p.unk7) and (7) then
-    begin
+
+    if p.unk7 and 7 <> 0 then
       y_vel := -y_vel;
-    end;
+
     p.x_delta := random_get_number2 and 31;
     if x_vel < 0 then
-    begin
       p.x_delta := -p.x_delta;
-    end;
+
     if x_vel = 0 then
-    begin
-      p.y_delta := 2;
-    end;
-  else
-  begin
-    p.y_delta := MIN((abs(y_vel) shl 3) / abs(x_vel), 32);
-  end;
+      p.y_delta := 2
+    else
+      p.y_delta := MinI((abs(y_vel) shl 3) div abs(x_vel), 32);
+
     if y_vel < 0 then
-    begin
       p.y_delta := -p.y_delta;
-    end;
-    if (p.unk7) and (7) then
-    begin
-      Dec(p.unk7);  
-    end;
+
+    if p.unk7 and 7 <> 0 then
+      Dec(p.unk7);
+
     p.x_pos := p.x_pos + p.x_delta;
     p.y_pos := p.y_pos + p.y_delta;
-    if p.unk6 then
-    begin
-  end;
-  else
-  begin
-end;
-    const int x_pos := (p.x_pos shr 3) - ((g_vars.tilemap.x shl 4) + g_vars.tilemap.scroll_dx);
+
+    x_pos := (p.x_pos shr 3) - ((g_vars.tilemap.x shl 4) + g_vars.tilemap.scroll_dx);
     if (x_pos < 0) or (x_pos >= TILEMAP_SCREEN_W) then
-    begin
-      continue;
-    end;
-    const int y_pos := (p.y_pos shr 3) - ((g_vars.tilemap.y shl 4) + g_vars.tilemap.scroll_dy);
+      Continue;
+
+    y_pos := (p.y_pos shr 3) - ((g_vars.tilemap.y shl 4) + g_vars.tilemap.scroll_dy);
     if (y_pos < 0) or (y_pos >= TILEMAP_SCREEN_H) then
-    begin
-      continue;
-    end;
+      Continue;
+
     video_put_pixel(x_pos, y_pos, 15);
   end;
 end;
