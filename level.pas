@@ -2452,16 +2452,16 @@ begin
     g_vars.objects_tbl[1].spr_num := g_vars.objects_tbl[1].spr_num or $8000;
 end;
 
-static const uint8_t *level_update_player_anim1_num(uint8_t num, uint16_t anim)
+function level_update_player_anim1_num(const num: uint8_t; const anim: uint16_t): uint8_pa;
 begin
-  assert((anim) and (1) = 0);
+  assert(anim and 1 = 0);
   assert(anim = num * 2);
   if g_vars.objects_tbl[1].data.p.special_anim_num <> num then
   begin
     g_vars.objects_tbl[1].data.p.special_anim_num := num;
     g_vars.objects_tbl[1].data.p.anim := object_anim_tbl[anim / 2];
   end;
-  return g_vars.objects_tbl[1].data.p.anim;
+  Result := g_vars.objects_tbl[1].data.p.anim;
 end;
 
 static const uint8_t *level_update_player_anim2_num(uint8_t num, uint16_t anim)
