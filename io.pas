@@ -22,6 +22,8 @@ procedure print_warning(const msg: string; const args: array of const);
 
 procedure print_info(const msg: string; const args: array of const);
 
+function fmt(const msg: string; const args: array of const): string;
+
 const
   DBG_GAME = 1;
   DBG_FILEIO = 1 shl 1;
@@ -61,6 +63,11 @@ end;
 procedure print_info(const msg: string; const args: array of const);
 begin
   WriteLn(_std_err, Format(msg, args));
+end;
+
+function fmt(const msg: string; const args: array of const): string;
+begin
+  Result := Format(msg, args);
 end;
 
 initialization
