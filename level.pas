@@ -2840,82 +2840,69 @@ begin
 end;
 
 procedure level_update_player_decor;
+var
+  x_pos, y_pos:Integer;
+  spr_num, spr_h, dx: Integer;
+  player_xpos_diff, player_ypos_diff: Integer;
+  lpos: Integer;
 begin
-  const int y_pos := (g_vars.objects_tbl[1].y_pos shr 4) - 1;
-  const int spr_num := g_vars.objects_tbl[1].spr_num and $1FFF;
-  int spr_h := spr_size_tbl[spr_num * 2 + 1];
-  dx := 9: Integer;
+  y_pos := (g_vars.objects_tbl[1].y_pos shr 4) - 1;
+  spr_num := g_vars.objects_tbl[1].spr_num and $1FFF;
+  spr_h := spr_size_tbl[spr_num * 2 + 1];
+  dx := 9;
   if g_vars.objects_tbl[1].x_velocity < 0 then
-  begin
-    dx := -9;
-  end
+    dx := -9
   else if g_vars.objects_tbl[1].x_velocity = 0 then
-  begin
     dx := 0;
-  end;
-  const int x_pos := g_vars.objects_tbl[1].x_pos shr 4;
-  const int player_ypos_diff := abs((g_vars.objects_tbl[1].y_pos shr 4) - g_vars.tilemap.y);
-  if (player_ypos_diff > (TILEMAP_SCREEN_H / 16)) then
-  begin
-    level_update_tile_type_2(0);
-  end;
+  x_pos := g_vars.objects_tbl[1].x_pos shr 4;
+  player_ypos_diff := abs((g_vars.objects_tbl[1].y_pos shr 4) - g_vars.tilemap.y);
+  if player_ypos_diff > TILEMAP_SCREEN_H div 16 then
+    level_update_tile_type_2(0)
   else
   begin
-    const int player_xpos_diff := abs((g_vars.objects_tbl[1].x_pos shr 4) - g_vars.tilemap.x);
-    if (player_xpos_diff > (TILEMAP_SCREEN_W / 16)) then
-    begin
+    player_xpos_diff := abs((g_vars.objects_tbl[1].x_pos shr 4) - g_vars.tilemap.x);
+    if player_xpos_diff > TILEMAP_SCREEN_W div 16 then
+      level_update_tile_type_2(0)
+    else if (g_res.level.scrolling_mask and 4 <> 0) and (g_vars.objects_tbl[1].y_pos < g_vars.tilemap.y shl 4) then
+      level_update_tile_type_2(0)
+    else if (g_vars.objects_tbl[1].y_pos >= 0) and (g_vars.objects_tbl[1].y_pos > (g_vars.tilemap.h + 1) shl 4) then
       level_update_tile_type_2(0);
-  end
-  else if ((g_res.level.scrolling_mask) and (4) <> 0) and (g_vars.objects_tbl[1].y_pos < (g_vars.tilemap.y shl 4)) then
-  begin
-    level_update_tile_type_2(0);
-  end
-  else if (g_vars.objects_tbl[1].y_pos >= 0) and (g_vars.objects_tbl[1].y_pos > ((g_vars.tilemap.h + 1) shl 4)) then
-  begin
-    level_update_tile_type_2(0);
   end;
-end;
   g_vars.player_tile_flags := 0;
-  level_update_tile0((y_pos shl 8)) or (x_pos);
+  level_update_tile0((y_pos shl 8) or x_pos);
   if g_vars.player_tile_flags = 1 then
   begin
     if g_vars.level_force_x_scroll_flag <> 0 then
     begin
       level_player_reset;
       g_vars.player_jumping_counter := 0;
-    end;
-  else
-  begin
-    level_update_player_jump;
+    end
+    else
+    begin
+      level_update_player_jump;
       if g_vars.objects_tbl[1].data.p.y_velocity > 0 then
-      begin
-        Inc(g_vars.player_jumping_counter); 
-      end;
+        Inc(g_vars.player_jumping_counter);
     end;
-  end;
+  end
   else
-  begin
     g_vars.player_jumping_counter := 0;
-  end;
+
   if g_vars.objects_tbl[1].y_pos <= 0 then
-  begin
-    exit;
-  end;
-  int pos := (y_pos shl 8)) or (((dx + g_vars.objects_tbl[1].x_pos) shr 4);
+    Exit;
+
+  lpos := (y_pos shl 8) or ((dx + g_vars.objects_tbl[1].x_pos) shr 4);
   level_update_tile1(pos);
   while true do
   begin
-    pos := pos - $100;
-    if pos < 0 then
-    begin
-      break;
-    end;
+    lpos := lpos - $100;
+    if lpos < 0 then
+      Break;
+
     spr_h := spr_h - 16;
     if spr_h <= 0 then
-    begin
-      break;
-    end;
-    level_update_tile2(pos);
+      Break;
+
+    level_update_tile2(lpos);
   end;
 end;
 
