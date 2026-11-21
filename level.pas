@@ -2769,9 +2769,7 @@ end;
 procedure level_update_player_club_power;
 begin
   if g_vars.player_club_powerup_duration <= 48 then
-  begin
     g_vars.player_club_powerup_duration := g_vars.player_club_powerup_duration + 2;
-  end;
 end;
 
 procedure level_update_player_anim_4(uint8_t al);
