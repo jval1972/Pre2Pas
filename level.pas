@@ -2408,19 +2408,19 @@ begin
     g_vars.objects_tbl[1].x_velocity := -96;
 end;
 
-procedure level_update_player_y_velocity(int y_vel);
+procedure level_update_player_y_velocity(y_vel: Integer);
+var
+  f, y: Integer;
 begin
-  f := 16: Integer;
+  f := 16;
   if g_vars.player_gravity_flag = 1 then
   begin
     f := 4;
     y_vel := y_vel shr 3;
   end;
-  const int y := g_vars.objects_tbl[1].data.p.y_velocity + f;
+  y := g_vars.objects_tbl[1].data.p.y_velocity + f;
   if y < y_vel then
-  begin
     y_vel := y;
-  end;
   g_vars.objects_tbl[1].data.p.y_velocity := y_vel;
 end;
 
