@@ -3,9 +3,11 @@ unit monsters;
 interface
 
 uses
-  basetype, game, resources, util;
+  basetypes, gamedefs, game, resources, util;
 
-procedure monster_reset(const obj, m: object_p);
+implementation
+
+procedure monster_reset(const obj: object_p; const m: level_monster_p);
 begin
   m.current_tick := 0;
   obj.spr_num := $FFFF;
@@ -1101,3 +1103,5 @@ begin
   end;
   return false;
 end;
+
+end.
