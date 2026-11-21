@@ -77,6 +77,8 @@ begin
 end;
 
 function find_orb: orb_p;
+var
+  i: Integer;
 begin
   for i := 0 to 19 {20 - 1} do
   begin
