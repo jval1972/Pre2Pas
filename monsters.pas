@@ -203,23 +203,27 @@ begin
     monster_update_y_velocity(obj, m);
 end;
 
-procedure monster_func1_type3(struct object_t *obj);
+procedure monster_func1_type3(const obj: object_p);
+var
+  state: uint8_t;
+  m: level_monster_p;
+  dx: Integer;
+  lpos: uint16_t;;
+  tile_num: uint8_t;
 begin
   monster_func1_helper(obj, obj.x_pos, obj.y_pos);
-  struct level_monster_t *m := obj.data.m.ref;
-  const uint8_t state := obj.data.m.state;
+  m := obj.data.m.ref;
+  state := obj.data.m.state;
   if state = 0 then
   begin
-    if (monster_next_tick(m)) then
-    begin
-      exit;
-    end;
-    const int dx := abs(m.x_pos - g_vars.objects_tbl[1].x_pos) shr 4;
+    if monster_next_tick(m) then
+      Exit;
+
+    dx := abs(m.x_pos - g_vars.objects_tbl[1].x_pos) shr 4;
     if m.type3.unkD < dx then
-    begin
-      exit;
-    end;
-    m.flags &:=  not 0x10;
+      Exit;
+
+    m.flags := m.flags not $10;
     obj.data.m.state := 1;
     obj.data.m.y_velocity := 32;
     monster_change_next_anim(obj);
@@ -227,30 +231,28 @@ begin
   else if state = 1 then
   begin
     monster_add_orb(m, 0, obj.y_pos - m.y_pos);
-    const uint16_t pos := ((obj.y_pos shr 4) shl 8)) or ((obj.x_pos shr 4);
-    const uint8_t tile_num := level_get_tile(pos);
+    lpos := ((obj.y_pos shr 4) shl 8) or (obj.x_pos shr 4);
+    tile_num := level_get_tile(lpos);
     if g_res.level.tile_attributes1[tile_num] = 0 then
-    begin
-      exit;
-    end;
-    obj.y_pos &:=  not 15;
+      Exit;
+
+    obj.y_pos := obj.y_pos and not 15;
     obj.data.m.y_velocity := 0;
     obj.data.m.state := 2;
     m.flags := m.flags or $48;
-    obj.data.m.x_velocity := (g_vars.objects_tbl[1].x_pos >= obj.x_pos) ? 48 : -48;
+    if g_vars.objects_tbl[1].x_pos >= obj.x_pos then
+      obj.data.m.x_velocity := 48
+    else
+      obj.data.m.x_velocity := -48;
     monster_change_next_anim(obj);
   end
   else if state = 2 then
   begin
     if obj.x_pos < 0 then
-    begin
       obj.data.m.x_velocity := -obj.data.m.x_velocity;
-    end;
   end
   else if state = $FF then
-  begin
     monster_update_y_velocity(obj, m);
-  end;
 end;
 
 procedure monster_func1_type4(struct object_t *obj);
