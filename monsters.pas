@@ -530,50 +530,46 @@ begin
     monster_update_y_velocity(obj, m);
 end;
 
-procedure monster_func1_type9(struct object_t *obj);
+procedure monster_func1_type9(const obj: object_p);
+var
+  state: uint8_t;
+  m: level_monster_p;
+  dx, x: Integer;
 begin
-  struct level_monster_t *m := obj.data.m.ref;
-  if ((obj.spr_num) and ($2000) = 0) and (obj.data.m.state <> $FF) then
+  m := obj.data.m.ref;
+  if (obj.spr_num and $2000 = 0) and (obj.data.m.state <> $FF) then
   begin
-    const int dy := abs(obj.y_pos - g_vars.objects_tbl[1].y_pos);
-    if (dy >= 190) or ((g_vars.objects_tbl[1].x_pos < m.type9.unkD) and (g_vars.objects_tbl[1].x_pos + 480 < m.type9.unkD)) or ((g_vars.objects_tbl[1].x_pos >= m.type9.unkD) and (m.type9.unkF + 480 <= g_vars.objects_tbl[1].x_pos)) then
+    dy := abs(obj.y_pos - g_vars.objects_tbl[1].y_pos);
+    if (dy >= 190) or
+      ((g_vars.objects_tbl[1].x_pos < m.type9.unkD) and (g_vars.objects_tbl[1].x_pos + 480 < m.type9.unkD)) or
+      ((g_vars.objects_tbl[1].x_pos >= m.type9.unkD) and (m.type9.unkF + 480 <= g_vars.objects_tbl[1].x_pos)) then
     begin
       obj.spr_num := $FFFF;
-      m.flags &:=  not 4;
-      exit;
+      m.flags := m.flags and not 4;
+      Exit;
     end;
   end;
-  const uint8_t state := obj.data.m.state;
+  state := obj.data.m.state;
   if state = 0 then
   begin
     obj.data.m.x_velocity := m.type9.x_step;
-    const int x := m.type9.x_step + 3;
+    x := m.type9.x_step + 3;
     if x <= m.type9.x_dist then
-    begin
       m.type9.x_step := x;
-    end;
     if m.type9.unkF < obj.x_pos then
-    begin
       obj.data.m.state := 1;
-    end;
   end
   else if state = 1 then
   begin
     obj.data.m.x_velocity := m.type9.x_step;
-    const int x := m.type9.x_step - 3;
+    x := m.type9.x_step - 3;
     if x >= -m.type9.x_dist then
-    begin
       m.type9.x_step := x;
-    end;
     if m.type9.unkD >= obj.x_pos then
-    begin
       obj.data.m.state := 0;
-    end;
   end
   else if state = $FF then
-  begin
     monster_update_y_velocity(obj, m);
-  end;
 end;
 
 procedure monster_func1_type10(struct object_t *obj);
