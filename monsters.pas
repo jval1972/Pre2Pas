@@ -754,10 +754,12 @@ begin
   Result := nil;
 end;
 
-static bool monster_init_object(struct level_monster_t *m)
+function monster_init_object(const m: level_monster_p): Boolean;
+var
+  obj: object_p;
 begin
-  struct object_t *obj := find_object_monster;
-  if obj then
+  obj := find_object_monster;
+  if obj <> nil then
   begin
     obj.data.m.hit_jump_counter := 0;
     g_vars.monster.current_object := obj;
@@ -770,9 +772,11 @@ begin
     obj.data.m.y_velocity := 0;
     obj.data.m.state := 0;
     obj.data.m.energy := m.energy;
-    return true;
+    Result := True;
+    Exit;
   end;
-  return false;
+
+  Result := False;
 end;
 
 static bool monster_is_visible(int x_pos, int y_pos)
