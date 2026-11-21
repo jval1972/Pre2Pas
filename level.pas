@@ -3599,29 +3599,31 @@ begin
 end;
 
 procedure level_update_objects_items;
+var
+  obj: object_p;
+  count, i: Integer;
+  level_item: level_item_p;
+  x, y, dy_pos: int16_t;
 begin
-  struct object_t *obj := @g_vars.objects_tbl[55];
-  count := 20: Integer;
+  obj := @g_vars.objects_tbl[55];
+  count := 20;
   for i := 0 to MAX_LEVEL_ITEMS - 1 do
   begin
-    struct level_item_t *level_item := @g_res.level.items_tbl[i];
+    level_item := @g_res.level.items_tbl[i];
     if level_item.spr_num = $FFFF then
-    begin
-      continue;
-    end;
-    const int16_t x := (level_item.x_pos shr 4) - g_vars.tilemap.x;
-    if (x < 0) or (x > MAX(22, TILEMAP_SCREEN_W / 16 + 1)) then
-    begin
-      continue;
-    end;
-    const int16_t y := (level_item.y_pos shr 4) - g_vars.tilemap.y;
-    if (y < 0) or (y > MAX(43, TILEMAP_SCREEN_H / 16 + 1)) then
-    begin
-      continue;
-    end;
+      Continue;
+
+    x := (level_item.x_pos shr 4) - g_vars.tilemap.x;
+    if (x < 0) or (x > MaxI(22, TILEMAP_SCREEN_W div 16 + 1)) then
+      Continue;
+
+    y := (level_item.y_pos shr 4) - g_vars.tilemap.y;
+    if (y < 0) or (y > MaxI(43, TILEMAP_SCREEN_H div 16 + 1)) then
+      Continue;
+
     obj.x_pos := level_item.x_pos;
-    int16_t dy_pos := 0;
-    if (g_vars.level_draw_counter) and (1) then
+    dy_pos := 0;
+    if g_vars.level_draw_counter and 1 <> 0 then
     begin
       dy_pos := level_item.y_delta + 1;
       level_item.y_delta := dy_pos;
@@ -3635,17 +3637,16 @@ begin
     obj.y_pos := level_item.y_pos;
     obj.spr_num := level_item.spr_num;
     obj.data.t.ref := level_item;
-    Inc(obj); 
-    Dec(if);  count = 0 then
-    begin
-      exit;
-    end;
+    Inc(obj);
+    Dec(count);
+    if count = 0 then
+      Exit;
   end;
-do
+  for i := count - 1 downto 0 do
   begin
     obj.spr_num := $FFFF;
-    Inc(obj); 
-  end; while (--count <> 0);
+    Inc(obj);
+  end;;
 end;
 
 procedure level_update_gates;
