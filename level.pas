@@ -4119,29 +4119,29 @@ begin
 end;
 
 procedure level_draw_orbs;
+var
+  p: orb_p;
+  rx, ry: Integer;
+  x_pos, y_pos: Integer;
 begin
   for i := 0 to 19 {20 - 1} do
   begin
-    struct orb_t *p := @g_vars.orb_tbl[i];
+    p := @g_vars.orb_tbl[i];
     if p.x_pos = $FFFF then
-    begin
-      continue;
-    end;
+      Continue;
 
-    const int rx := ((int8_t)cos_tbl[p.index_tbl]) shr 2;
-    p.x_pos +:= (rx * p.radius) shr 4;
+    rx := int8_t(cos_tbl[p.index_tbl]) shr 2);
+    p.x_pos := p.x_pos + (rx * p.radius) shr 4;
 
-    const int ry := ((int8_t)sin_tbl[p.index_tbl]) shr 2;
-    p.y_pos +:= (ry * p.radius) shr 4;
+    ry := int8_t(sin_tbl[p.index_tbl]) shr 2);
+    p.y_pos := p.y_pos + (ry * p.radius) shr 4;
 
-    const int y_pos := p.y_pos - g_vars.tilemap.scroll_dy - (g_vars.tilemap.y shl 4);
+    y_pos := p.y_pos - g_vars.tilemap.scroll_dy - (g_vars.tilemap.y shl 4);
     if (y_pos >= 0) and (y_pos < TILEMAP_SCREEN_H) then
     begin
-      const int x_pos := p.x_pos - g_vars.tilemap.scroll_dx - (g_vars.tilemap.x shl 4);
+      x_pos := p.x_pos - g_vars.tilemap.scroll_dx - (g_vars.tilemap.x shl 4);
       if (x_pos >= 0) and (x_pos < TILEMAP_SCREEN_W) then
-      begin
         video_put_pixel(x_pos, y_pos, 15);
-      end;
     end;
     p.x_pos := $FFFF;
   end;
