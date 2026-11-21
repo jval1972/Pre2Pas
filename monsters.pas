@@ -800,7 +800,7 @@ begin
   Result := True;
 end;
 
-function monster_func2_type0(const m: level_monster_t): Boolean;
+function monster_func2_type0(const m: level_monster_p): Boolean;
 var
   x, y: uint16_t;
   dx, dy: Integer;
@@ -859,7 +859,7 @@ begin
   Result := True;
 end;
 
-function monster_func2_type1(const m: level_monster_t): Boolean;
+function monster_func2_type1(const m: level_monster_p): Boolean;
 begin
   if not monster_is_visible(m.x_pos, m.y_pos) then
   begin
