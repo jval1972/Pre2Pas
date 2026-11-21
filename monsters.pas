@@ -870,14 +870,18 @@ begin
   Result := monster_init_object(m);
 end;
 
-static bool monster_func2_type2(struct level_monster_t *m)
+function monster_func2_type2(const m: level_monster_p): Boolean;
+var
+  obj: object_p;
 begin
-  if (not monster_is_visible(m.x_pos, m.y_pos)) then
+  if not monster_is_visible(m.x_pos, m.y_pos) then
   begin
-    return false;
+    Result := False;
+    Exit;
   end;
-  struct object_t *obj := find_object_monster;
-  if obj then
+
+  obj := find_object_monster;
+  if obj <> nil then
   begin
     obj.data.m.hit_jump_counter := 0;
     g_vars.monster.current_object := obj;
@@ -890,9 +894,10 @@ begin
     obj.data.m.x_velocity := 0;
     obj.data.m.state := 0;
     obj.data.m.energy := m.energy;
-    return true;
+    Result := True;
+    Exit;
   end;
-  return false;
+  Result := False;
 end;
 
 static bool monster_func2_type3(struct level_monster_t *m)
