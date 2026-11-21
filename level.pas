@@ -4639,84 +4639,87 @@ begin
 end;
 
 procedure do_demo_animation;
+var
+  i: Integer;
+  obj: object_p;
+  counter: Integer;
+  dx: Integer;
 begin
-  memset(@g_vars.objects_tbl[0], 0, sizeof(struct object_t) * OBJECTS_COUNT);
+  memset(@g_vars.objects_tbl[0], 0, SizeOf(struct object_t) * OBJECTS_COUNT);
   for i := 0 to OBJECTS_COUNT - 1 do
   begin
-    struct object_t *obj := @g_vars.objects_tbl[i];
+    obj := @g_vars.objects_tbl[i];
     obj.spr_num := $FFFF;
   end;
+
   video_load_sprites;
-  g_vars.tilemap.x := g_vars.tilemap.scroll_dx := 0;
-  g_vars.tilemap.y := g_vars.tilemap.scroll_dy := 0;
+  g_vars.tilemap.x := 0;
+  g_vars.tilemap.scroll_dx := 0;
+  g_vars.tilemap.y := 0;
+  g_vars.tilemap.scroll_dy := 0;
   g_vars.objects_tbl[1].x_pos := 0;
   g_vars.objects_tbl[1].y_pos := 169;
   g_vars.objects_tbl[1].data.p.hdir := 0;
   g_vars.objects_tbl[1].x_velocity := 0;
-  g_vars.objects_tbl[1].data.p.anim := demo_anim_data;
+  g_vars.objects_tbl[1].data.p.anim := @demo_anim_data[0];
   g_vars.objects_tbl[2].x_pos := 48;
   g_vars.objects_tbl[2].y_pos := 169;
   g_vars.objects_tbl[2].data.m.x_velocity := 0;
   g_vars.objects_tbl[2].data.m.y_velocity := 0;
   g_vars.objects_tbl[2].data.m.anim := @monster_anim_tbl[$2EA];
   g_vars.player_flying_flag := false;
-  counter := 0: Integer;
-do
-  begin
-    Inc(counter); 
+
+  counter := 0;
+  repeat
+    Inc(counter);
     level_update_object_anim(g_vars.objects_tbl[1].data.p.anim);
     update_object_demo_animation(@g_vars.objects_tbl[2]);
     level_draw_objects;
     level_sync;
     if g_sys.input.quit then
-    begin
-      exit;
-    end;
-  dx := 5: Integer;
+      Exit;
+    dx := 5;
     g_vars.objects_tbl[1].x_pos := g_vars.objects_tbl[1].x_pos + dx;
-    if ((counter) and (3) = 0) then
-    begin
-      Dec(dx);  
-    end;
+    if counter and 3 = 0 then
+      Dec(dx);
     g_vars.objects_tbl[2].x_pos := g_vars.objects_tbl[2].x_pos + dx;
-  end; while ((g_vars.objects_tbl[1].spr_num) and ($2000) <> 0);
+  until g_vars.objects_tbl[1].spr_num and $2000 = 0;
+
   g_vars.objects_tbl[1].data.p.hdir := -1;
   g_vars.objects_tbl[2].data.m.x_velocity := -1;
   g_vars.objects_tbl[2].data.m.y_velocity := 0;
+
   for i := 1 to 2 {3 - 1} do
   begin
-    struct object_t *obj := @g_vars.objects_tbl[2 + i];
-    *obj := g_vars.objects_tbl[2];
+    obj := @g_vars.objects_tbl[2 + i];
+    obj^ := g_vars.objects_tbl[2];
   end;
+
   for i := 0 to 2 {3 - 1} do
   begin
-    struct object_t *obj := @g_vars.objects_tbl[2 + i];
+    obj := @g_vars.objects_tbl[2 + i];
     obj.x_pos := g_vars.objects_tbl[1].x_pos + i * 30;
     obj.y_pos := g_vars.objects_tbl[1].y_pos - i * 3;
   end;
-do
-  begin
+
+  repeat
     level_update_object_anim(g_vars.objects_tbl[1].data.p.anim);
     for i := 0 to 2 {3 - 1} do
     begin
-      struct object_t *obj := @g_vars.objects_tbl[2 + i];
+      obj := @g_vars.objects_tbl[2 + i];
       obj.x_pos := obj.x_pos - 5;
       update_object_demo_animation(obj);
       if obj.y_pos > 169 then
-      begin
         obj.data.m.y_velocity := -obj.data.m.y_velocity;
-      end;
       obj.data.m.y_velocity := obj.data.m.y_velocity + 8;
       obj.y_pos := obj.y_pos + (obj.data.m.y_velocity shr 4);
     end;
     level_draw_objects;
     level_sync;
     if g_sys.input.quit then
-    begin
-      exit;
-    end;
+      Exit;
     g_vars.objects_tbl[1].x_pos := g_vars.objects_tbl[1].x_pos - 7;
-  end; while (g_vars.objects_tbl[1].x_pos >= 0);
+  until g_vars.objects_tbl[1].x_pos < 0;
 end;
 
 static const int GAMEOVER_Y_OFFSET := 185;
