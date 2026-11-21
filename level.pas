@@ -2114,18 +2114,19 @@ begin
 end;
 
 procedure level_update_objects_bonus_scores;
+var
+  i: Integer;
+  obj: object_p;
 begin
   for i := 0 to 15 {16 - 1} do
   begin
-    struct object_t *obj := @g_vars.objects_tbl[75 + i];
+    obj := @g_vars.objects_tbl[75 + i];
     if obj.spr_num <> $FFFF then
     begin
-      Dec(obj.y_pos); 
-      Dec(obj.data.t.counter);  
+      Dec(obj.y_pos);
+      Dec(obj.data.t.counter);
       if obj.data.t.counter = 0 then
-      begin
         obj.spr_num := $FFFF;
-      end;
     end;
   end;
 end;
