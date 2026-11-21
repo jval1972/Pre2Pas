@@ -23,7 +23,7 @@ var
   _demo_inputs: Boolean = False;
   _expert: Boolean = True;
   _redraw_panel: Boolean = True;
-  _undefined: Boolean := $55AA;
+  _undefined: Boolean = $55AA;
 
 const
   next_level_tbl: packed array[0..0] of uint8_t = (
