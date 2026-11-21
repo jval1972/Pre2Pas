@@ -2824,12 +2824,10 @@ begin
   level_update_object_anim(p);
 end;
 
-procedure level_update_player_anim_34(uint8_t al);
+procedure level_update_player_anim_34(const al: uint8_t);
 begin
   if g_vars.player_runup_counter < 24 then
-  begin
     level_update_player_anim_2_helper;
-  end;
   else
   begin
     g_vars.player_gravity_flag := 1;
@@ -2837,7 +2835,7 @@ begin
     g_vars.objects_tbl[1].y_pos := g_vars.objects_tbl[1].y_pos - 3;
     g_vars.player_runup_counter := 0;
     level_update_screen_x_velocity;
-    level_update_screen_x_velocity;
+    level_update_screen_x_velocity; // SOS (level_update_player_x_velocity?)
   end;
 end;
 
