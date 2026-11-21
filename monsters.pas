@@ -1089,40 +1089,51 @@ begin
   Result := True;
 end;
 
-static bool monster_func2_type12(struct level_monster_t *m)
+function monster_func2_type12(const m: level_monster_p): Boolean;
+var
+  dx, dy: Integer;
 begin
   if g_vars.objects_tbl[1].y_pos <= m.y_pos then
   begin
-    return false;
+    Result := False;
+    Exit;
   end;
-  const int dx := abs(m.x_pos - g_vars.objects_tbl[1].x_pos);
+
+  dx := abs(m.x_pos - g_vars.objects_tbl[1].x_pos);
   if dx >= TILEMAP_SCREEN_W * 2 then
   begin
-    return false;
+    Result := False;
+    Exit;
   end;
+
   if dx <= TILEMAP_SCREEN_W then
   begin
-    const int dy := g_vars.objects_tbl[1].y_pos - m.y_pos;
+    dy := g_vars.objects_tbl[1].y_pos - m.y_pos;
     if (dy >= 360) or (dy <= 180) then
     begin
-      return false;
+      Result := False;
+      Exit;
     end;
   end;
+
   if m.current_tick < UCHAR_MAX then
+    Inc(m.current_tick);
+
+  if m.respawn_ticks > m.current_tick shr 2 then
   begin
-    Inc(m.current_tick);  
+    Result := False;
+    Exit;
   end;
-  if (m.respawn_ticks > (m.current_tick shr 2)) then
+
+  if not monster_init_object(m) then
   begin
-    return false;
+    Result := False;
+    Exit;
   end;
-  if (not monster_init_object(m)) then
-  begin
-    return false;
-  end;
+
   m.flags := $8F;
   m.current_tick := 0;
-  return true;
+  Result := True;
 end;
 
 bool monster_func2(int type, struct level_monster_t *m)
