@@ -4263,7 +4263,7 @@ end;
 
 procedure level_update_player_bonuses;
 begin
-  if (g_vars.player_bonus_letters_mask = $1F) then (* found the 5 bonuses *)
+  if g_vars.player_bonus_letters_mask = $1F then (* found the 5 bonuses *)
   begin
     g_vars.current_bonus.x_pos := g_vars.objects_tbl[1].x_pos;
     g_vars.current_bonus.y_pos := g_vars.objects_tbl[1].y_pos - 112;
@@ -4272,9 +4272,9 @@ begin
     g_vars.player_bonus_letters_mask := 0;
     g_vars.player_bonus_letters_blinking_counter := 44; (* blink the letters in the panel *)
   end
-  else if ((g_vars.player_utensils_mask) and ($38) = $38) then
+  else if g_vars.player_utensils_mask and $38 = $38 then
   begin
-    g_vars.player_utensils_mask &:=  not 0x38;
+    g_vars.player_utensils_mask := g_vars.player_utensils_mask and not 0x38;
     g_vars.player_hit_monster_counter := 660;
   end;
 end;
