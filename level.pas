@@ -3180,12 +3180,14 @@ begin
   end;
 end;
 
-procedure level_clear_item(struct object_t *obj);
+procedure level_clear_item(const obj: object_p);
+var
+  item: level_item_p;
 begin
-  struct level_item_t *item := obj.data.t.ref;
-  if item then
+  item := obj.data.t.ref;
+  if item <> nil then
   begin
-    assert(item >= @g_res.level.items_tbl[0]) and (item <) and (g_res.level.items_tbl[MAX_LEVEL_ITEMS]);
+    assert((CPOINTER(item) >= CPOINTER(@g_res.level.items_tbl[0])) and (CPOINTER(item) < CPOINTER(@g_res.level.items_tbl[MAX_LEVEL_ITEMS])));
     item.spr_num := $FFFF;
   end;
 end;
