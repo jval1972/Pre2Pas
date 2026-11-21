@@ -41,7 +41,7 @@ begin
     obj.spr_num := $FFFF;
     m.flags := m.flags and not 4;
     m.current_tick := 0;
-  end;
+  end
   else
     monster_reset(obj, m);
 end;
