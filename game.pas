@@ -35,6 +35,8 @@ function TILEMAP_SCREEN_W: Integer;
 
 function TILEMAP_SCREEN_H: Integer;
 
+function random_get_number: uint8_t;
+
 implementation
 
 uses

@@ -40,7 +40,7 @@ type
     tile_num0: uint8_t;
     tile_num1: uint8_t;
     Count: uint8_t;
-    Pos: uint16_t;
+    pos: uint16_t;
   end;
   level_bonus_p = ^level_bonus_t;
 
@@ -86,7 +86,7 @@ type
 
 type
   level_monster_type2_t = packed record
-    YRange: uint8_t;
+    y_range: uint8_t;
     unkE: int8_t;
   end;
   level_monster_type2_p = ^level_monster_type2_t;
@@ -97,23 +97,23 @@ type
   level_monster_type3_p = ^level_monster_type3_t;
 
   level_monster_type4_t = packed record
-    Radius: uint8_t;
+    radius: uint8_t;
     unkE: uint8_t;
-    Angle: uint8_t;
-    AngleStep: uint8_t;
+    angle: uint8_t;
+    angle_step: uint8_t;
   end;
   level_monster_type4_p = ^level_monster_type4_t;
 
   level_monster_type5_t = packed record
-    XRange: uint8_t;
-    YRange: uint8_t;
+    x_range: uint8_t;
+    y_range: uint8_t;
     unkF: uint8_t;
   end;
   level_monster_type5_p = ^level_monster_type5_t;
 
   level_monster_type6_t = packed record
-    XRange: uint8_t;
-    Pos: uint8_pa;
+    x_range: uint8_t;
+    pos: uint8_pa;
   end;
   level_monster_type6_p = ^level_monster_type6_t;
 
@@ -124,17 +124,17 @@ type
   level_monster_type7_p = ^level_monster_type7_t;
 
   level_monster_type8_t = packed record
-    XRange: uint8_t;
-    YStep: int8_t;
-    XStep: int8_t;
-    YRange: uint8_t;
+    x_range: uint8_t;
+    y_step: int8_t;
+    x_step: int8_t;
+    y_range: uint8_t;
   end;
   level_monster_type8_p = ^level_monster_type8_t;
 
   level_monster_type9_t = packed record
     unkD: int16_t;
     unkF: int16_t;
-    XStep: int8_t;
+    x_step: int8_t;
     x_dist: uint8_t;
   end;
   level_monster_type9_p = ^level_monster_type9_t;
@@ -535,7 +535,7 @@ begin
       2: { vertical (eg. spider) }
         begin
           Assert(len = 15);
-          m^.type2.yRange := uint8_pa(p)[$D];
+          m^.type2.y_range := uint8_pa(p)[$D];
           m^.type2.unkE := uint8_pa(p)[$E];
         end;
       3:
@@ -549,19 +549,19 @@ begin
           m^.type4.radius := uint8_pa(p)[$D];
           m^.type4.unkE := uint8_pa(p)[$E];
           m^.type4.angle := uint8_pa(p)[$F];
-          m^.type4.angleStep := uint8_pa(p)[$10];
+          m^.type4.angle_step := uint8_pa(p)[$10];
         end;
       5:
         begin
           Assert(len = 16);
-          m^.type5.xRange := uint8_pa(p)[$D];
-          m^.type5.yRange := uint8_pa(p)[$E];
+          m^.type5.x_range := uint8_pa(p)[$D];
+          m^.type5.y_range := uint8_pa(p)[$E];
           m^.type5.unkF := uint8_pa(p)[$F];
         end;
       6:
         begin
           Assert(len = 21);
-          m^.type6.xRange := uint8_pa(p)[$D];
+          m^.type6.x_range := uint8_pa(p)[$D];
           m^.type6.pos := nil;
         end;
       7:
@@ -573,17 +573,17 @@ begin
       8: { jump }
         begin
           Assert(len = 17);
-          m^.type8.xRange := uint8_pa(p)[$D];
-          m^.type8.yStep := uint8_pa(p)[$E];
-          m^.type8.xStep := uint8_pa(p)[$F];
-          m^.type8.yRange := uint8_pa(p)[$10];
+          m^.type8.x_range := uint8_pa(p)[$D];
+          m^.type8.y_step := uint8_pa(p)[$E];
+          m^.type8.x_step := uint8_pa(p)[$F];
+          m^.type8.y_range := uint8_pa(p)[$10];
         end;
       9: { horizontal }
         begin
           Assert(len = 19);
           m^.type9.unkD := readLeUint16(@uint8_pa(p)[$D]);
           m^.type9.unkF := readLeUint16(@uint8_pa(p)[$F]);
-          m^.type9.xStep := uint8_pa(p)[$11];
+          m^.type9.x_step := uint8_pa(p)[$11];
           m^.type9.x_dist := uint8_pa(p)[$12];
         end;
       10: { come out of the ground }

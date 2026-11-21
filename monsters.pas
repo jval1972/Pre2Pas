@@ -7,6 +7,9 @@ uses
 
 implementation
 
+uses
+  io, staticres, level;
+
 procedure monster_reset(const obj: object_p; const m: level_monster_p);
 begin
   m.current_tick := 0;
@@ -131,10 +134,11 @@ end;
 procedure monster_func1_type0(const obj: object_p);
 var
   state: uint8_t;
+  m: level_monster_p;
   x_vel: Integer;
 begin
   monster_func1_helper(obj, obj.x_pos, obj.y_pos);
-  struct level_monster_t *m := obj.data.m.ref;
+  m := obj.data.m.ref;
   state := obj.data.m.state;
   if state = 0 then
   begin
@@ -208,7 +212,7 @@ var
   state: uint8_t;
   m: level_monster_p;
   dx: Integer;
-  lpos: uint16_t;;
+  lpos: uint16_t;
   tile_num: uint8_t;
 begin
   monster_func1_helper(obj, obj.x_pos, obj.y_pos);
@@ -223,7 +227,7 @@ begin
     if m.type3.unkD < dx then
       Exit;
 
-    m.flags := m.flags not $10;
+    m.flags := m.flags and not $10;
     obj.data.m.state := 1;
     obj.data.m.y_velocity := 32;
     monster_change_next_anim(obj);
@@ -290,7 +294,7 @@ begin
   begin
     monster_rotate_pos(obj, m);
     if m.type4.angle and $80 <> 0 then
-      Inc(m.type4.angle_step);
+      Inc(m.type4.angle_step)
     else
       Dec(m.type4.angle_step);
     m.type4.angle := m.type4.angle + m.type4.angle_step;
@@ -534,7 +538,7 @@ procedure monster_func1_type9(const obj: object_p);
 var
   state: uint8_t;
   m: level_monster_p;
-  dx, x: Integer;
+  dy, x: Integer;
 begin
   m := obj.data.m.ref;
   if (obj.spr_num and $2000 = 0) and (obj.data.m.state <> $FF) then
@@ -644,7 +648,7 @@ begin
     begin
       if obj.data.m.y_velocity < 240 then
         obj.data.m.y_velocity := obj.data.m.y_velocity + 15;
-    end;
+    end
     else
       monster_reset(obj, m);
   end;
@@ -665,7 +669,7 @@ begin
       Exit;
 
     obj.data.m.state := 1;
-    m.flags := m.flags not $10;
+    m.flags := m.flags and not $10;
     x_vel := m.type11.unkD shl 4;
     if g_vars.objects_tbl[1].x_pos <= obj.x_pos then
       x_vel := -x_vel;
@@ -779,7 +783,7 @@ begin
   Result := False;
 end;
 
-function monster_is_visible(int x_pos, int y_pos): Boolean;
+function monster_is_visible(const x_pos, y_pos: Integer): Boolean;
 var
   dx, dy: Integer;
 begin
@@ -967,7 +971,7 @@ var
   x, y: uint16_t;
   dx, dy: Integer;
   obj: object_p;
-  bh, bh: uint8_t;
+  bh, bl: uint8_t;
   lpos: uint16_t;
   i: Integer;
   tile_num0, tile_num1, tile_num2: uint8_t;
@@ -1136,7 +1140,7 @@ begin
   Result := True;
 end;
 
-function monster_func2(const monster_type: integer; const m: level_monster_p)
+function monster_func2(const monster_type: integer; const m: level_monster_p): Boolean;
 begin
   case monster_type of
     0: Result := monster_func2_type0(m);

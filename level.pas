@@ -2,11 +2,16 @@ unit level;
 
 interface
 
+uses
+  basetypes;
+  
 procedure level_completed_bonuses_animation;
 
 procedure level_player_death_animation;
 
 procedure do_gameover_animation;
+
+function level_get_tile(offset: uint16_t): uint8_t;
 
 implementation
 
