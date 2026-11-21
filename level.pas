@@ -18,13 +18,13 @@ var
   _undefined: Boolean := $55AA;
 
 const
-  next_level_tbl: array[0..0] of uint8_t = (
+  next_level_tbl: packed array[0..0] of uint8_t = (
      $FF, $0C, $0B, $0A, $FF, $FF, $00, $FF, $FF, $0E
   );
 
 procedure set_level_palette;
 var
-  palette_buffer: array[0..16 * 3 - 1] of uint8_t;
+  palette_buffer: packed array[0..16 * 3 - 1] of uint8_t;
 begin
   if g_options.hybrid_color and g_vars.level_num = 2 then
   begin
@@ -38,7 +38,7 @@ begin
 end;
 
 const
-  level_height_tbl: array[0..15] of uint8_t = (
+  level_height_tbl: packed array[0..15] of uint8_t = (
     $31, $68, $31, $2D, $80, $80, $80, $56, $6E, $0C, $18, $33, $33, $26, $AD,
     $54
   );
@@ -262,7 +262,7 @@ end;
 procedure load_level_data_init_password_items;
 var
   i, j, count: Integer;
-  items_ptr_tbl: array[0..MAX_LEVEL_ITEMS - 1] of level_item_p;
+  items_ptr_tbl: packed array[0..MAX_LEVEL_ITEMS - 1] of level_item_p;
   item: level_item_p;
   num: uint16_t;
   r: uint16_t;
@@ -365,7 +365,7 @@ end;
 
 procedure load_level_data(const num: integer);
 const
-  level_height_tbl: array[0..] of uint8_t = (
+  level_height_tbl: packed array[0..] of uint8_t = (
     $31, $68, $31, $2D, $80, $80, $80, $56, $6E, $0C, $18, $33, $33, $26, $AD, $54
   );
 var
@@ -1005,7 +1005,7 @@ begin
 end;
 
 var
-  level_update_tile_attr2_type1_data: array[0..5] of int16_t = (
+  level_update_tile_attr2_type1_data: packed array[0..5] of int16_t = (
     0, 0, 0, 0, 0, 0
   );
 
@@ -1465,7 +1465,7 @@ end;
 
 procedure level_monster_die(const obj: object_p; const m: level_monster_p; const obj_player: object_p);
 const
-  data: array[0..5] of uint8_t = (
+  data: packed array[0..5] of uint8_t = (
     1, 2, 3, 4, 6, 8
   );
 var
@@ -2591,107 +2591,108 @@ begin
   end;
 end;
 
-procedure level_update_player_anim_0(uint8_t al);
+
+procedure level_update_player_anim_0(const al: uint8_t);
+const
+  data: packed array[0..5] of uint16_t = (
+    16, 96, 128, 176, 256, 512
+  );
+var
+  x_vel: Integer;
+  same_direction: Boolean;
+  anim: uint8_pa;
+  dx, offset: Integer;
+  timer: uint16_t;
+  p: uint8_pa;
 begin
   if g_vars.player_anim_0x40_flag <> 0 then
   begin
     level_update_player_anim_3_6_7(g_vars.objects_tbl[1].data.p.current_anim_num);
-    exit;
+    Exit;
   end;
+
   g_vars.player_runup_counter := 0;
   level_update_screen_x_velocity;
   level_update_player_x_velocity;
   if (g_vars.level_force_x_scroll_flag = 0) and (g_vars.objects_tbl[1].data.p.y_velocity <> 0) then
   begin
     if g_vars.player_anim2_counter > 4 then
-    begin
       level_update_screen_x_velocity;
-    end;
-    exit;
+    Exit;
   end;
-  const int x_vel := abs(g_vars.objects_tbl[1].x_velocity);
+
+  x_vel := abs(g_vars.objects_tbl[1].x_velocity);
   if x_vel >= 8 then
   begin
-    const bool same_direction := ((g_vars.objects_tbl[1].spr_num) and ($8000) <> 0)) and ((g_vars.objects_tbl[1].x_velocity < 0);
+    same_direction := (g_vars.objects_tbl[1].spr_num and $8000 <> 0) and (g_vars.objects_tbl[1].x_velocity < 0);
     if same_direction then
     begin
-      const uint8_t *anim := level_update_player_anim1_num(18, 36);
+      anim := level_update_player_anim1_num(18, 36);
       level_update_object_anim(anim);
-      if ((g_vars.level_draw_counter) and (3) = 0) then
-      begin
+      if g_vars.level_draw_counter and 3 = 0 then
         level_init_object_hit_from_player_pos;
-      end;
       g_vars.objects_tbl[1].data.p.current_anim_num := 0;
-      exit;
+      Exit;
     end;
-
   end
   else if x_vel = 0 then
   begin
     if g_vars.player_moving_counter >= 30 then
     begin
-      if ((g_vars.input.key_right) and (g_vars.input.key_left) = 0) then
+      if g_vars.input.key_right and g_vars.input.key_left = 0 then
       begin
         (* player stopped moving, show exhausted animation *)
         g_vars.player_moving_counter := g_vars.player_moving_counter - 3;
-        const uint8_t *anim := level_update_player_anim1_num(16, 32);
+        anim := level_update_player_anim1_num(16, 32);
         level_update_object_anim(anim);
         g_vars.objects_tbl[1].data.p.current_anim_num := 0;
-        exit;
+        Exit;
       end;
-    end;
-  else
-  begin
-    if ((g_vars.input.key_right) and (g_vars.input.key_left) <> 0) then
+    end
+    else
+    begin
+      if g_vars.input.key_right and g_vars.input.key_left <> 0 then
       begin
-        const uint8_t *anim := level_update_player_anim1_num(19, 38);
+        anim := level_update_player_anim1_num(19, 38);
         level_update_object_anim(anim);
-        if ((g_res.level.scrolling_mask) and (2) = 0) and (g_vars.tilemap_noscroll_flag = 0) then
+        if (g_res.level.scrolling_mask and 2 = 0) and (g_vars.tilemap_noscroll_flag = 0) then
         begin
-          const int dx := (g_vars.objects_tbl[1].x_pos shr 4) - g_vars.tilemap.x;
-          if ((g_vars.objects_tbl[1].spr_num) and ($8000) = 0) then
+          dx := (g_vars.objects_tbl[1].x_pos shr 4) - g_vars.tilemap.x;
+          if g_vars.objects_tbl[1].spr_num and $8000 = 0 then
           begin
             if dx > 2 then
-            begin
               level_adjust_hscroll_right;
-            end;
-          end;
-  else
-  begin
-    if dx < 17 then
-            begin
-              level_adjust_hscroll_left;
-            end;
-          end;
+          end
+          else if dx < 17 then
+            level_adjust_hscroll_left;
         end;
         g_vars.objects_tbl[1].data.p.current_anim_num := 0;
-        exit;
+        Exit;
       end;
       (* show idle animation *)
-      static const uint16_t data[] :=  begin  16, 96, 128, 176, 256, 512  end;
-      const uint16_t timer := timer_get_counter and 511;
-  offset := 0: Integer;
+      timer := timer_get_counter and 511;
+      offset := 0;
       while true do
       begin
         if timer < data[offset] then
-        begin
-          break;
-        end;
-        Inc(offset);  
+          Break;
+        Inc(offset);
         if timer < data[offset] then
         begin
-          const uint8_t *anim := level_update_player_anim1_num(17, 34);
+          anim := level_update_player_anim1_num(17, 34);
           level_update_object_anim(anim);
           g_vars.objects_tbl[1].data.p.current_anim_num := 0;
-          exit;
+          Exit;
         end;
-        Inc(offset);  
+        Inc(offset);
       end;
     end;
   end;
-  const uint8_t *p := object_anim_tbl[al];
+  p := object_anim_tbl[al];
   g_vars.objects_tbl[1].data.p.anim := p;
-  g_vars.objects_tbl[1].spr_num := READ_LE_UINT16(p)) or (((g_vars.objects_tbl[1].data.p.hdir < 0) ? $8000 : 0);
+  g_vars.objects_tbl[1].spr_num := READ_LE_UINT16(@p[0]);
+  if g_vars.objects_tbl[1].data.p.hdir < 0 then
+    g_vars.objects_tbl[1].spr_num := g_vars.objects_tbl[1].spr_num or $8000;
   g_vars.objects_tbl[1].data.p.special_anim_num := 0;
   g_vars.objects_tbl[1].data.p.current_anim_num := 0;
 end;
@@ -2708,7 +2709,7 @@ begin
   begin
     if g_vars.player_runup_counter < UCHAR_MAX then
     begin
-      Inc(g_vars.player_runup_counter); 
+      Inc(g_vars.player_runup_counter);
     end;
     if g_vars.player_runup_counter = 23 then
     begin
@@ -3015,7 +3016,7 @@ begin
       end;
   else
   begin
-    Dec(g_vars.input.demo_counter); 
+    Dec(g_vars.input.demo_counter);
   end;
       g_vars.input.key_left := (g_vars.input.demo_mask) and (1) <> 0;
       g_vars.input.key_right := (g_vars.input.demo_mask) and (2) <> 0;
