@@ -2907,67 +2907,66 @@ begin
 end;
 
 procedure level_update_player_flying;
+var
+  x_vel, num, x_delta: Integer;
+  p: uint8_pa;
+  player_spr_num: uint16_t;
+
+  function _get_num: Integer;
+  begin
+    num := READ_LE_UINT16(@p[0]);
+    Result := num;
+  end;
+
 begin
   if not g_vars.player_flying_flag then
-  begin
-    exit;
-  end;
+    Exit;
+
   if g_vars.player_gravity_flag <> 0 then
   begin
-    const int x_vel := abs(g_vars.objects_tbl[1].x_velocity);
-  num := 48: Integer;
+    x_vel := abs(g_vars.objects_tbl[1].x_velocity);
+    num := 48;
     if x_vel <= 64 then
     begin
-      Inc(num); 
+      Inc(num);
       if x_vel <= 32 then
-      begin
-        Inc(num); 
-      end;
+        Inc(num);
     end;
     if g_vars.player_flying_anim_index < 3 then
-    begin
       num := 51 - g_vars.player_flying_anim_index;
-    end;
-    g_vars.objects_tbl[1].spr_num := (g_vars.objects_tbl[1].spr_num) and ($8000)) or (num;
+    g_vars.objects_tbl[1].spr_num := (g_vars.objects_tbl[1].spr_num and $8000) or num;
   end;
-  const uint8_t *p := @player_flying_anim_data[14];
-  if ((g_vars.input.key_up) or (g_vars.input.key_down) = 0) and (g_vars.player_flying_anim_index <> 3) then
+  p := @player_flying_anim_data[14];
+  if (g_vars.input.key_up or g_vars.input.key_down = 0) and (g_vars.player_flying_anim_index <> 3) then
   begin
     if g_vars.player_flying_anim_index < 3 then
-    begin
-      Inc(g_vars.player_flying_anim_index); 
-    end;
-  else
-  begin
-    Dec(g_vars.player_flying_anim_index); 
+      Inc(g_vars.player_flying_anim_index);
+    else
+      Dec(g_vars.player_flying_anim_index);
   end;
-end;
-  const uint16_t player_spr_num := g_vars.objects_tbl[1].spr_num;
-  for (uint16_t num; (num := READ_LE_UINT16(p)) <> 0; p +:= 6) do
+  player_spr_num := g_vars.objects_tbl[1].spr_num;
+  while _get_num <> 0 do
   begin
-    if (num <> (player_spr_num) and ($1FFF)) then
+    if num <> player_spr_num and $1FFF then
     begin
+      p := @p[6];
       continue;
     end;
-    int x_delta := (int8_t)p[4];
-  spr_num := READ_LE_UINT16(p + 2): Integer;
+    x_delta := int8_t(p[4]);
+    spr_num := READ_LE_UINT16(@p[2]): Integer;
     if spr_num >= 121 then
-    begin
       spr_num := READ_LE_UINT16(player_flying_anim_data + g_vars.player_flying_anim_index * 2);
-    end;
-    if (player_spr_num) and ($8000) then
+    if player_spr_num and $8000 <> 0 then
     begin
       spr_num := spr_num or $8000;
       x_delta := -x_delta;
     end;
-    if (g_vars.player_runup_counter > 24) and ((spr_num) and ($1FFF) < 121) then
-    begin
-      Inc(spr_num); 
-    end;
+    if (g_vars.player_runup_counter > 24) and (spr_num and $1FFF < 121) then
+      Inc(spr_num);
     g_vars.objects_tbl[0].spr_num := spr_num;
     g_vars.objects_tbl[0].x_pos := g_vars.objects_tbl[1].x_pos + x_delta;
-    g_vars.objects_tbl[0].y_pos := g_vars.objects_tbl[1].y_pos + (int8_t)p[5];
-    break;
+    g_vars.objects_tbl[0].y_pos := g_vars.objects_tbl[1].y_pos + int8_t(p[5]);
+    Exit;
   end;
 end;
 
