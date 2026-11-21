@@ -128,42 +128,42 @@ begin
     monster_reset(obj, m);
 end;
 
-procedure monster_func1_type0(struct object_t *obj);
+procedure monster_func1_type0(const obj: object_p);
+var
+  state: uint8_t;
+  x_vel: Integer;
 begin
   monster_func1_helper(obj, obj.x_pos, obj.y_pos);
   struct level_monster_t *m := obj.data.m.ref;
-  const uint8_t state := obj.data.m.state;
+  state := obj.data.m.state;
   if state = 0 then
   begin
-    if (monster_next_tick(m)) then
-    begin
-      exit;
-    end;
+    if monster_next_tick(m) then
+      Exit;
+
     if obj.y_pos - g_vars.objects_tbl[1].y_pos >= TILEMAP_SCREEN_H then
+      monster_reset(obj, m)
+    else
     begin
-      monster_reset(obj, m);
-    end;
-  else
-  begin
-    m.flags := 8;
+      m.flags := 8;
       obj.data.m.state := 1;
     end;
   end
   else if state = 1 then
   begin
     if obj.data.m.y_velocity <> 0 then
-    begin
-      exit;
-    end;
+      Exit;
+
     obj.data.m.state := 2;
-    const int x_vel := (obj.x_pos < g_vars.objects_tbl[1].x_pos) ? 32 : -32;
+    if obj.x_pos < g_vars.objects_tbl[1].x_pos then
+      x_vel := 32
+    else
+      x_vel := -32;
     obj.data.m.x_velocity := x_vel;
     monster_change_next_anim(obj);
   end
   else if state = $FF then
-  begin
     monster_update_y_velocity(obj, m);
-  end;
 end;
 
 procedure monster_func1_type2(struct object_t *obj);
