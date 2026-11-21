@@ -4299,12 +4299,18 @@ begin
 end;
 
 procedure level_player_death_animation;
+var
+  i: Integer;
+  y_velocity: Integer;
 begin
   play_sound(7);
   g_vars.objects_tbl[1].hit_counter := 0;
   g_vars.objects_tbl[1].spr_num := 33;
   g_vars.objects_tbl[1].data.p.y_velocity := 15;
-  g_vars.objects_tbl[1].x_velocity := (g_vars.objects_tbl[1].x_pos < ((g_vars.tilemap.x + 10) shl 4)) ? 5 : -5;
+  if g_vars.objects_tbl[1].x_pos < (g_vars.tilemap.x + 10) shl 4 then
+    g_vars.objects_tbl[1].x_velocity := 5
+  else
+    g_vars.objects_tbl[1].x_velocity := -5;  
   for i := 0 to 59 {60 - 1} do
   begin
     g_vars.objects_tbl[0].spr_num := $FFFF;
@@ -4322,7 +4328,7 @@ begin
     level_draw_snow;
     level_sync;
     g_vars.objects_tbl[1].x_pos := g_vars.objects_tbl[1].x_pos + g_vars.objects_tbl[1].x_velocity;
-    const int y_velocity := MAX(g_vars.objects_tbl[1].data.p.y_velocity - 1, -16);
+    y_velocity := MaxI(g_vars.objects_tbl[1].data.p.y_velocity - 1, -16);
     g_vars.objects_tbl[1].y_pos := g_vars.objects_tbl[1].y_pos - y_velocity;
     g_vars.objects_tbl[1].data.p.y_velocity := y_velocity;
   end;
