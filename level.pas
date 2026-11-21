@@ -3907,12 +3907,14 @@ begin
 end;
 
 procedure level_clear_panel;
+var
+  src: uint8_pa;
 begin
   g_vars.panel.score := $FFFFFFFF;
   g_vars.panel.lifes := $FF;
   g_vars.panel.energy := $FF;
   g_vars.panel.bonus_letters_mask := $FF;
-  const uint8_t *src := g_res.allfonts + 41 * 48;
+  src := @g_res.allfonts[41 * 48];
   video_draw_panel(src);
 end;
 
