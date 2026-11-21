@@ -3803,7 +3803,7 @@ end;
 
 procedure level_clear_items_spr_num_tbl;
 begin
-  memset(g_vars.level_items_count_tbl, 0, sizeof(g_vars.level_items_count_tbl));
+  memset(@g_vars.level_items_count_tbl[0], 0, SizeOf(g_vars.level_items_count_tbl));
   g_vars.level_items_total_count := 0;
 end;
 
