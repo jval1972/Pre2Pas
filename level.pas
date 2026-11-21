@@ -4435,6 +4435,15 @@ begin
 end;
 
 procedure level_completed_bonuses_animation;
+var
+  flag: Boolean;
+  dx, dy: Integer;
+  x_pos, x_offs: Integer;
+  y_pos, y_offs: Integer;
+  x_velocity: Integer;
+  di, bp: uint16_t;
+  al: uint8_t;
+  obj: object_p;
 begin
   video_set_sprite_pos_flags(1); (* center *)
   if g_vars.light.state <> 0 then
@@ -4444,8 +4453,8 @@ begin
     g_vars.light.palette_counter := 0;
   end;
   play_music(15);
-  g_vars.objects_tbl[1].y_pos -:= g_vars.tilemap.y shl 4;
-  g_vars.objects_tbl[1].x_pos -:= g_vars.tilemap.x shl 4;
+  g_vars.objects_tbl[1].y_pos := g_vars.objects_tbl[1].y_pos - g_vars.tilemap.y shl 4;
+  g_vars.objects_tbl[1].x_pos := g_vars.objects_tbl[1].x_pos - g_vars.tilemap.x shl 4;
   g_vars.tilemap.y := 0;
   g_vars.tilemap.x := 0;
   g_vars.objects_tbl[1].data.p.hdir := 0;
@@ -4457,15 +4466,14 @@ begin
   begin
     level_update_object_anim(g_vars.objects_tbl[1].data.p.anim);
 
-  flag := false: boolean;
+    flag := false;
 
-  x_pos := 60: Integer;
-  x_offs := 2: Integer;
-    const int dx := g_vars.objects_tbl[1].x_pos - x_pos;
+    x_pos := 60;
+    x_offs := 2;
+
+    dx := g_vars.objects_tbl[1].x_pos - x_pos;
     if dx < 0 then
-    begin
       x_offs := -x_offs;
-    end;
     if dx >= 2 then
     begin
       x_pos := g_vars.objects_tbl[1].x_pos - x_offs;
@@ -4473,13 +4481,12 @@ begin
     end;
     g_vars.objects_tbl[1].x_pos := x_pos;
 
-  y_pos := 175: Integer;
-  y_offs := 2: Integer;
-    const int dy := g_vars.objects_tbl[1].y_pos - y_pos;
+    y_pos := 175;
+    y_offs := 2;
+
+    dy := g_vars.objects_tbl[1].y_pos - y_pos;
     if dy < 0 then
-    begin
       y_offs := -y_offs;
-    end;
     if dy >= 2 then
     begin
       y_pos := g_vars.objects_tbl[1].y_pos - y_offs;
@@ -4492,14 +4499,12 @@ begin
     level_draw_objects;
     level_sync;
     if g_sys.input.quit then
-    begin
-      exit;
-    end;
+      Exit;
+
     if not flag then
-    begin
-      break;
-    end;
+      Break;
   end;
+  
   g_vars.objects_tbl[2].x_pos := 360;
   g_vars.objects_tbl[2].y_pos := 175;
   g_vars.objects_tbl[2].spr_num := 100;
@@ -4509,22 +4514,23 @@ begin
   g_vars.objects_tbl[4].x_pos := 360;
   g_vars.objects_tbl[4].y_pos := 155;
   g_vars.objects_tbl[4].spr_num := 104;
-do
-  begin
+
+  repeat;
     level_update_object_anim(g_vars.objects_tbl[1].data.p.anim);
     video_clear;
     level_completed_bonuses_animation_fixup_object4_spr_num;
     level_completed_bonuses_animation_draw_score;
     level_draw_objects;
     level_sync;
+
     if g_sys.input.quit then
-    begin
-      exit;
-    end;
+      Exit;
+
     g_vars.objects_tbl[2].x_pos := g_vars.objects_tbl[2].x_pos - 3;
     g_vars.objects_tbl[3].x_pos := g_vars.objects_tbl[3].x_pos - 3;
     g_vars.objects_tbl[4].x_pos := g_vars.objects_tbl[4].x_pos - 3;
-  end; while (g_vars.objects_tbl[2].x_pos > 155);
+  until g_vars.objects_tbl[2].x_pos <= 155;
+
   if g_vars.level_items_total_count <> 0 then
   begin
     g_vars.objects_tbl[1].data.p.anim := object_anim_tbl[18];
@@ -4539,66 +4545,57 @@ do
       level_draw_objects;
       level_sync;
       if g_sys.input.quit then
-      begin
-        exit;
-      end;
+        Exit;
       level_update_player_x_velocity;
-      const int x_velocity := g_vars.objects_tbl[1].x_velocity shr 4;
+      x_velocity := g_vars.objects_tbl[1].x_velocity shr 4;
       g_vars.objects_tbl[1].x_pos := g_vars.objects_tbl[1].x_pos + x_velocity;
       if x_velocity = 0 then
-      begin
-        break;
-      end;
+        Break;
     end;
     g_vars.objects_tbl[1].data.p.anim := object_anim_tbl[17];
-    uint16_t di := 0;
-    uint16_t bp := level_completed_bonuses_animation_helper;
-    uint8_t al := 0;
+    di := 0;
+    bp := level_completed_bonuses_animation_helper;
+    al := 0;
     while not g_sys.input.quit do
     begin
       if di >= 113 then
-      begin
         di := 0;
-      end;
       if g_vars.level_items_count_tbl[di] <> 0 then
       begin
         for i := 0 to 19 {20 - 1} do
         begin
-          struct object_t *obj := @g_vars.objects_tbl[55 + i];
+          obj := @g_vars.objects_tbl[55 + i];
           if obj.spr_num = $FFFF then
           begin
             obj.spr_num := 110 + di;
             obj.x_pos := 155;
             obj.y_pos := 0;
             obj.data.t.y_velocity := 0;
-            Dec(g_vars.level_items_count_tbl[di]);  
-            Inc(di);  
+            Dec(g_vars.level_items_count_tbl[di]);
+            Inc(di);
             break;
           end;
         end;
         bp := level_completed_bonuses_animation_helper;
         al := 0;
-        continue;
+        Continue;
       end;
-      Inc(al);  
+      Inc(al);
       if al < 113 then
+        Inc(di)
+      else
       begin
-        Inc(di);  
-      end;
-  else
-  begin
-    if bp = 0 then
-        begin
-          break;
-        end;
+        if bp = 0 then
+          Break;
         bp := level_completed_bonuses_animation_helper;
         al := 0;
       end;
     end;
   end;
+
   g_vars.objects_tbl[1].data.p.anim := object_anim_tbl[1];
-do
-  begin
+
+  repeat
     level_update_object_anim(g_vars.objects_tbl[1].data.p.anim);
     video_clear;
     level_completed_bonuses_animation_fixup_object4_spr_num;
@@ -4606,21 +4603,17 @@ do
     level_draw_objects;
     level_sync;
     if g_sys.input.quit then
-    begin
-      exit;
-    end;
+      Exit;
+
     g_vars.objects_tbl[2].x_pos := g_vars.objects_tbl[2].x_pos - 2;
     g_vars.objects_tbl[3].x_pos := g_vars.objects_tbl[3].x_pos - 2;
     g_vars.objects_tbl[4].x_pos := g_vars.objects_tbl[4].x_pos - 2;
     if g_vars.objects_tbl[4].x_pos < 0 then
-    begin
-      g_vars.objects_tbl[1].x_pos := g_vars.objects_tbl[1].x_pos + 3;
-    end;
-  else
-  begin
-    g_vars.objects_tbl[1].x_pos := g_vars.objects_tbl[1].x_pos + 2;
-  end;
-  end; while (g_vars.objects_tbl[2].x_pos > -52);
+      g_vars.objects_tbl[1].x_pos := g_vars.objects_tbl[1].x_pos + 3
+    else
+      g_vars.objects_tbl[1].x_pos := g_vars.objects_tbl[1].x_pos + 2;
+  until g_vars.objects_tbl[2].x_pos <= -52;
+
   video_set_sprite_pos_flags(0);
 end;
 
