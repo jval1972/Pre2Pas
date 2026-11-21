@@ -3807,108 +3807,103 @@ begin
   g_vars.level_items_total_count := 0;
 end;
 
-static bool level_update_objects_anim
+function level_update_objects_anim: Boolean;
+var
+  num: Integer;
+  i: Integer;
+  spr_num_tbl: array[0..MAX_LEVEL_ITEMS - 1] of uint16_t;
+  spr_num: uint16_t;
 begin
   if g_vars.level_completed_flag = 1 then
   begin
     if g_vars.level_num < 10 then
-    begin
       level_completed_bonuses_animation;
-    end;
-    Inc(g_vars.level_num);  
+    Inc(g_vars.level_num);
     level_reset;
-    return false;
+    Result := False;
+    Exit;
   end
-  else if (g_vars.level_completed_flag) and ($80) then
+  else if g_vars.level_completed_flag and $80 <> 0 then
   begin
     if g_vars.level_num < 10 then
+      g_vars.level_num := next_level_tbl[g_vars.level_num]
+    else
     begin
-      g_vars.level_num := next_level_tbl[g_vars.level_num];
-    end;
-  else
-  begin
-    num := 0: Integer;
+      num := 0;
       while next_level_tbl[num] <> g_vars.level_num do
-      begin
-        Inc(num); 
-      end;
+        Inc(num);
       g_vars.level_num := num;
       if num < 10 then
-      begin
-        level_completed_bonuses_animation;
-      end;
-  else
-  begin
-    Inc(g_vars.level_num);  
-  end;
-end;
+        level_completed_bonuses_animation
+      else
+        Inc(g_vars.level_num);
+    end;
     level_reset;
-    return false;
+    Result := False;
+    Exit;
   end
   else if g_vars.restart_level_flag = 1 then
   begin
     level_player_death_animation;
     if g_vars.player_death_flag = 0 then
     begin
-      uint16_t spr_num_tbl[MAX_LEVEL_ITEMS];
       for i := 0 to MAX_LEVEL_ITEMS - 1 do
-      begin
         spr_num_tbl[i] := g_res.level.items_tbl[i].spr_num;
-      end;
+
       for i := 0 to MAX_LEVEL_BONUSES - 1 do
-      begin
-        g_vars.level_bonuses_count_tbl[i] := (g_res.level.bonuses_tbl[i].pos <> $FFFF) ? 1 : 0;
-      end;
+        if g_res.level.bonuses_tbl[i].pos <> $FFFF then
+          g_vars.level_bonuses_count_tbl[i] := 1
+        else
+          g_vars.level_bonuses_count_tbl[i] := 0;
+
       level_reset;
       g_vars.objects_tbl[1].x_pos := g_vars.tilemap_start_x_pos;
       g_vars.objects_tbl[1].y_pos := g_vars.tilemap_start_y_pos;
       level_init_tilemap;
+
       for i := 0 to MAX_LEVEL_ITEMS - 1 do
       begin
-        const uint16_t spr_num := spr_num_tbl[i];
-        const uint16_t num := spr_num - 53;
+        spr_num := spr_num_tbl[i];
+        num := spr_num - 53;
         if (num = 13) or (num = 44) or (num = 65) or (num = 169) or (num = 170) or (num = 182) or (num = 224) then
-        begin
-          continue;
-        end;
+          Continue;
+
         g_res.level.items_tbl[i].spr_num := spr_num;
       end;
+
       for i := 0 to MAX_LEVEL_BONUSES - 1 do
-      begin
         if g_vars.level_bonuses_count_tbl[i] = 0 then
-        begin
           g_res.level.bonuses_tbl[i].pos := $FFFF;
-        end;
-      end;
+
       level_clear_items_spr_num_tbl;
-      return true;
+      Result := True;
+      Exit;
     end;
   end
   else if g_vars.player_death_flag = 1 then
-  begin
-    level_player_death_animation;
-  end
+    level_player_death_animation
   else if g_vars.player_death_flag = $FF then
   begin
     do_theend_screen;
-    return false;
-  end;
+    Result := False;
+    Exit;
+  end
   else
   begin
-    return true;
+    Result := True;
+    Exit;
   end;
+
   input_check_ctrl_alt_e;
   play_music(17);
   if not g_res.dos_demo then
-  begin
     do_gameover_screen;
-  end;
   g_vars.objects_tbl[1].spr_num := 13;
   g_vars.level_num := 0;
   g_vars.score := 0;
   g_vars.score_extra_life := 0;
   level_clear_items_spr_num_tbl;
-  return false;
+  Result := False;
 end;
 
 procedure level_clear_panel;
