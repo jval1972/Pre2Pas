@@ -741,17 +741,17 @@ begin
   end;
 end;
 
-static struct object_t *find_object_monster
+function find_object_monster: object_p;
+var
+  i: Integer;
 begin
   for i := 0 to MONSTERS_COUNT - 1 do
   begin
-    struct object_t *obj := @g_vars.objects_tbl[11 + i];
-    if obj.spr_num = $FFFF then
-    begin
-      return obj;
-    end;
+    Result := @g_vars.objects_tbl[11 + i];
+    if Result.spr_num = $FFFF then
+      Exit;
   end;
-  return 0;
+  Result := nil;
 end;
 
 static bool monster_init_object(struct level_monster_t *m)
