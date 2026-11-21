@@ -452,14 +452,14 @@ begin
     monster_update_y_velocity(obj, m);
 end;
 
-procedure monster_func1_type8_helper(struct object_t *obj, struct level_monster_t *m);
+procedure monster_func1_type8_helper(const obj: object_p; const m: level_monster_p);
+var
+  x_vel: Integer;
 begin
   obj.data.m.y_velocity := -(m.type8.y_step shl 4);
-  x_vel := m.type8.x_step shl 4: Integer;
+  x_vel := m.type8.x_step shl 4;
   if g_vars.objects_tbl[1].x_pos <= obj.x_pos then
-  begin
     x_vel := -x_vel;
-  end;
   obj.data.m.x_velocity := x_vel;
   obj.data.m.state := 10;
   m.flags := m.flags or $2C;
