@@ -3919,65 +3919,74 @@ begin
 end;
 
 procedure level_draw_panel;
+const
+  panel_bonus_letters_pos_tbl: array[0..4] of uint16_t = (
+    $1C91, $1BF2, $1CE3, $1C6C, $1C1D
+  );
+var
+  src: uint8_pa;
+  i: Integer;
+  score, score_digits, digit, offset: Integer;
+  mask: uint8_t;
 begin
-  const uint8_t *src := g_res.allfonts + 41 * 48;
+  src := @g_res.allfonts[41 * 48];
   video_draw_panel(src);
-  if (g_vars.player_lifes <> g_vars.panel.lifes) or (_redraw_panel) then
+
+  if (g_vars.player_lifes <> g_vars.panel.lifes) or _redraw_panel then
   begin
     g_vars.panel.lifes := g_vars.player_lifes;
-    video_draw_panel_number($1CED, MIN(g_vars.panel.lifes, 9));
+    video_draw_panel_number($1CED, MinI(g_vars.panel.lifes, 9));
   end;
-  if (g_vars.score <> g_vars.panel.score) or (_redraw_panel) then
+
+  if (g_vars.score <> g_vars.panel.score) or _redraw_panel then
   begin
     g_vars.panel.score := g_vars.score;
-    const int score_digits := _score_8_digits ? 8 : 7;
-    const int offset := _score_8_digits ? $1CF0 : $1CF1;
-    int score := g_vars.score * 10;
+    if _score_8_digits then
+    begin
+      score_digits := 8;
+      offset := $1CF0;
+    end
+    else
+    begin
+      score_digits := 7;
+      offset := $1CF1;
+    end;
+    score := g_vars.score * 10;
     for i := 0 to score_digits - 1 do
     begin
-      const int digit := score  mod  10;
-      score := score / 10;
-      video_draw_panel_number(offset + (score_digits - 1 - i) * 16 / 8, digit);
+      digit := score mod 10;
+      score := score div 10;
+      video_draw_panel_number(offset + (score_digits - 1 - i) * 16 div 8, digit);
     end;
   end;
-  if (g_vars.player_energy <> g_vars.panel.energy) or (_redraw_panel) then
+
+  if (g_vars.player_energy <> g_vars.panel.energy) or _redraw_panel then
   begin
     g_vars.panel.energy := g_vars.player_energy;
     for i := 0 to g_vars.player_energy - 1 do
-    begin
-      video_draw_panel_number($1D01 + i * 16 / 8, 10);
-    end;
+      video_draw_panel_number($1D01 + i * 16 div 8, 10);
     if g_vars.player_energy > 3 then
-    begin
-      video_draw_panel_number($1D01 + 3 * 16 / 8, 11);
-    end;
+      video_draw_panel_number($1D01 + 3 * 16 div 8, 11);
   end;
-  uint8_t mask;
+
   if g_vars.player_bonus_letters_blinking_counter <> 0 then
   begin
     g_vars.panel.bonus_letters_mask := $FF;
     mask := $1F;
-    if ((g_vars.level_draw_counter) and (1) = 0) then
-    begin
+    if g_vars.level_draw_counter and 1 = 0 then
       mask := 0;
-    end;
-  end;
+  end
   else
   begin
     mask := g_vars.player_bonus_letters_mask;
     if g_vars.player_bonus_letters_mask <> g_vars.panel.bonus_letters_mask then
-    begin
       g_vars.panel.bonus_letters_mask := g_vars.player_bonus_letters_mask;
-    end;
   end;
 
-const
-  panel_bonus_letters_pos_tbl: array[0..1] of uint16_t = (
-    for (int i := 0; i < 5; ++i)  begin if ((mask) and ((1 shl i)) <> 0)  begin video_draw_panel_number(panel_bonus_letters_pos_tbl[i],
-    12 + i);
-  );
+  for i := 0 to 4 do
+    if mask and (1 shl i) <> 0 then
+      video_draw_panel_number(panel_bonus_letters_pos_tbl[i], 12 + i);
 end;
-  end;
 
 procedure level_update_panel;
 begin
