@@ -4859,8 +4859,11 @@ begin
 end;
 
 procedure do_level;
+const
+  music_tbl: packed array[0..15] of uint8_t = (
+    9, 9, 0, 0, 0, 13, 4, 4, 10, 13, 16, 16, 16, 9, 14, 4
+  );
 begin
-  static const uint8_t music_tbl[] :=  begin  9, 9, 0, 0, 0, 13, 4, 4, 10, 13, 16, 16, 16, 9, 14, 4  end;
   play_music(music_tbl[g_vars.level_num]);
   load_level_data(g_vars.level_num);
   set_level_palette;
@@ -4899,10 +4902,8 @@ begin
     level_draw_front_tiles;
     level_draw_flies;
     level_draw_snow;
-    if (not level_update_objects_anim) then
-    begin
-      break;
-    end;
+    if not level_update_objects_anim then
+      Break;
     level_update_panel;
     level_sync;
     level_update_light_palette;
