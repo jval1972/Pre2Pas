@@ -74,17 +74,15 @@ begin
   obj.data.m.anim := p;
 end;
 
-static struct orb_t *find_orb
+function find_orb: orb_p;
 begin
   for i := 0 to 19 {20 - 1} do
   begin
-    struct orb_t *r := @g_vars.orb_tbl[i];
-    if r.x_pos = $FFFF then
-    begin
-      return r;
-    end;
+    Result := @g_vars.orb_tbl[i];
+    if Result.x_pos = $FFFF then
+      Exit;
   end;
-  return 0;
+  Result := nil;
 end;
 
 procedure monster_add_orb(struct level_monster_t *m, int index, int step);
