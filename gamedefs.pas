@@ -177,7 +177,7 @@ type
   vars_t = packed record
     starttime: uint32_t;
     timestamp: uint32_t;
-    randomizer: record
+    randomizer: packed record
       a, b, c: uint8_t;
       d, e: uint16_t;
     end;
@@ -229,19 +229,19 @@ type
     player_current_anim_type: uint8_t;
     player_tile_flags: uint8_t;
 
-    level_items_count_tbl: array[0..139] of uint8_t; { bonuses and items collected in the level }
+    level_items_count_tbl: packed array[0..139] of uint8_t; { bonuses and items collected in the level }
     level_items_total_count: uint8_t;
-    level_bonuses_count_tbl: array[0..79] of uint8_t;
+    level_bonuses_count_tbl: packed array[0..79] of uint8_t;
     bonus_energy_counter: int8_t;
 
     current_platform_dx: int16_t;
     current_platform_dy: int16_t;
     decor_tile0_offset: uint16_t; { decor tile below the player }
 
-    fly_tbl: array[0..19] of fly_t;
-    orb_tbl: array[0..19] of orb_t; { spider webs }
+    fly_tbl: packed array[0..19] of fly_t;
+    orb_tbl: packed array[0..19] of orb_t; { spider webs }
     current_hit_object: object_p;
-    objects_tbl: array[0..OBJECTS_COUNT - 1] of object_t;
+    objects_tbl: packed array[0..OBJECTS_COUNT - 1] of object_t;
 
     level_xscroll_center_flag: uint8_t;
     level_yscroll_center_flag: uint8_t;
@@ -255,14 +255,14 @@ type
 
     level_animated_tiles_counter: uint8_t; { animated tiles update counter }
     level_animated_tiles_current_tbl: uint8_p; { pointer to current tile_tbl }
-    tile_tbl1: array[0..255] of uint8_t; { animated tile state 1 }
-    tile_tbl2: array[0..255] of uint8_t; { animated tile state 2 }
-    tile_tbl3: array[0..255] of uint8_t; { animated tile state 3 }
-    animated_tile_flag_tbl: array[0..255] of uint8_t; { 1 if tile is animated }
+    tile_tbl1: packed array[0..255] of uint8_t; { animated tile state 1 }
+    tile_tbl2: packed array[0..255] of uint8_t; { animated tile state 2 }
+    tile_tbl3: packed array[0..255] of uint8_t; { animated tile state 3 }
+    animated_tile_flag_tbl: packed array[0..255] of uint8_t; { 1 if tile is animated }
 
-    columns_tiles_buf: array[0..255] of uint8_t;
+    columns_tiles_buf: packed array[0..255] of uint8_t;
 
-    tilemap: record
+    tilemap: packed record
       x, y: int16_t;
       prev_x, prev_y: int16_t;
       scroll_dx, scroll_dy: int8_t;
@@ -271,14 +271,14 @@ type
       h: uint8_t;
       size: uint16_t; { tilemap size h*256 }
     end;
-    monster: record
+    monster: packed record
       current_object: object_p;
       type10_dist: uint8_t;
       hit_mask: uint8_t;
       collide_y_dist: int16_t;
       type0_hdir: uint8_t;
     end;
-    boss: record { gorilla }
+    boss: packed record { gorilla }
       draw_counter: uint16_t;
       change_counter: uint8_t;
       x_velocity: int16_t;
@@ -290,7 +290,7 @@ type
       prev_anim: uint8_p;
       next_anim: uint8_p;
       current_anim: uint8_p;
-      parts: array[0..4] of record
+      parts: packed array[0..4] of record
         x_pos: int16_t;
         y_pos: int16_t;
         spr_num: uint16_t;
@@ -299,7 +299,7 @@ type
       obj2: object_p;
       obj3: object_p;
     end;
-    boss_level5: record { tree }
+    boss_level5: packed record { tree }
       unk1: uint8_t;
       energy: uint8_t;
       state: uint8_t; { 3: boss dead }
@@ -308,33 +308,33 @@ type
       unk6: uint8_t;
       tick_counter: uint8_t;
       idle_counter: uint8_t;
-      leaf_tbl: array[0..4] of boss_level5_leaf_t;
+      leaf_tbl: packed array[0..4] of boss_level5_leaf_t;
     end;
-    boss_level9: record { minotaur }
+    boss_level9: packed record { minotaur }
       energy: int16_t;
       seq_counter: uint8_t;
       hit_counter: uint8_t;
       seq: uint8_pa;
       anim: uint16_pa;
     end;
-    current_bonus: record { bonus added }
+    current_bonus: packed record { bonus added }
       x_pos: int16_t;
       y_pos: int16_t;
       spr_num: uint16_t;
     end;
-    snow: record
+    snow: packed record
       value: uint16_t; { wind }
       counter: uint16_t;
-      pattern: PWord;
-      random_tbl: array[0..255] of uint16_t;
+      pattern: uint16_p;
+      random_tbl: packed array[0..255] of uint16_t;
     end;
-    light: record
+    light: packed record
       state: uint8_t; { 1: lights off, 0: lights on }
       palette_flag1: uint8_t; { palette day time }
       palette_flag2: uint8_t; { palette night time }
       palette_counter: uint8_t;
     end;
-    panel: record
+    panel: packed record
       score: uint32_t;
       lifes: uint8_t;
       energy: uint8_t;
