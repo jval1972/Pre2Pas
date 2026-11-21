@@ -2476,17 +2476,17 @@ begin
   Result := g_vars.objects_tbl[1].data.p.anim;
 end;
 
-static struct object_t *level_find_object_club_projectile
+function level_find_object_club_projectile: object_p
+var
+  i: integer;
 begin
   for i := 0 to 3 {4 - 1} do
   begin
-    struct object_t *obj := @g_vars.objects_tbl[2 + i];
-    if obj.spr_num = $FFFF then
-    begin
-      return obj;
-    end;
+    Result := @g_vars.objects_tbl[2 + i];
+    if Result.spr_num = $FFFF then
+      Exit;
   end;
-  return 0;
+  Result := nil;
 end;
 
 procedure level_update_player_anim_3_6_7(uint8_t al);
