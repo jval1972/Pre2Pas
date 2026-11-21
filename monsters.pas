@@ -938,21 +938,23 @@ begin
   Result := True;
 end;
 
-static bool monster_func2_type9(struct level_monster_t *m)
+function monster_func2_type9(const m: level_monster_p): Boolean;
+var
+  flags: uint8_t;
 begin
   m.type9.x_step := 0;
-  uint8_t flags := m.flags;
-  if (not monster_func2_type1(m)) then
+  flags := m.flags;
+  if not monster_func2_type1(m) then
   begin
-    return false;
+    Result := False;
+    Exit;
   end;
+
   flags := flags or 5;
   if g_vars.level_num = 6 then
-  begin
     flags := flags or $80;
-  end;
   m.flags := flags;
-  return true;
+  Result := True;
 end;
 
 static bool monster_func2_type10(struct level_monster_t *m)
