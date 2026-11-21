@@ -110,10 +110,10 @@ begin
   end;
 end;
 
-procedure monster_rotate_pos(struct object_t *obj, struct level_monster_t *m);
+procedure monster_rotate_pos(const obj: object_p; const m: level_monster_p);
 begin
-  obj.x_pos := m.x_pos + ((m.type4.radius * (((int8_t)cos_tbl[m.type4.angle]) shr 2)) shr 4);
-  obj.y_pos := m.y_pos + ((m.type4.radius * (((int8_t)sin_tbl[m.type4.angle]) shr 2)) shr 4);
+  obj.x_pos := m.x_pos + (m.type4.radius * (int8_t(cos_tbl[m.type4.angle]) shr 2) shr 4);
+  obj.y_pos := m.y_pos + (m.type4.radius * (int8_t(sin_tbl[m.type4.angle]) shr 2) shr 4);
   monster_add_orb(m, m.type4.angle, m.type4.radius);
 end;
 
