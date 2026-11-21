@@ -2772,25 +2772,26 @@ begin
     g_vars.player_club_powerup_duration := g_vars.player_club_powerup_duration + 2;
 end;
 
-procedure level_update_player_anim_4(uint8_t al);
+procedure level_update_player_anim_4(const al: uint8_t);
+var
+  x_vel: Integer;
+  p: uint8_pa;
 begin
   if g_vars.player_anim_0x40_flag <> 0 then
   begin
     level_update_player_anim_3_6_7(g_vars.objects_tbl[1].data.p.current_anim_num);
-    exit;
+    Exit;
   end;
   g_vars.player_moving_counter := 0;
   g_vars.player_action_counter := 4;
   level_update_player_club_power;
-  const int x_vel := abs(g_vars.objects_tbl[1].x_velocity);
+  x_vel := abs(g_vars.objects_tbl[1].x_velocity);
   if x_vel > 32 then
-  begin
-    level_update_player_anim_0(al);
-  end;
+    level_update_player_anim_0(al)
   else
   begin
     level_update_player_hdir_x_velocity(32);
-    const uint8_t *p := level_update_player_anim2_num(al, al * 2);
+    p := level_update_player_anim2_num(al, al * 2);
     level_update_object_anim(p);
   end;
 end;
