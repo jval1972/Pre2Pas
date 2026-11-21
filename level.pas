@@ -2425,36 +2425,31 @@ begin
 end;
 
 procedure level_update_player_jump;
+var
+  num: uint8_t;
 begin
   level_update_player_hdir_x_velocity(80);
   level_update_player_y_velocity(192);
-  uint8_t num;
   if g_vars.player_flying_flag then
   begin
     num := 45;
     if g_vars.objects_tbl[1].data.p.y_velocity >= 0 then
-    begin
-      Inc(num); 
-    end;
-  end;
+      Inc(num);
+  end
   else
   begin
     if g_vars.objects_tbl[1].data.p.y_velocity <= 0 then
-    begin
-      exit;
-    end;
+      Exit;
     g_vars.player_nojump_counter := 6;
     if g_vars.player_anim_0x40_flag <> 0 then
-    begin
-      exit;
-    end;
+      Exit;
     num := 12;
     if g_vars.player_jumping_counter >= 12 then
-    begin
-      Inc(num); 
-    end;
+      Inc(num);
   end;
-  g_vars.objects_tbl[1].spr_num := num) or (((g_vars.objects_tbl[1].data.p.hdir < 0) ? $8000 : 0);
+  g_vars.objects_tbl[1].spr_num := num;
+  if g_vars.objects_tbl[1].data.p.hdir < 0 then
+    g_vars.objects_tbl[1].spr_num := g_vars.objects_tbl[1].spr_num or $8000;
 end;
 
 static const uint8_t *level_update_player_anim1_num(uint8_t num, uint16_t anim)
