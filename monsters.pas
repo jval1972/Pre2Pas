@@ -1136,38 +1136,23 @@ begin
   Result := True;
 end;
 
-bool monster_func2(int type, struct level_monster_t *m)
+function monster_func2(const monster_type: integer; const m: level_monster_p)
 begin
-  case type  of
-  begin
-    0:
-    return monster_func2_type0(m);
-  1:
-    return monster_func2_type1(m);
-  2:
-    return monster_func2_type2(m);
-  3:
-    return monster_func2_type3(m);
-  4:
-    return monster_func2_type4(m);
-  5:
-  6:
-  7:
-  8:
-    return monster_func2_type5_6_7_8(m);
-  9:
-    return monster_func2_type9(m);
-  10:
-    return monster_func2_type10(m);
-  11:
-    return monster_func2_type11(m);
-  12:
-    return monster_func2_type12(m);
-  default:
-    print_warning('monster_func2 unhandled monster type %d', type);
-    break;
+  case monster_type of
+    0: Result := monster_func2_type0(m);
+    1: Result := monster_func2_type1(m);
+    2: Result := monster_func2_type2(m);
+    3: Result := monster_func2_type3(m);
+    4: Result := monster_func2_type4(m);
+    5, 6, 7, 8: Result := monster_func2_type5_6_7_8(m);
+    9: Result := monster_func2_type9(m);
+   10: Result := monster_func2_type10(m);
+   11: Result := monster_func2_type11(m);
+   12: Result := monster_func2_type12(m);
+  else
+    print_warning('monster_func2 unhandled monster type %d', [monster_type]);
+    Result := False;
   end;
-  return false;
 end;
 
 end.
