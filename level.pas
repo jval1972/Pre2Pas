@@ -4282,24 +4282,17 @@ end;
 procedure level_shake_screen;
 begin
   if g_vars.shake_screen_counter < 1 then
-  begin
-    exit;
-  end
-  else if g_vars.shake_screen_counter = 1 then
-  begin
-    g_vars.shake_screen_voffset := 0;
-  end
-  else if ((g_vars.level_draw_counter) and (1) = 0) then
-  begin
-    g_vars.shake_screen_voffset := 0;
-  end;
+    Exit;
+
+  if g_vars.shake_screen_counter = 1 then
+    g_vars.shake_screen_voffset := 0
+  else if g_vars.level_draw_counter and 1 = 0 then
+    g_vars.shake_screen_voffset := 0
   else
   begin
     if (g_vars.objects_tbl[1].data.p.current_anim_num <> 5) and (g_vars.objects_tbl[1].data.p.current_anim_num <> 32) then
-    begin
       g_vars.objects_tbl[1].y_pos := g_vars.objects_tbl[1].y_pos - 12;
-    end;
-    Inc(g_vars.shake_screen_counter); 
+    Inc(g_vars.shake_screen_counter);
     g_vars.shake_screen_voffset := g_vars.shake_screen_counter;
   end;
   g_sys.shake_screen(0, g_vars.shake_screen_voffset);
