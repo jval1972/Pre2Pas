@@ -2476,7 +2476,7 @@ begin
   Result := g_vars.objects_tbl[1].data.p.anim;
 end;
 
-function level_find_object_club_projectile: object_p
+function level_find_object_club_projectile: object_p;
 var
   i: integer;
 begin
