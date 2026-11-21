@@ -1073,19 +1073,20 @@ begin
   Result := False;
 end;
 
-static bool monster_func2_type11(struct level_monster_t *m)
+function monster_func2_type11(const m: level_monster_p): Boolean;
 begin
   if m.current_tick < UCHAR_MAX then
+    Inc(m.current_tick);
+
+  if (m.respawn_ticks > m.current_tick shr 2) or not monster_func2_type1(m) then
   begin
-    Inc(m.current_tick);  
+    Result := False;
+    Exit;
   end;
-  if (m.respawn_ticks > (m.current_tick shr 2)) or ( not monster_func2_type1(m)) then
-  begin
-    return false;
-  end;
+
   m.flags := $37;
-  g_vars.monster.current_object.y_pos -:= (random_get_number) and ($3F);
-  return true;
+  g_vars.monster.current_object.y_pos := g_vars.monster.current_object.y_pos - (random_get_number and $3F);
+  Result := True;
 end;
 
 static bool monster_func2_type12(struct level_monster_t *m)
