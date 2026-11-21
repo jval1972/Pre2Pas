@@ -4394,11 +4394,14 @@ begin
   g_vars.objects_tbl[4].spr_num := spr_num;
 end;
 
-static int level_completed_bonuses_animation_helper
+function level_completed_bonuses_animation_helper: Integer;
+var
+  i: Integer;
+  obj: object_p;
+  y_velocity, spr_num: Integer;
 begin
-  bp := 0: Integer;
-do
-  begin
+  Result := 0;
+  repeat
     level_update_object_anim(g_vars.objects_tbl[1].data.p.anim);
     video_clear;
     level_completed_bonuses_animation_fixup_object4_spr_num;
@@ -4407,29 +4410,28 @@ do
     level_sync;
     for i := 0 to 19 {20 - 1} do
     begin
-      struct object_t *obj := @g_vars.objects_tbl[55 + i];
+      obj := @g_vars.objects_tbl[55 + i];
       if obj.spr_num = $FFFF then
-      begin
-        continue;
-      end;
-  y_velocity := obj.data.t.y_velocity: Integer;
+        Continue;
+
+      y_velocity := obj.data.t.y_velocity;
       if y_velocity < 128 then
       begin
         y_velocity := y_velocity + 8;
         obj.data.t.y_velocity := y_velocity;
       end;
-      obj.y_pos +:= y_velocity shr 4;
-      Inc(bp);  
+
+      obj.y_pos := obj.y_pos + y_velocity shr 4;
+      Inc(Result);
       if obj.y_pos >= 145 then
       begin
-        const int spr_num := obj.spr_num and $1FFF;
-        g_vars.score +:= score_tbl[score_spr_lut[spr_num - 110]];
+        spr_num := obj.spr_num and $1FFF;
+        g_vars.score := g_vars.score + score_tbl[score_spr_lut[spr_num - 110]];
         obj.spr_num := $FFFF;
         play_sound(8);
       end;
     end;
-  end; while ((g_vars.level_draw_counter) and (7) <> 0);
-  return bp;
+  until g_vars.level_draw_counter and 7 = 0;
 end;
 
 procedure level_completed_bonuses_animation;
