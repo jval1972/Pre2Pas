@@ -689,39 +689,35 @@ begin
   end;
 end;
 
-procedure monster_func1_type12(struct object_t *obj);
+procedure monster_func1_type12(const obj: object_p);
+var
+  state: uint8_t;
+  m: level_monster_p;
+  x_vel: Integer;
 begin
-  struct level_monster_t *m := obj.data.m.ref;
-  const uint8_t state := obj.data.m.state;
+  m := obj.data.m.ref;
+  state := obj.data.m.state;
   if state = 0 then
   begin
-    x_vel := m.type12.unkD: Integer;
+    x_vel := m.type12.unkD;
     if g_vars.objects_tbl[1].x_pos < obj.x_pos then
-    begin
       x_vel := -x_vel;
-    end;
     obj.data.m.x_velocity := x_vel shl 4;
     obj.data.m.state := 1;
   end
   else if state = 1 then
   begin
-    if (obj.data.m.flags) and ($20) then
+    if obj.data.m.flags and $20 <> 0 then
+      m.current_tick := 0
+    else
     begin
-      m.current_tick := 0;
-    end;
-  else
-  begin
-    Inc(m.current_tick);  
+      Inc(m.current_tick);
       if m.current_tick >= 154 then
-      begin
         obj.data.m.state := $FF;
-      end;
     end;
   end
   else if state = $FF then
-  begin
     monster_update_y_velocity(obj, m);
-  end;
 end;
 
 procedure monster_func1(int type, struct object_t *obj);
