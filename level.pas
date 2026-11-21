@@ -3,7 +3,10 @@ unit level;
 interface
 
 procedure level_completed_bonuses_animation;
+
 procedure level_player_death_animation;
+
+procedure do_gameover_animation;
 
 implementation
 
