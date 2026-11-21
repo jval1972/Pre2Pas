@@ -4051,10 +4051,12 @@ begin
 end;
 
 procedure level_wait;
+var
+  diff: Integer;
 begin
   update_input;
-  const int diff := (g_vars.timestamp + (1000 / 30)) - g_sys.get_timestamp;
-  g_sys.sleep(MAX(diff, 10));
+  diff := (g_vars.timestamp + (1000 div 30)) - g_sys.get_timestamp;
+  g_sys.sleep(MaxI(diff, 10));
   g_vars.timestamp := g_sys.get_timestamp;
 end;
 
