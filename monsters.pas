@@ -779,19 +779,25 @@ begin
   Result := False;
 end;
 
-static bool monster_is_visible(int x_pos, int y_pos)
+function monster_is_visible(int x_pos, int y_pos): Boolean;
+var
+  dx, dy: Integer;
 begin
-  const int dx := (x_pos shr 4) - g_vars.tilemap.x;
-  if (dx < -2) or (dx > (TILEMAP_SCREEN_W + 2)) then
+  dx := (x_pos shr 4) - g_vars.tilemap.x;
+  if (dx < -2) or (dx > TILEMAP_SCREEN_W + 2) then
   begin
-    return false;
+    Result := False;
+    Exit;
   end;
-  const int dy := (y_pos shr 4) - g_vars.tilemap.y;
-  if (dy < -2) or (dy > (TILEMAP_SCREEN_H + 2)) then
+
+  dy := (y_pos shr 4) - g_vars.tilemap.y;
+  if (dy < -2) or (dy > TILEMAP_SCREEN_H + 2) then
   begin
-    return false;
+    Result := False;
+    Exit;
   end;
-  return true;
+
+  Result := True;
 end;
 
 static bool monster_func2_type0(struct level_monster_t *m)
