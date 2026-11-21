@@ -89,20 +89,23 @@ begin
   Result := nil;
 end;
 
-procedure monster_add_orb(struct level_monster_t *m, int index, int step);
+procedure monster_add_orb(const m: level_monster_p; const index, step: Integer);
+var
+  i: Integer;
+  radius: uint8_t;
+  r: orb_p;
 begin
-  step := step shr 2;
-  uint8_t radius := step;
+  radius := step shr 2;
   for i := 0 to 2 {3 - 1} do
   begin
-    struct orb_t *r := find_orb;
-    if r then
+    r := find_orb;
+    if r <> nil then
     begin
       r.x_pos := m.x_pos;
       r.y_pos := m.y_pos - 24;
       r.radius := radius;
       r.index_tbl := index;
-      radius := radius + step;
+      radius := radius + step shr 2;
     end;
   end;
 end;
