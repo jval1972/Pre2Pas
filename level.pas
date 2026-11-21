@@ -4617,22 +4617,25 @@ begin
   video_set_sprite_pos_flags(0);
 end;
 
-procedure update_object_demo_animation(struct object_t *obj);
+procedure update_object_demo_animation(const obj: object_p);
+var
+  p: uint8_pa;
+  num: int16_t;
+  spr_num: Integer;
 begin
-  const uint8_t *p := obj.data.m.anim;
-  int16_t num := READ_LE_UINT16(p);
+  p := obj.data.m.anim;
+  num := READ_LE_UINT16(@p[0]);
   if num < 0 then
   begin
-    p := p + num;
+    p := @p[num];
     num := READ_LE_UINT16(p);
   end;
-  spr_num := (num) and ($1FFF) + g_res.spr_monsters_offset: Integer;
+
+  spr_num := (num and $1FFF) + g_res.spr_monsters_offset;
   if obj.data.m.x_velocity < 0 then
-  begin
     spr_num := spr_num or $8000;
-  end;
   obj.spr_num := spr_num;
-  obj.data.m.anim := p + 2;
+  obj.data.m.anim := @p[2];
 end;
 
 procedure do_demo_animation;
