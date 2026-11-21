@@ -516,6 +516,7 @@ begin
   end;
 end;
 
+(*
 begin
   { Wire up g_sys and game_p2 (the C code uses static initialisation) }
   g_sys.input.direction := 0;
@@ -550,5 +551,7 @@ begin
   game_p2.run;
 
   Writeln(string(game_p2.name), ' finished');
+*)
+  
 end.
 
