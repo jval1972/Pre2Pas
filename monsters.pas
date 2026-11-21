@@ -344,35 +344,45 @@ begin
     monster_update_y_velocity(obj, m);
 end;
 
-procedure monster_func1_type6(struct object_t *obj);
-begin
-  
 const
-  data: array[0..19] of uint8_t = (
+  type6_data: array[0..19] of uint8_t = (
     $40, $28, $50, $26, $10, $30, $20, $36, $10, $3C, $08, $32, $F8, $32, $F0,
     $30, $E0, $28, $F0, $FF
   );
+
+procedure monster_func1_type6(const obj: object_p);
+var
+  state: uint8_t;
+  m: level_monster_p;
+  x_vel: Integer;
+  dx: Integer;
+  p: uint8_pa;
+  flag: Boolean;
+  d, x, y: Integer;
+begin
   monster_func1_helper(obj, obj.x_pos, obj.y_pos);
-  struct level_monster_t *m := obj.data.m.ref;
-  const int x_vel := (obj.x_pos <= g_vars.objects_tbl[1].x_pos) ? 1 : -1;
+  m := obj.data.m.ref;
+  if obj.x_pos <= g_vars.objects_tbl[1].x_pos then
+    x_vel := 1
+  else
+    x_vel := -1;
   obj.data.m.x_velocity := x_vel;
-  const uint8_t state := obj.data.m.state;
+  state := obj.data.m.state;
   if state = 0 then
   begin
-    const int dx := abs(g_vars.objects_tbl[1].x_pos - obj.x_pos) shr 4;
+    dx := abs(g_vars.objects_tbl[1].x_pos - obj.x_pos) shr 4;
     if m.type6.x_range < dx then
-    begin
-      exit;
-    end;
+      Exit;
+
     obj.data.m.state := 1;
-    m.type6.pos := data;
+    m.type6.pos := @type6_data[0];
   end
   else if state = 1 then
   begin
-    const uint8_t *p := m.type6.pos;
-  flag := false: boolean;
-  d := 3: Integer;
-    int x := g_vars.objects_tbl[1].x_pos + (int8_t)p[0] - obj.x_pos;
+    p := m.type6.pos;
+    flag := false;
+    d := 3;
+    x := g_vars.objects_tbl[1].x_pos + int8_t(p[0]) - obj.x_pos;
     if x <= 0 then
     begin
       x := -x;
@@ -383,11 +393,9 @@ const
       obj.x_pos := obj.x_pos + d;
       flag := true;
     end;
-    int y := (int8_t)p[1];
+    y := int8_t(p[1]);
     if g_vars.player_anim_0x40_flag <> 0 then
-    begin
       y := y + 5;
-    end;
     y := g_vars.objects_tbl[1].y_pos - y - obj.y_pos;
     d := 3;
     if y <= 0 then
@@ -403,19 +411,13 @@ const
     if flag then
     begin
       if p[2] = $FF then
-      begin
-        m.type6.pos := data;
-      end;
-  else
-  begin
-    m.type6.pos := p + 2;
-  end;
-end;
+        m.type6.pos := @type6_data[0]
+      else
+        m.type6.pos := @p[2];
+    end;
   end
   else if state = $FF then
-  begin
     monster_update_y_velocity(obj, m);
-  end;
 end;
 
 procedure monster_func1_type7(struct object_t *obj);
