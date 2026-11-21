@@ -255,27 +255,26 @@ begin
     monster_update_y_velocity(obj, m);
 end;
 
-procedure monster_func1_type4(struct object_t *obj);
+procedure monster_func1_type4(const obj: object_p);
+var
+  state: uint8_t;
+  m: level_monster_p;
+  dy: Integer;
 begin
   monster_func1_helper(obj, obj.x_pos, obj.y_pos);
-  struct level_monster_t *m := obj.data.m.ref;
-  const uint8_t state := obj.data.m.state;
+  m := obj.data.m.ref;
+  state := obj.data.m.state;
   if state = 0 then
   begin
-    if (monster_next_tick(m)) then
-    begin
-      exit;
-    end;
-    const int dy := obj.y_pos - m.y_pos;
+    if monster_next_tick(m) then
+      Exit;
+
+    dy := obj.y_pos - m.y_pos;
     monster_add_orb(m, 0, dy);
     if m.type4.radius > dy then
-    begin
-      obj.y_pos := obj.y_pos + 2;
-    end;
-  else
-  begin
-    obj.data.m.state := 1;
-  end;
+      obj.y_pos := obj.y_pos + 2
+    else
+      obj.data.m.state := 1;
   end
   else if state = 1 then
   begin
@@ -290,20 +289,14 @@ begin
   else if state = 2 then
   begin
     monster_rotate_pos(obj, m);
-    if (m.type4.angle) and ($80) then
-    begin
-      Inc(m.type4.angle_step);  
-    end;
-  else
-  begin
-    Dec(m.type4.angle_step);  
-  end;
+    if m.type4.angle and $80 <> 0 then
+      Inc(m.type4.angle_step);
+    else
+      Dec(m.type4.angle_step);
     m.type4.angle := m.type4.angle + m.type4.angle_step;
   end
   else if state = $FF then
-  begin
     monster_update_y_velocity(obj, m);
-  end;
 end;
 
 procedure monster_func1_type5(struct object_t *obj);
