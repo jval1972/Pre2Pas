@@ -3780,21 +3780,22 @@ begin
 end;
 
 procedure level_draw_front_tiles;
+var
+  offset: uint16_t;
+  x, y; Integer;
+  tile_num: uint8_t;
 begin
-  if ((g_vars.tile_attr2_flags) and ($40) = 0) then (* no front tiles *)
+  if g_vars.tile_attr2_flags and $40 = 0 then (* no front tiles *)
+    Exit;
+
+  offset := (g_vars.tilemap.y shl 8)) or (g_vars.tilemap.x;
+  for y := 0 to TILEMAP_SCREEN_H div 16 do
   begin
-    exit;
-  end;
-  uint16_t offset := (g_vars.tilemap.y shl 8)) or (g_vars.tilemap.x;
-  for (int y := 0; y < (TILEMAP_SCREEN_H / 16) + 1; ++y) do
-  begin
-    for (int x := 0; x < (TILEMAP_SCREEN_W / 16) + 1; ++x) do
+    for x := 0 to TILEMAP_SCREEN_W div 16 do
     begin
-      const uint8_t tile_num := level_get_tile(offset + x);
-      if (g_res.level.tile_attributes2[tile_num]) and ($40) then
-      begin
+      tile_num := level_get_tile(offset + x);
+      if g_res.level.tile_attributes2[tile_num] and $40 <> 0 then
         level_draw_front_tile(tile_num, x, y);
-      end;
     end;
     offset := offset + 256;
   end;
