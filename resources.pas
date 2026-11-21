@@ -113,7 +113,7 @@ type
 
   level_monster_type6_t = packed record
     XRange: uint8_t;
-    Pos: uint8_p;
+    Pos: uint8_pa;
   end;
   level_monster_type6_p = ^level_monster_type6_t;
 
