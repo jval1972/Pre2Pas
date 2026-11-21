@@ -22,7 +22,7 @@ var
   _score_8_digits: Boolean = True; (* maximum score 99.999.999 *)
   _demo_inputs: Boolean = False;
   _expert: Boolean = True;
-  _redraw_panel: Boolean := True;
+  _redraw_panel: Boolean = True;
   _undefined: Boolean := $55AA;
 
 const
