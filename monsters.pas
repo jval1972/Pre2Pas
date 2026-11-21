@@ -650,49 +650,44 @@ begin
   end;
 end;
 
-procedure monster_func1_type11(struct object_t *obj);
+procedure monster_func1_type11(const obj: object_p);
+var
+  state: uint8_t;
+  m: level_monster_p;
+  x_vel: Integer;
 begin
   monster_func1_helper(obj, obj.x_pos, obj.y_pos);
-  struct level_monster_t *m := obj.data.m.ref;
-  const uint8_t state := obj.data.m.state;
+  m := obj.data.m.ref;
+  state := obj.data.m.state;
   if state = 0 then
   begin
     if g_vars.monster.hit_mask = 0 then
-    begin
-      exit;
-    end;
+      Exit;
+
     obj.data.m.state := 1;
-    m.flags &:=  not 0x10;
-  x_vel := m.type11.unkD shl 4: Integer;
+    m.flags := m.flags not $10;
+    x_vel := m.type11.unkD shl 4;
     if g_vars.objects_tbl[1].x_pos <= obj.x_pos then
-    begin
       x_vel := -x_vel;
-    end;
     obj.data.m.x_velocity := x_vel;
     obj.data.m.y_velocity := -(m.type11.unkE shl 4);
   end
   else if state = 1 then
   begin
-    if (obj.data.m.y_velocity < (m.type11.unkF shl 4)) then
-    begin
+    if obj.data.m.y_velocity < (m.type11.unkF shl 4) then
       obj.data.m.y_velocity := obj.data.m.y_velocity + 8;
-    end;
   end
   else if state = $FF then
   begin
-    if ((obj.data.m.flags) and ($20) <> 0) or (g_vars.objects_tbl[1].y_pos >= obj.y_pos) then
+    if (obj.data.m.flags and $20 <> 0) or (g_vars.objects_tbl[1].y_pos >= obj.y_pos) then
     begin
       if obj.data.m.y_velocity < 240 then
-      begin
         obj.data.m.y_velocity := obj.data.m.y_velocity + 15;
-      end;
-    end;
-  else
-  begin
-    monster_reset(obj, m);
+    end
+    else
+      monster_reset(obj, m);
   end;
 end;
-  end;
 
 procedure monster_func1_type12(struct object_t *obj);
 begin
