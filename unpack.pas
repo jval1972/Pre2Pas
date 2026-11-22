@@ -3,7 +3,9 @@ unit unpack;
 interface
 
 uses
-  basetypes, Classes;
+  Classes,
+  basetypes,
+  io;
 
 implementation
 
@@ -62,87 +64,95 @@ begin
   end;
 end;
 
-static int unpack_eat(FILE *in, struct unpack_eat_t *u)
+function unpack_eat(const inp: TStream; const u: unpack_eat_p): Integer;
+const
+  H_SIZE = 17;
+var
+  buffer: array[0..H_SIZE - 1] of uint8_t;
+  header_size, output_size: Integer;
+  crc: uint16_t;
+  output_buffer: uint8_pa;
+  i, b, n:Integer;
+  offset_lo, offset_hi: Integer;
+  b8: uint8_t;
 begin
-  uint8_t buffer[17];
-  const int header_size := fread(buffer, 1, sizeof(buffer), in);
-  if (header_size <> 17) or (READ_LE_UINT16(buffer + 4) <> $899D) or (READ_LE_UINT16(buffer + 6) <> $6C64) then
+  header_size := inp.Read(buffer, H_SIZE);
+  if (header_size <> H_SIZE) or (READ_LE_UINT16(@buffer[4]) <> $899D) or (READ_LE_UINT16(@buffer[6]) <> $6C64) then
   begin
     print_error('Unexpected signature for .eat file');
-    return 0;
+    Result := 0;
+    Exit;
   end;
-  const uint16_t crc := READ_LE_UINT16(buffer + 12);
-  const int output_size := (buffer[14] shl 14) + READ_LE_UINT16(buffer + 15);
-  print_debug(DBG_UNPACK, 'uncompressed size %d crc $%04x', output_size, crc);
 
-  uint8_t *output_buffer := (uint8_t *)malloc(output_size);
-  if not output_buffer then
+  crc := READ_LE_UINT16(@buffer[12]);
+  output_size := (buffer[14] shl 14) + READ_LE_UINT16(@buffer[15]);
+  print_debug(DBG_UNPACK, 'uncompressed size %d crc $%04x', [output_size, crc]);
+
+  output_buffer := malloc(output_size);
+  if output_buffer = nil then
   begin
-    print_error('Failed to allocate EAT unpack buffer, %d bytes', output_size);
-    return 0;
+    print_error('Failed to allocate EAT unpack buffer, %d bytes', [output_size]);
+    Result := 0;
+    Exit;
   end;
-  u.fp := in;
+
+  u.fp := inp;
   u.dst := output_buffer;
   u.len := 16;
   u.bits := fread_le16(u.fp);
   while true do
   begin
-    while (next_bit(u)) do
+    while next_bit(u) <> 0 do
     begin
-      *u.dst++:= fgetc(u.fp);
+      inp.Read(u.dst[0], 1);
+      u.dst := @u.dst[1];
     end;
-    const int b := next_bit(u);
-    const int offset_lo := fgetc(u.fp);
-    if b then
+
+    b := next_bit(u);
+    inp.Read(b8, 1);
+    offset_lo := b8;
+    if b <> 0 then
     begin
-      offset_hi := $FE) or (next_bit(u): Integer;
-      if (not next_bit(u)) then
+      offset_hi := $FE or next_bit(u);
+      if next_bit(u) = 0 then
       begin
-        i := 1: Integer;
-        for (; i < 4) and ( not next_bit(u); ++i) do
+        i := 1;
+        while (i < 4) and (next_bit(u) = 0) do
         begin
           offset_hi := (offset_hi shl 1)) or (next_bit(u);
+          Inc(i);
         end;
         offset_hi := offset_hi - (1 shl i);
       end;
-      const int n := zero_bits(u, 4);
+      n := zero_bits(u, 4);
       if n <> 4 then
+        copy_reference(u, n + 3, offset_hi, offset_lo)
+      else if next_bit(u) <> 0 then
+        copy_reference(u, next_bit(u) + 7, offset_hi, offset_lo)
+      else if next_bit(u) = 0 then
+        copy_reference(u, get_bits(u, 3) + 9, offset_hi, offset_lo)
+      else
       begin
-        copy_reference(u, n + 3, offset_hi, offset_lo);
-  end
-  else if (next_bit(u)) then
-  begin
-    copy_reference(u, next_bit(u) + 7, offset_hi, offset_lo);
-  end
-  else if (not next_bit(u)) then
-  begin
-    copy_reference(u, get_bits(u, 3) + 9, offset_hi, offset_lo);
-  end;
-  else
-  begin
-    copy_reference(u, fgetc(u.fp) + 17, offset_hi, offset_lo);
-  end;
-end;
-  else
-  begin
-    if (next_bit(u)) then
+        inp.Read(b8, 1);
+        copy_reference(u, b8 + 17, offset_hi, offset_lo);
+      end;
+    end
+    else
+    begin
+      if next_bit(u) <> 0 then
       begin
-        const int offset_hi := ($F8) or (get_bits(u, 3)) - 1;
+        offset_hi := $F8 or get_bits(u, 3) - 1;
         copy_reference(u, 2, offset_hi, offset_lo);
-  end
-  else if offset_lo = $FF then
-  begin
-    break;
+      end
+      else if offset_lo = $FF then
+        Break
+      else
+        copy_reference(u, 2, $FF, offset_lo);
+    end;
   end;
-  else
-  begin
-    copy_reference(u, 2, $FF, offset_lo);
-  end;
-end;
-  end;
-  assert((u.dst - output_buffer) = output_size);
+  assert(CPOINTER(u.dst) - CPOINTER(output_buffer) = output_size);
   u.dst := output_buffer;
-  return output_size;
+  Result := output_size;
 end;
 
 struct unpack_sqz_t
