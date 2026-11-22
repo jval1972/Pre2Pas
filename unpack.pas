@@ -202,14 +202,14 @@ begin
   u.current_bits := u.current_bits and ((1 shl u.bits_left) - 1);
 end;
 
-static uint16_t unpack_sqz_get_code(FILE *in, struct unpack_sqz_t *u)
+function unpack_sqz_get_code(const inp: TStream; const u: unpack_sqz_p): uint16_t;
 begin
   if (u.top_code = u.new_codes) and (u.code_size <> 12) then
   begin
-    Inc(u.code_size); 
+    Inc(u.code_size);
     u.top_code := u.top_code shl 1;
   end;
-  return unpack_sqz_get_bits(in, u, u.code_size);
+  Result := unpack_sqz_get_bits(in, u, u.code_size);
 end;
 
 static uint16_t unpack_sqz_clear_code(FILE *in, struct unpack_sqz_t *u)
