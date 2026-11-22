@@ -6,11 +6,12 @@ implementation
 
 uses
   game,
+  gamedefs,
   util;
 
 procedure InitOptions;
 begin
-  g_options.cheats: 0;
+  g_options.cheats := 0;
   g_options.start_level := 0;
   g_options.start_xpos16 := -1;
   g_options.start_ypos16 := -1;
