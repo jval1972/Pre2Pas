@@ -80,12 +80,12 @@ initialization
   Rewrite(_std_debug);
 
   {$IFDEF DEBUG}
-  debugEnabled := True;
+  g_debug_mask := $FFFF;
   {$ENDIF}
 
 finalization
-  Closefile(_std_out);
-  Closefile(_std_err);
-  Closefile(_std_debug);
+  CloseFile(_std_out);
+  CloseFile(_std_err);
+  CloseFile(_std_debug);
 
 end.

@@ -280,14 +280,16 @@ procedure load_leveldat(p: uint8_p; level: level_p);
 
 function load_file(const filename: string): uint8_pa;
 
+var
+  datapath: string = '';
+
 implementation
 
 uses
-  SysUtils, Classes, io;
-
-var
-  debugEnabled: Boolean = False;
-  datapath: string = '';
+  SysUtils,
+  Classes,
+  io,
+  unpacklib;
 
 { Case-insensitive file lookup inside a directory. Returns the resolved path
   (not an open handle). }
@@ -316,24 +318,6 @@ begin
   end;
 
   Result := False;
-end;
-
-{ Stand-in for the SQZ unpacker: reads the whole file as-is. See notes. }
-function unpack(const fileName: string; out size: Integer): uint8_pa;
-var
-  fs: TFileStream;
-  p: Pointer;
-begin
-  fs := TFileStream.Create(fileName, fmOpenRead or fmShareDenyNone);
-  try
-    size := Integer(fs.Size);
-    p := nil;
-    GetMem(p, size);
-    fs.ReadBuffer(p^, size);
-    Result := uint8_pa(p);
-  finally
-    fs.Free;
-  end;
 end;
 
 { ---- Helpers for the C macros and pointer operations ---- }
@@ -377,12 +361,18 @@ end;
 
 function load_file(const filename: string): uint8_pa;
 var
+  fs: TFileStream;
   fp: string;
 begin
   if fopenNocase(datapath, filename, fp) then
   begin
     print_debug(DBG_RESOURCE, 'Loading ''%s''...', [filename]);
-    Result := unpack(fp, g_uncompressed_size);
+    fs := TFileStream.Create(fp, fmOpenRead);
+    try
+      Result := unpack(fs, g_uncompressed_size);
+    finally
+      fs.Free;
+    end;
     print_debug(DBG_RESOURCE, 'Uncompressed size %d', [g_uncompressed_size]);
     Exit;
   end;
