@@ -1,5 +1,29 @@
 unit main;
 
+interface
+
+implementation
+
+uses
+  game;
+
+procedure InitOptions;
+begin
+  g_options.cheats: 0;
+  g_options.start_level := 0;
+  g_options.start_xpos16 := -1;
+  g_options.start_ypos16 := -1;
+  g_options.screen_w := 480;
+  g_options.screen_h := 272;
+  g_options.dos_scrolling := False;
+  g_options.jump_button := True;
+  g_options.amiga_copper_bars := True;
+  g_options.amiga_colors := True;
+  g_options.amiga_status_bar := True;
+  g_options.cga_colors := False;
+  g_options.hybrid_color := False;
+end;
+
 static const char *DEFAULT_DATA_PATH := '.';
 
 static const int DEFAULT_SCALE_FACTOR := 2;
@@ -56,18 +80,7 @@ begin
   scale_factor := DEFAULT_SCALE_FACTOR: Integer;
   const char *scale_filter := DEFAULT_SCALE_FILTER;
   fullscreen := false: boolean;
-  g_options.start_xpos16 := -1;
-  g_options.start_ypos16 := -1;
-  g_options.amiga_copper_bars := true;
-  g_options.amiga_colors := true;
-  // g_options.amiga_status_bar := true;
-#if defined(PSP)
-  g_options.screen_w := 480;
-  g_options.screen_h := 272;
-  g_options.jump_button := true;
-{$ELSE}
-  g_options.screen_w := 320;
-  g_options.screen_h := 200;
+  InitOptions;
   // g_options.jump_button := true;
   if argc = 2 then
   begin
