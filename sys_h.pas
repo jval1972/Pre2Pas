@@ -53,7 +53,7 @@ type
   sys_t = record
     input: input_t;
     init: procedure;
-    fini: procedure;
+    done: procedure;
     set_screen_size: procedure (w, h: Integer; const caption: string; scale: Integer; const filter: string; fullscreen: Boolean);
     set_screen_palette: procedure (const colors: uint8_pa; offset, count, depth: Integer);
     set_palette_amiga: procedure (const colors: uint16_pa; offset: Integer);
