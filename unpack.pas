@@ -4,11 +4,15 @@ interface
 
 uses
   Classes,
-  basetypes,
-  io;
+  basetypes;
+
+function unpack(const inp: TStream; var uncompressed_size: Integer): uint8_pa;
 
 implementation
 
+uses
+  io;
+  
 type
   unpack_eat_t = packed record
     fp: TStream;
@@ -441,31 +445,36 @@ begin
 end;
 
 
-uint8_t *unpack(FILE *in, int *uncompressed_size)
+function unpack(const inp: TStream; var uncompressed_size: Integer): uint8_pa;
 var
   uneat: unpack_eat_t;
+  sig: uint16_t;
 begin
-  const uint16_t sig := fread_le16(in);
-  fseek(in, 0, SEEK_SET);
+  sig := fread_le16(inp);
+  inp.Position := 0;
   if sig = $4CB4 then
   begin
-    memset(@uneat, 0, sizeof(uneat));
-    *uncompressed_size := unpack_eat(in,) and (uneat);
-    return uneat.dst;
+    memset(@uneat, 0, SizeOf(uneat));
+    uncompressed_size := unpack_eat(inp, @uneat);
+    Result := uneat.dst;
+    Exit;
   end
-  else if ((sig shr 8) = $10) then
+  else if sig shr 8 = $10 then
   begin
-    memset(@unsqz, 0, sizeof(unsqz));
-    *uncompressed_size := unpack_sqz(in,) and (unsqz);
-    return unsqz.dst;
-  end;
+    memset(@unsqz, 0, SizeOf(unsqz));
+    uncompressed_size := unpack_sqz(inp, @unsqz);
+    Result := unsqz.dst;
+    Exit;
+  end
   else
   begin
-    memset(@unsqv, 0, sizeof(unsqv));
-    *uncompressed_size := unpack_sqv(in,) and (unsqv);
-    return unsqv.dst;
+    memset(@unsqv, 0, SizeOf(unsqv));
+    uncompressed_size := unpack_sqv(inp, @unsqv);
+    Result := unsqv.dst;
+    Exit;
   end;
-  *uncompressed_size := 0;
-  return 0;
+
+  uncompressed_size := 0;
+  Result := nil;
 end;
 
