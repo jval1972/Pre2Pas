@@ -322,34 +322,47 @@ type
 var
   unsqv: unpack_sqv_t;
 
-static int unpack_sqv(FILE *in, struct unpack_sqv_t *u)
+function unpack_sqv(const inp: TStream; const u: unpack_sqv_p): Integer;
+var
+  uncompressed_size, dict_len: Integer;
+  output_buffer, dst: uint8_pa;
+  src: uint8_pa;
+  bits_count: Integer;
+  bytes_count: Integer;
+  state: Integer;
+  count: Integer;
+  code, prev: uint8_t;
+  bits, v: uint16_t;
+  carry: Boolean;
 begin
-  
-  fread(u.rd, 1, 6, in);
-  const int uncompressed_size := (READ_LE_UINT16(u.rd) shl 16) + READ_LE_UINT16(u.rd + 2);
-  const int dict_len := READ_LE_UINT16(u.rd + 4);
-  print_debug(DBG_UNPACK, 'SQV uncompressed size %d dict_len %d', uncompressed_size, dict_len);
-  assert(dict_len <= $400);
-  fread(u.dict_buf, 1, dict_len, in);
+  inp.Read(u.rd, 6);
 
-  uint8_t *output_buffer := (uint8_t *)malloc(uncompressed_size);
-  if not output_buffer then
+  uncompressed_size := (READ_LE_UINT16(@u.rd[0]) shl 16) + READ_LE_UINT16(@u.rd[2]);
+  dict_len := READ_LE_UINT16(@u.rd[4]);
+  print_debug(DBG_UNPACK, 'SQV uncompressed size %d dict_len %d', [uncompressed_size, dict_len]);
+  assert(dict_len <= $400);
+
+  inp.Read(u.dict_buf, dict_len);
+
+  output_buffer := malloc(uncompressed_size);
+  if output_buffer = nil then
   begin
-    print_error('Failed to allocate SQV unpack buffer, %d bytes', uncompressed_size);
-    return 0;
+    print_error('Failed to allocate SQV unpack buffer, %d bytes', [uncompressed_size]);
+    Result := 0;
+    Exit;
   end;
 
-  uint8_t *dst := output_buffer;
+  dst := output_buffer;
+  src := @u.rd[0];
+  bits_count := 1;
+  bytes_count := 2;
+  state := 0;
+  count := 0;
+  prev := 0;
+  bits := 0;
+  v := 0;
 
-  const uint8_t *src := u.rd;
-  bits_count := 1: Integer;
-  bytes_count := 2: Integer;
-  state := 0: Integer;
-  count := 0: Integer;
-  uint8_t code, prev := 0;
-  uint16_t bits := 0;
-  uint16_t val := 0;
-  while ((dst - output_buffer) < uncompressed_size) do
+  while CPOINTER(dst) - CPOINTER(output_buffer) < uncompressed_size do
   begin
     Dec(bits_count);  
     if bits_count = 0 then
@@ -357,77 +370,74 @@ begin
       bytes_count := bytes_count - 2;
       if bytes_count = 0 then
       begin
-        bytes_count := fread(u.rd, 1, $1000, in);
+        bytes_count := inp.Read(u.rd, $1000);
         if bytes_count = 0 then
-        begin
-          break;
-        end;
-        bytes_count +:= (bytes_count) and (1);
-        src := u.rd;
+          Break;
+
+        bytes_count := bytes_count + (bytes_count and 1);
+        src := @u.rd[0];
       end;
-      bits := READ_BE_UINT16(src); src +:= 2;
+      bits := READ_BE_UINT16(src);
+      src := @src[2];
       bits_count := 16;
     end;
-    const bool carry := (bits) and ($8000) <> 0;
+    carry := bits and $8000 <> 0;
     bits := bits shl 1;
     if carry then
-    begin
-      val := val + 2;
-    end;
-    assert((val) and (1) = 0);
-    assert(val < dict_len);
-    val := READ_LE_UINT16(u.dict_buf + val);
-    if ((val) and ($8000) = 0) then
-    begin
-      continue;
-    end;
-    val &:=  not 0x8000;
-    case state  of
-    begin
+      v := v + 2;
+    assert(v and 1 = 0);
+    assert(v < dict_len);
+    v := READ_LE_UINT16(@u.dict_buf[v]);
+    if v and $8000 = 0 then
+      Continue;
+
+    v := v and not $8000;
+    case state of
       0:
-      code := val and 255;
-      if val shr 8 then
-      begin
-        case code  of
         begin
-          0:
-          state := 1;
-          break;
-        1:
-          state := 2;
-          break;
-        default:
-          memset(dst, prev, code);
-          dst := dst + code;
+          code := v and 255;
+          if v shr 8 <> 0 then
+          begin
+            case code of
+              0: state := 1;
+              1: state := 2;
+            else
+              memset(dst, prev, code);
+              dst := @dst[code];
+            end;
+          end
+          else
+          begin
+            prev := code;
+            dst[0] := code;
+            dst := @dst[1];
+          end;
           break;
         end;
-      end;
-  else
-  begin
-    *dst++:= prev := code;
-  end;
-      break;
-    1:
-      memset(dst, prev, val);
-      dst := dst + val;
-      state := 0;
-      break;
-    2:
-      count := (val) and (255) shl 8;
-      state := 3;
-      break;
-    3:
-      count |:= val and 255;
-      memset(dst, prev, count);
-      dst := dst + count;
-      state := 0;
-      break;
+      1:
+        begin
+          memset(dst, prev, v);
+          dst := @dst[v];
+          state := 0;
+        end;
+      2:
+        begin
+          count := (v and 255) shl 8;
+          state := 3;
+        end;
+      3:
+        begin
+          count := count or (v and 255);
+          memset(dst, prev, count);
+          dst := @dst[count];
+          state := 0;
+        end;
     end;
-    val := 0;
+    v := 0;
   end;
-  assert((dst - output_buffer) = uncompressed_size);
+  assert(CPOINTER(dst) - CPOINTER(output_buffer) = uncompressed_size);
   u.dst := output_buffer;
-  return uncompressed_size;
+  Result := uncompressed_size;
 end;
 
 
