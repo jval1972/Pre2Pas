@@ -82,7 +82,7 @@ begin
   end;
 end;
 
-procedure sdl2_fini;
+procedure sdl2_done;
 begin
   if _fmt then
   begin
@@ -911,7 +911,7 @@ begin
 struct sys_t g_sys :=
 begin
   .init := sdl2_init,
-  .fini := sdl2_fini,
+  .fini := sdl2_done,
   .set_screen_size := sdl2_set_screen_size,
   .set_screen_palette := sdl2_set_screen_palette,
   .set_palette_amiga := sdl2_set_palette_amiga,

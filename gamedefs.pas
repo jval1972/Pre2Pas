@@ -59,9 +59,9 @@ type
   game_t = packed record
     name: PChar;
     res_init: procedure(dataPath: PChar; vgaSize: int32_t);
-    res_fini: procedure;
+    res_done: procedure;
     snd_init: procedure;
-    snd_fini: procedure;
+    snd_done: procedure;
     run: procedure;
   end;
   game_p = ^game_t;

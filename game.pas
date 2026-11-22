@@ -543,9 +543,9 @@ begin
 
   game_p2.name := PChar('Prehistorik 2');
   game_p2.res_init := res_init;
-  game_p2.res_fini := res_fini;
+  game_p2.res_done := res_done;
   game_p2.snd_init := sound_init;
-  game_p2.snd_fini := sound_fini;
+  game_p2.snd_done := sound_done;
   game_p2.run := game_run;
 
   game_p2.run;

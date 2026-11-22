@@ -81,7 +81,7 @@ begin
   g_sys.start_audio(mix, 0);
 end;
 
-procedure mixer_fini;
+procedure mixer_done;
 begin
   g_sys.stop_audio;
 end;
@@ -116,7 +116,7 @@ end;
 struct mixer_t g_mix :=
 begin
   .init := mixer_init,
-  .fini := mixer_fini,
+  .fini := mixer_done,
   .play_sound := play_sound,
   .play_music := play_music,
 end;

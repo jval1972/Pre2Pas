@@ -274,7 +274,7 @@ var
 
 procedure res_init(const path: string; vgaSize: Integer);
 
-procedure res_fini;
+procedure res_done;
 
 procedure load_leveldat(p: uint8_p; level: level_p);
 
@@ -431,7 +431,7 @@ begin
     g_res.spr_monsters_count := 461;
 end;
 
-procedure res_fini;
+procedure res_done;
 begin
   freeBuf(g_res.maps);
   freeBuf(g_res.motif);

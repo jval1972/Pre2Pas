@@ -6,7 +6,7 @@ const
   MAX_SOUNDS = 11;
 
 procedure sound_init;
-procedure sound_fini;
+procedure sound_done;
 procedure play_sound(num: Integer);
 procedure play_music(num: Integer);
 
@@ -65,7 +65,7 @@ begin
   _music_num := -1;
 end;
 
-procedure sound_fini;
+procedure sound_done;
 begin
 end;
 

@@ -172,10 +172,10 @@ begin
     game.snd_init;
     g_mix.init;
     game.run;
-    g_mix.fini;
-    game.snd_fini;
-    game.res_fini;
-    g_sys.fini;
+    g_mix.done;
+    game.snd_done;
+    game.res_done;
+    g_sys.done;
   end;
   if data_path <> DEFAULT_DATA_PATH then
   begin
