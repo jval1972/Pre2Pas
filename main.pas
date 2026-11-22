@@ -7,6 +7,7 @@ implementation
 uses
   game,
   gamedefs,
+  resources,
   util;
 
 procedure InitOptions;
@@ -29,6 +30,11 @@ end;
 procedure InitVars;
 begin
   memset(@g_vars, 0, SizeOf(vars_t));
+end;
+
+procedure InitRes;
+begin
+  memset(@g_res, 0, SizeOf(resource_t));
 end;
 
 static const char *DEFAULT_DATA_PATH := '.';
