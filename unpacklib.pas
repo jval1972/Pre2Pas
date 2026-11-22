@@ -57,7 +57,8 @@ end;
 
 procedure copy_reference(const u: unpack_eat_p; const count: Integer; const offset_hi, offset_lo: Integer);
 var
-  offset, i: Integer;
+  i: Integer;
+  offset: int16_t;
   v: uint8_t;
 begin
   offset := offset_hi * 256 + offset_lo;
@@ -161,7 +162,7 @@ begin
 end;
 
 type
-  unpack_sqz_t = record
+  unpack_sqz_t = packed record
     top_code: uint16_t;
     code_size: uint8_t;
     new_codes: uint16_t;
@@ -317,7 +318,7 @@ begin
 end;
 
 type
-  unpack_sqv_t = record
+  unpack_sqv_t = packed record
     dict_buf: packed array[0..$200 * 2 - 1] of uint8_t;
     rd: packed array[0..$1000 - 1] of uint8_t;
     dst: uint8_pa;
@@ -417,7 +418,6 @@ begin
             dst[0] := code;
             dst := @dst[1];
           end;
-          break;
         end;
       1:
         begin
