@@ -311,14 +311,16 @@ begin
   u.dst := output_buffer;
 end;
 
-struct unpack_sqv_t
-begin
-  uint8_t dict_buf[$200 * 2];
-  uint8_t rd[$1000];
-  uint8_t *dst;
-end;
+type
+  unpack_sqv_t = record
+    dict_buf: packed array[0..$200 * 2 - 1] of uint8_t;
+    rd: packed array[0..$1000 - 1] of uint8_t;
+    dst: uint8_pa;
+  end;
+  unpack_sqv_p = ^unpack_sqv_t;
 
-static struct unpack_sqv_t unsqv;
+var
+  unsqv: unpack_sqv_t;
 
 static int unpack_sqv(FILE *in, struct unpack_sqv_t *u)
 begin
