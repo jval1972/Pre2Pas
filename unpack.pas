@@ -212,18 +212,19 @@ begin
   Result := unpack_sqz_get_bits(in, u, u.code_size);
 end;
 
-static uint16_t unpack_sqz_clear_code(FILE *in, struct unpack_sqz_t *u)
+function unpack_sqz_clear_code(const inp: TStream; const u: unpack_sqz_p): uint16_t
 begin
   u.top_code := 1 shl SQZ_CODE_WIDTH;
   u.code_size := SQZ_CODE_WIDTH;
   u.new_codes := SQZ_NEW_CODES;
-  const uint16_t code := unpack_sqz_get_code(in, u);
-  if code <> SQZ_END_CODE then
+  Result := unpack_sqz_get_code(in, u);
+  if Result <> SQZ_END_CODE then
   begin
-    u.previous_code := code;
-    *u.dst++:= u.last_code := code and 255;
+    u.previous_code := Result;
+    u.last_code := Result and 255;
+    u.dst[0] := Result and 255;
+    u.dst := @u.dst[1];
   end;
-  return code;
 end;
 
 static int unpack_sqz(FILE *in, struct unpack_sqz_t *u)
