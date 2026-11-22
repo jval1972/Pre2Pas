@@ -27,17 +27,15 @@ begin
   end;
 end;
 
-static int zero_bits(struct unpack_eat_t *u, int count)
+function zero_bits(const u: unpack_eat_p; const count: Integer): Integer;
 begin
-  i := 0: Integer;
-  for (; i < count; ++i) do
+  Result := 0;
+  while Result < count do
   begin
-    if (next_bit(u)) then
-    begin
-      break;
-    end;
+    if next_bit(u) <> 0 then
+      Exit;
+    Inc(Result);
   end;
-  return i;
 end;
 
 static uint8_t get_bits(struct unpack_eat_t *u, int count)
