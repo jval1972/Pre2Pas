@@ -155,29 +155,32 @@ begin
   Result := output_size;
 end;
 
-struct unpack_sqz_t
-begin
-  uint16_t top_code;
-  uint8_t code_size;
-  uint16_t new_codes;
-  uint8_t *dst;
-  bits_left: Integer;
-  uint32_t current_bits;
-  uint8_t last_code;
-  uint16_t previous_code;
-  uint16_t prefix[$1000];
-  uint8_t str[$1000];
-  uint8_t stack[$1000];
-end;
+type
+  unpack_sqz_t = record
+    top_code: uint16_t;
+    code_size; uint8_t;
+    new_codes: uint16_t;
+    dst: uint8_pa;
+    bits_left: Integer;
+    current_bits: uint32_t;
+    last_code: uint8_t;
+    previous_code: uint16_t;
+    prefix: array[0..$1000 - 1] of uint16_t;
+    str: array[0..$1000 - 1] of uint8_t;
+    stack: array[0..$1000 - 1] of uint8_t;
+  end;
+  unpack_sqz_p = ^unpack_sqz_t;
 
-#define SQZ_CODE_WIDTH 9
-#define SQZ_CODE_BASE (1 shl (SQZ_CODE_WIDTH - 1))
+const
+  SQZ_CODE_WIDTH = 9;
+  SQZ_CODE_BASE = 1 shl (SQZ_CODE_WIDTH - 1);
 
-static const int SQZ_CLEAR_CODE := SQZ_CODE_BASE;
-static const int SQZ_END_CODE  := SQZ_CODE_BASE + 1;
-static const int SQZ_NEW_CODES := SQZ_CODE_BASE + 2;
+  SQZ_CLEAR_CODE = SQZ_CODE_BASE;
+  SQZ_END_CODE = SQZ_CODE_BASE + 1;
+  SQZ_NEW_CODES = SQZ_CODE_BASE + 2;
 
-static struct unpack_sqz_t unsqz;
+var
+  unsqz: unpack_sqz_t;
 
 static uint16_t unpack_sqz_get_bits(FILE *in, struct unpack_sqz_t *u, int count)
 begin
