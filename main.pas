@@ -16,8 +16,8 @@ begin
   g_options.start_level := 0;
   g_options.start_xpos16 := -1;
   g_options.start_ypos16 := -1;
-  g_options.screen_w := 480;
-  g_options.screen_h := 272;
+  g_options.screen_w := 320;
+  g_options.screen_h := 200;
   g_options.dos_scrolling := False;
   g_options.jump_button := True;
   g_options.amiga_copper_bars := True;
