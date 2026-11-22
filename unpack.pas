@@ -48,13 +48,17 @@ begin
     Result := (Result shl 1) or next_bit(u);
 end;
 
-procedure copy_reference(struct unpack_eat_t *u, int count, int offset_hi, int offset_lo);
+procedure copy_reference(const u: unpack_eat_p; const count: Integer; const offset_hi, offset_lo: Integer);
+var
+  offset, i: Integer;
+  v: uint8_t;
 begin
-  const int16_t offset := offset_hi * 256 + offset_lo;
+  offset := offset_hi * 256 + offset_lo;
   for i := 0 to count - 1 do
   begin
-    const uint8_t value := u.dst[offset];
-    *u.dst++:= value;
+    v := u.dst[offset];
+    u.dst[0] := v;
+    u.dst := @u.dst[0];
   end;
 end;
 
