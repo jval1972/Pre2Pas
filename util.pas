@@ -14,7 +14,7 @@ function ptrAdd(p: uint8_p; n: int32_t): uint8_p;
 
 function memmove(const dst, src: Pointer; cnt: Integer): Pointer;
 
-function memset(const dst: Pointer; const val: Integer; const cnt: Integer): Pointer;
+function memset(const dst: Pointer; const v: Integer; const cnt: Integer): Pointer;
 
 procedure memcpy(const dst, src: Pointer; cnt: Integer);
 
@@ -116,9 +116,9 @@ begin
   Result := dst;
 end;
 
-function memset(const dst: Pointer; const val: Integer; const cnt: Integer): Pointer;
+function memset(const dst: Pointer; const v: Integer; const cnt: Integer): Pointer;
 begin
-  FillChar(dst^, cnt, val);
+  FillChar(dst^, cnt, v);
   Result := dst;
 end;
 
