@@ -57,8 +57,8 @@ type
 
   { struct game_t }
   game_t = packed record
-    name: PChar;
-    res_init: procedure(dataPath: PChar; vgaSize: int32_t);
+    name: string[20];
+    res_init: procedure(const path: string; vgaSize: int32_t);
     res_done: procedure;
     snd_init: procedure;
     snd_done: procedure;

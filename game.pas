@@ -47,6 +47,8 @@ function random_get_number2: uint16_t;
 
 function random_get_number3(x: uint16_t): uint16_t;
 
+procedure game_run;
+
 function timer_get_counter: LongWord;
 
 procedure input_check_ctrl_alt_w;

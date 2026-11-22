@@ -8,6 +8,7 @@ uses
   game,
   gamedefs,
   resources,
+  sound,
   util;
 
 procedure InitOptions;
@@ -72,6 +73,16 @@ begin
 //  g_sys.render_clear_sprites := render_clear_sprites;
 //  g_sys.render_set_sprites_clipping_rect := render_set_sprites_clipping_rect;
 //  g_sys.print_log := print_log;
+end;
+
+procedure InitGame;
+begin
+  game_p2.name := 'Prehistorik 2';
+  game_p2.res_init := res_init;
+  game_p2.res_done := res_done;
+  game_p2.snd_init := sound_init;
+  game_p2.snd_done := sound_done;
+  game_p2.run := game_run;
 end;
 
 static const char *DEFAULT_DATA_PATH := '.';
