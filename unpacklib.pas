@@ -11,7 +11,8 @@ function unpack(const inp: TStream; var uncompressed_size: Integer): uint8_pa;
 implementation
 
 uses
-  io;
+  io,
+  util;
   
 type
   unpack_eat_t = packed record
@@ -83,7 +84,7 @@ begin
   header_size := inp.Read(buffer, H_SIZE);
   if (header_size <> H_SIZE) or (READ_LE_UINT16(@buffer[4]) <> $899D) or (READ_LE_UINT16(@buffer[6]) <> $6C64) then
   begin
-    print_error('Unexpected signature for .eat file');
+    print_error('Unexpected signature for .eat file', []);
     Result := 0;
     Exit;
   end;
@@ -123,7 +124,7 @@ begin
         i := 1;
         while (i < 4) and (next_bit(u) = 0) do
         begin
-          offset_hi := (offset_hi shl 1)) or (next_bit(u);
+          offset_hi := (offset_hi shl 1) or next_bit(u);
           Inc(i);
         end;
         offset_hi := offset_hi - (1 shl i);
@@ -162,7 +163,7 @@ end;
 type
   unpack_sqz_t = record
     top_code: uint16_t;
-    code_size; uint8_t;
+    code_size: uint8_t;
     new_codes: uint16_t;
     dst: uint8_pa;
     bits_left: Integer;
@@ -213,15 +214,15 @@ begin
     Inc(u.code_size);
     u.top_code := u.top_code shl 1;
   end;
-  Result := unpack_sqz_get_bits(in, u, u.code_size);
+  Result := unpack_sqz_get_bits(inp, u, u.code_size);
 end;
 
-function unpack_sqz_clear_code(const inp: TStream; const u: unpack_sqz_p): uint16_t
+function unpack_sqz_clear_code(const inp: TStream; const u: unpack_sqz_p): uint16_t;
 begin
   u.top_code := 1 shl SQZ_CODE_WIDTH;
   u.code_size := SQZ_CODE_WIDTH;
   u.new_codes := SQZ_NEW_CODES;
-  Result := unpack_sqz_get_code(in, u);
+  Result := unpack_sqz_get_code(inp, u);
   if Result <> SQZ_END_CODE then
   begin
     u.previous_code := Result;
@@ -381,7 +382,7 @@ begin
         bytes_count := bytes_count + (bytes_count and 1);
         src := @u.rd[0];
       end;
-      bits := READ_BE_UINT16(src);
+      bits := READ_BE_UINT16(@src[0]);
       src := @src[2];
       bits_count := 16;
     end;
@@ -478,3 +479,4 @@ begin
   Result := nil;
 end;
 
+end.
