@@ -20,6 +20,8 @@ procedure memcpy(const dst, src: Pointer; cnt: Integer);
 
 function ifByte(cond: Boolean): Byte;
 
+function fread_le16(fp: TStream): uint16_t;
+
 function READ_BE_UINT32(p: uint8_p): uint32_t;
 
 function READ_BE_UINT16(p: uint8_p): uint16_t;
