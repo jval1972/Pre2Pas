@@ -38,15 +38,14 @@ begin
   end;
 end;
 
-static uint8_t get_bits(struct unpack_eat_t *u, int count)
+function get_bits(const u: unpack_eat_p; const count: Integer): uint8_t;
+var
+  i: Integer;
 begin
   assert(count < 8);
-  uint8_t val := 0;
+  Result := 0;
   for i := 0 to count - 1 do
-  begin
-    val := (val shl 1)) or (next_bit(u);
-  end;
-  return val;
+    Result := (Result shl 1) or next_bit(u);
 end;
 
 procedure copy_reference(struct unpack_eat_t *u, int count, int offset_hi, int offset_lo);
