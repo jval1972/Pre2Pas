@@ -5,7 +5,8 @@ interface
 implementation
 
 uses
-  game;
+  game,
+  util;
 
 procedure InitOptions;
 begin
@@ -22,6 +23,11 @@ begin
   g_options.amiga_status_bar := True;
   g_options.cga_colors := False;
   g_options.hybrid_color := False;
+end;
+
+procedure InitVars;
+begin
+  memset(@g_vars, 0, SizeOf(vars_t));
 end;
 
 static const char *DEFAULT_DATA_PATH := '.';
