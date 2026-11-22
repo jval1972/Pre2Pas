@@ -68,7 +68,7 @@ function unpack_eat(const inp: TStream; const u: unpack_eat_p): Integer;
 const
   H_SIZE = 17;
 var
-  buffer: array[0..H_SIZE - 1] of uint8_t;
+  buffer: packed array[0..H_SIZE - 1] of uint8_t;
   header_size, output_size: Integer;
   crc: uint16_t;
   output_buffer: uint8_pa;
