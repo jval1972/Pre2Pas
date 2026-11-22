@@ -182,21 +182,24 @@ const
 var
   unsqz: unpack_sqz_t;
 
-static uint16_t unpack_sqz_get_bits(FILE *in, struct unpack_sqz_t *u, int count)
+function unpack_sqz_get_bits(const inp: TStream; const u: unpack_sqz_p; const count: Integer): uint16_t;
+var
+  b: uint8_t;
 begin
   u.current_bits := u.current_bits shl 8;
-  u.current_bits |:= fgetc(in);
+  inp.Read(b, 1);
+  u.current_bits := u.current_bits or b;
   u.bits_left := u.bits_left + 8;
   if u.bits_left < count then
   begin
     u.current_bits := u.current_bits shl 8;
-    u.current_bits |:= fgetc(in);
+    inp.Read(b, 1);
+    u.current_bits := u.current_bits or b;
     u.bits_left := u.bits_left + 8;
   end;
-  const uint32_t code := u.current_bits shr (u.bits_left - count);
+  Result := u.current_bits shr (u.bits_left - count);
   u.bits_left := u.bits_left - count;
-  u.current_bits &:= (1 shl u.bits_left) - 1;
-  return code;
+  u.current_bits := u.current_bits and ((1 shl u.bits_left) - 1);
 end;
 
 static uint16_t unpack_sqz_get_code(FILE *in, struct unpack_sqz_t *u)
