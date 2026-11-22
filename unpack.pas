@@ -1,26 +1,30 @@
+unit unpack;
 
-#include 'util.h'
+interface
 
-struct unpack_eat_t
+uses
+  basetypes, Classes;
+
+implementation
+
+type
+  unpack_eat_t = packed record
+    fp: TStream;
+    len: uint8_t;
+    bits: uint16_t;
+    dst: uint8_pa;
+  end;
+  unpack_eat_p = ^unpack_eat_t;
+
+function next_bit(const u: unpack_eat_p): Integer;
 begin
-  fp: file;
-  uint8_t len;
-  uint16_t bits;
-  uint8_t *dst;
-end;
-
-static struct unpack_eat_t uneat;
-
-static int next_bit(struct unpack_eat_t *u)
-begin
-  const int bit := (u.bits) and ((1 shl (16 - u.len))) <> 0;
-  Dec(u.len); 
+  Result := Ord((u.bits and (1 shl (16 - u.len))) <> 0);
+  Dec(u.len);
   if u.len = 0 then
   begin
     u.bits := fread_le16(u.fp);
     u.len := 16;
   end;
-  return bit;
 end;
 
 static int zero_bits(struct unpack_eat_t *u, int count)
@@ -386,7 +390,10 @@ begin
   return uncompressed_size;
 end;
 
+
 uint8_t *unpack(FILE *in, int *uncompressed_size)
+var
+  uneat: unpack_eat_t;
 begin
   const uint16_t sig := fread_le16(in);
   fseek(in, 0, SEEK_SET);
