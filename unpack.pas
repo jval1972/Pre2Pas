@@ -58,7 +58,7 @@ begin
   begin
     v := u.dst[offset];
     u.dst[0] := v;
-    u.dst := @u.dst[0];
+    u.dst := @u.dst[1];
   end;
 end;
 
