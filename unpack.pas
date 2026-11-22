@@ -227,68 +227,88 @@ begin
   end;
 end;
 
-static int unpack_sqz(FILE *in, struct unpack_sqz_t *u)
+function unpack_sqz(const inp: TStream; const u: unpack_sqz_p): Integer;
+var
+  buf: packed array[0..3] of uint8_t;
+  output_size: Integer;
+  output_buffer: uint8_pa;
+  code, current_code: uint16_t;
+  sp: uint8_pa;
+  idx: Integer;
+  index: uint16_t;  
 begin
-  uint8_t buf[4];
-  fread(buf, 1, sizeof(buf), in);
-  assert((buf[1]) and ($F0) = $10);
-  const int output_size := ((buf[0]) and (15) shl 16)) or (READ_LE_UINT16(buf + 2);
-  print_debug(DBG_UNPACK, 'SQZ uncompressed size %d', output_size);
-  uint8_t *output_buffer := (uint8_t *)malloc(output_size);
-  if not output_buffer then
+  inp.Read(buf, SizeOf(buf));
+  assert(buf[1] and $F0 = $10);
+
+  output_size := ((buf[0] and 15) shl 16) or READ_LE_UINT16(@buf[2]);
+  print_debug(DBG_UNPACK, 'SQZ uncompressed size %d', [output_size]);
+
+  output_buffer := malloc(output_size);
+  if output_buffer = nil then
   begin
-    print_error('Failed to allocate SQZ unpack buffer, %d bytes', output_size);
-    return 0;
+    print_error('Failed to allocate SQZ unpack buffer, %d bytes', [output_size]);
+    Result := 0;
+    Exit;
   end;
+
   u.dst := output_buffer;
-  uint16_t code := unpack_sqz_clear_code(in, u);
+  code := unpack_sqz_clear_code(inp, u);
   assert(code <> SQZ_END_CODE);
   while true do
   begin
-    code := unpack_sqz_get_code(in, u);
+    code := unpack_sqz_get_code(inp, u);
     if code = SQZ_END_CODE then
     begin
-      print_debug(DBG_UNPACK, 'lzw end code');
-      break;
-  end
-  else if code = SQZ_CLEAR_CODE then
-  begin
-    print_debug(DBG_UNPACK, 'lzw clear code');
-      unpack_sqz_clear_code(in, u);
-      continue;
+      print_debug(DBG_UNPACK, 'lzw end code', []);
+      Break;
+    end
+    else if code = SQZ_CLEAR_CODE then
+    begin
+      print_debug(DBG_UNPACK, 'lzw clear code', []);
+      unpack_sqz_clear_code(inp, u);
+      Continue;
     end;
-    const uint16_t current_code := code;
-    uint8_t *sp := u.stack;
+
+    current_code := code;
+    sp := @u.stack[0];
     if u.new_codes <= code then
     begin
-      *sp++:= u.last_code;
+      sp[0] := u.last_code;
+      sp := @sp[1];
       code := u.previous_code;
     end;
+
     while code >= SQZ_CODE_BASE do
     begin
-      *sp++:= u.str[code];
+      sp[0] := u.str[code];
+      sp := @sp[1];
       code := u.prefix[code];
     end;
-    *sp++:= u.last_code := code and 255;
-  do
-    begin
-      Dec(sp);  
-      *u.dst++:= *sp;
-    end; while (sp <> u.stack);
-    const uint16_t index := u.new_codes;
+
+    u.last_code := code and 255;
+    sp[0] := code and 255;
+    sp := @sp[1];
+    idx := -1;
+    repeat
+      sp := @sp[idx];
+      u.dst[0] := sp[0];
+      u.dst := @u.dst[1];
+    until CPOINTER(sp) = CPOINTER(@u.stack[0]);
+
+    index := u.new_codes;
     if index < $1000 then
     begin
       u.str[index] := u.last_code;
       u.prefix[index] := u.previous_code;
-      Inc(u.new_codes); 
+      Inc(u.new_codes);
     end;
     u.previous_code := current_code;
   end;
-  const int count := (u.dst - output_buffer);
-  print_debug(DBG_UNPACK, 'lzw output size %d (expected %d)', count, output_size);
-  assert(count = output_size);
+
+  Result := CPOINTER(u.dst) - CPOINTER(output_buffer);
+  print_debug(DBG_UNPACK, 'lzw output size %d (expected %d)', [Result, output_size]);
+  assert(Result = output_size);
   u.dst := output_buffer;
-  return count;
 end;
 
 struct unpack_sqv_t
