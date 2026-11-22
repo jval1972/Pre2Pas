@@ -1,6 +1,6 @@
 program pre2pas;
 
-{$R *.res}
+{$R pre2pas_icon.res}
 
 uses
   util in 'util.pas',
