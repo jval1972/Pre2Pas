@@ -112,8 +112,8 @@ procedure wait_input(timeout: Integer);
 var
   endTime: LongWord; { C variable 'end' renamed: 'end' is a reserved uint16_t in Pascal }
 begin
-  endTime := g_sys.get_timestamp() + LongWord(timeout * 10);
-  while g_sys.get_timestamp() < endTime do
+  endTime := g_sys.get_timestamp + LongWord(timeout * 10);
+  while g_sys.get_timestamp < endTime do
   begin
     g_sys.process_events;
     if g_sys.input.quit or g_sys.input.space then
@@ -343,7 +343,7 @@ begin
     update_screen_img(@data[768], 0);
     g_sys.fade_in_palette;
     FreeMem(data);
-    start := g_sys.get_timestamp();
+    start := g_sys.get_timestamp;
     while not g_sys.input.quit do
     begin
       update_input;
@@ -359,7 +359,7 @@ begin
         Break;
       end;
       g_sys.sleep(30);
-      if (not g_res.dos_demo) and (g_sys.get_timestamp() - start >= 15 * 1000) then
+      if (not g_res.dos_demo) and (g_sys.get_timestamp - start >= 15 * 1000) then
       begin
         g_sys.fade_out_palette;
         Result := True;
@@ -411,7 +411,7 @@ var
   current: LongWord;
   prod: LongWord;
 begin
-  current := g_sys.get_timestamp();
+  current := g_sys.get_timestamp;
   { 32-bit unsigned wrap-around, as in the C uint32_t arithmetic }
   prod := (current - g_vars.starttime) * LongWord(1193182);
   Result := (prod div $4000) div 1000;
@@ -483,7 +483,7 @@ begin
   end;
   g_sys.render_set_sprites_clipping_rect(0, 0, TILEMAP_SCREEN_W, TILEMAP_SCREEN_H);
   g_vars.randomizer.e := $1234;
-  g_vars.starttime := g_sys.get_timestamp();
+  g_vars.starttime := g_sys.get_timestamp;
   while not g_sys.input.quit do
   begin
     if True then
