@@ -59,8 +59,8 @@ begin
   g_vars.current_bonus.y_pos := g_vars.objects_tbl[1].y_pos - 48;
   g_vars.current_bonus.spr_num := $2046; (* bones *)
   if g_vars.bonus_energy_counter and 1 <> 0 then
-     x_vel := -48
-   else
+    x_vel := -48
+  else
     x_vel := 48;
   y_vel := -128;
   level_add_object23_bonus(x_vel, y_vel, 1);
@@ -103,7 +103,7 @@ var
   y_vel: Integer;
 begin
   if g_vars.restart_level_flag <> 0 then
-    exit;
+    Exit;
 
   level_update_boss_gorilla_collide_proj(@g_vars.objects_tbl[1], g_vars.boss.obj2);
   level_update_boss_gorilla_collide_proj(@g_vars.objects_tbl[1], g_vars.boss.obj1);
@@ -193,16 +193,14 @@ begin
   if g_vars.boss.hdir then
   begin
     for i := 0 to 4 {5 - 1} do
-    begin
       g_vars.boss.parts[i].spr_num := g_vars.boss.parts[i].spr_num or $8000;
-    end;
   end;
   for i := 0 to 4 {5 - 1} do
   begin
     obj := @g_vars.objects_tbl[103 + i];
     addr := p^;
     Inc(p);
-    case addr  of
+    case addr of
       $A609:
         g_vars.boss.obj1 := obj;
       $A60F:
@@ -273,13 +271,13 @@ begin
     if g_vars.player_club_power > 20 then
     begin
       if g_res.level.boss_x_pos >= g_vars.objects_tbl[1].x_pos then
-        g_vars.boss.x_velocity :=  48
+        g_vars.boss.x_velocity := 48
       else
         g_vars.boss.x_velocity := -48;
       if g_vars.boss.y_velocity > 0 then
         g_vars.boss.y_velocity := -128
-       else
-         g_vars.boss.y_velocity := -64;
+      else
+        g_vars.boss.y_velocity := -64;
       g_res.level.boss_state := 5;
     end;
     g_vars.boss.state_counter := 0;
@@ -413,7 +411,7 @@ begin
     begin
       g_vars.boss.state_counter := 0;
       g_res.level.boss_state := 1;
-    end
+    end;
   end
   else if g_res.level.boss_state = 1 then
   begin
@@ -433,7 +431,7 @@ begin
           level_update_boss_gorilla_tick;
           g_vars.boss.state_counter := 0;
         end
-        else if (g_vars.player_anim_0x40_flag <> 0) and ((g_vars.level_draw_counter) and (7) = 0) then
+        else if (g_vars.player_anim_0x40_flag <> 0) and (g_vars.level_draw_counter and 7 = 0) then
           level_update_boss_gorilla_tick
         else if g_vars.boss.change_counter >= 10 then
         begin
@@ -525,9 +523,9 @@ begin
   begin
     level_update_boss_gorilla_hit_player;
     if abs(g_res.level.boss_energy - 50) > 25 then
-      counter :=  66
+      counter := 66
     else
-      counter :=  154;
+      counter := 154;
     if g_vars.boss.state_counter > counter then
     begin
       g_vars.boss.state_counter := 0;
@@ -563,7 +561,7 @@ begin
           g_vars.boss.y_velocity := -81;
           if g_vars.objects_tbl[1].x_pos > g_res.level.boss_x_pos then
             g_vars.boss.x_velocity := 80
-           else
+          else
             g_vars.boss.x_velocity := -80;
         end;
       end
@@ -606,7 +604,7 @@ begin
     if g_vars.boss.y_velocity >= 0 then
     begin
       g_res.level.boss_state := $FF;
-      for i := 0 to 4 {5 - 1} do
+      for i := 0 to 4 do {5 - 1}
         g_vars.objects_tbl[103 + i].spr_num := $FFFF;
       g_vars.current_bonus.x_pos := g_vars.objects_tbl[103].x_pos;
       g_vars.current_bonus.y_pos := g_vars.objects_tbl[103].y_pos;
@@ -621,12 +619,12 @@ begin
       level_add_bonuses_4x;
       g_vars.current_bonus.spr_num := 99; (* end of level lighter *)
       level_add_object23_bonus(0, 0, 1);
-      exit;
+      Exit;
     end;
   end
   else if g_res.level.boss_state = 7 then
   begin
-    Inc(g_vars.boss.state_counter); 
+    Inc(g_vars.boss.state_counter);
     if g_vars.boss.state_counter > 44 then
       g_res.level.boss_state := 1
     else
@@ -637,7 +635,7 @@ begin
         g_vars.boss.y_velocity := -97;
         if g_vars.objects_tbl[1].x_pos > g_res.level.boss_x_pos then
           g_vars.boss.x_velocity := -48
-         else
+        else
           g_vars.boss.x_velocity := 48;
       end
       else if g_vars.boss.y_velocity > 0 then
@@ -705,7 +703,7 @@ begin
   begin
     leaf := @g_vars.boss_level5.leaf_tbl[i];
     if leaf.spr_num = $FFFF then
-      continue;
+      Continue;
     obj := @g_vars.objects_tbl[98 + i];
     if (g_vars.restart_level_flag = 0) and level_objects_collide(obj_player, obj) then
     begin
@@ -773,7 +771,7 @@ begin
 
   if g_vars.boss_level5.state <> 0 then
     g_vars.objects_tbl[103].spr_num := $FFFF
-   else
+  else
     g_vars.objects_tbl[103].spr_num := q[2];
 
   if g_vars.level_draw_counter and 3 = 0 then
@@ -828,7 +826,7 @@ begin
       end;
     end;
     g_vars.boss_level5.tick_counter := ah;
-    Dec(g_vars.boss_level5.idle_counter); 
+    Dec(g_vars.boss_level5.idle_counter);
     if g_vars.boss_level5.idle_counter = 0 then
     begin
       g_vars.boss_level5.idle_counter := (random_get_number and 15) shl 3;
@@ -1053,9 +1051,9 @@ begin
   begin
     obj := @g_vars.objects_tbl[2 + i];
     if obj.spr_num = $FFFF then
-      continue;
+      Continue;
     if (obj.x_pos >= 235) or (obj.y_pos >= 80) then
-      continue;
+      Continue;
     g_vars.boss_level9.seq := @boss_minotaur_seq_data[$19];
     if g_vars.boss_level9.energy > 0 then
       Dec(g_vars.boss_level9.energy);
@@ -1069,7 +1067,7 @@ begin
   end;
 
   b := g_vars.boss_level9.seq;
-  while true do
+  while True do
   begin
     if b[0] = $FF then
     begin
@@ -1089,13 +1087,13 @@ begin
     else if b[0] and $80 = 0 then
     begin
       Inc(g_vars.boss_level9.seq);
-        level_update_boss_minotaur_set_frame(b[0]);
-        break;
+      level_update_boss_minotaur_set_frame(b[0]);
+      break;
     end
     else
     begin
       if g_vars.boss_level9.seq_counter > 0 then
-          Dec(g_vars.boss_level9.seq_counter);
+        Dec(g_vars.boss_level9.seq_counter);
       b := @b[b[0]];
       g_vars.boss_level9.seq := b;
     end;
