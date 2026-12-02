@@ -3,8 +3,9 @@
 #include 'sys.h'
 #include 'util.h'
 
-#define COPPER_BARS_H 80
-#define MAX_SPRITES 256
+const
+  COPPER_BARS_H = 80;
+  MAX_SPRITES = 256;
 
 static const int FADE_STEPS := 16;
 
@@ -23,7 +24,7 @@ begin
   sheet: Integer;
   num: Integer;
   x, y: Integer;
-  xflip: boolean;
+  xflip: Boolean;
 end;
 
 static struct sprite_t _sprites[MAX_SPRITES];
@@ -37,20 +38,20 @@ static SDL_Renderer *_renderer;
 static SDL_Texture *_texture;
 static SDL_PixelFormat *_fmt;
 static SDL_Palette *_palette;
-static uint32_t _screen_palette[256];
+  static _screen_palette: array[0..255] of uint32_t; // [0..256 - 1]
 static uint32_t *_screen_buffer;
 static int _copper_color_key;
-static uint32_t _copper_palette[COPPER_BARS_H];
+  static _copper_palette: array[0..COPPER_BARS_H - 1] of uint32_t;
 
 static SDL_GameController *_controller;
 static SDL_Joystick *_joystick;
 
 procedure sdl2_init;
 begin
-  SDL_Init(SDL_INIT_VIDEO) or (SDL_INIT_AUDIO) or (SDL_INIT_JOYSTICK) or (SDL_INIT_GAMECONTROLLER);
+  SDL_Init(SDL_INIT_VIDEO or SDL_INIT_AUDIO or SDL_INIT_JOYSTICK or SDL_INIT_GAMECONTROLLER);
   SDL_ShowCursor(SDL_DISABLE);
   _screen_w := _screen_h := 0;
-  memset(_screen_palette, 0, sizeof(_screen_palette));
+  memset(_screen_palette, 0, SizeOf(_screen_palette));
   _palette := SDL_AllocPalette(256);
   _screen_buffer := 0;
   _copper_color_key := -1;
@@ -61,13 +62,13 @@ begin
   begin
     for i := 0 to count - 1 do
     begin
-      if (SDL_IsGameController(i)) then
+      if SDL_IsGameController(i) then
       begin
         _controller := SDL_GameControllerOpen(i);
         if _controller then
         begin
-          fprintf(stdout, 'Using controller '%s'\n', SDL_GameControllerName(_controller));
-          break;
+          fprintf(stdout, 'Using controller ''%s''', SDL_GameControllerName(_controller));
+          Break;
         end;
       end;
     end;
@@ -75,9 +76,7 @@ begin
     begin
       _joystick := SDL_JoystickOpen(0);
       if _joystick then
-      begin
-        fprintf(stdout, 'Using joystick '%s'\n', SDL_JoystickName(_joystick));
-      end;
+        fprintf(stdout, 'Using joystick ''%s''', SDL_JoystickName(_joystick));
     end;
   end;
 end;
@@ -123,35 +122,30 @@ begin
   SDL_Quit;
 end;
 
-procedure sdl2_set_screen_size(int w, int h, const char *caption, int scale, const char *filter, bool fullscreen);
+procedure sdl2_set_screen_size(w: Integer; h: Integer; const caption: PChar; scale: Integer; const filter: PChar; fullscreen: Boolean);
 begin
   assert(_screen_w = 0) and (_screen_h = 0); // abort if called more than once
   _screen_w := w;
   _screen_h := h;
   if (not filter) or (strcmp(filter, 'nearest') = 0) then
-  begin
-    SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, '0');
-  end
+    SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, '0')
   else if (strcmp(filter, 'linear') = 0) then
-  begin
-    SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, '1');
-  end;
+    SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, '1')
   else
-  begin
-    print_warning('Unhandled filter '%s'', filter);
-  end;
+    print_warning('Unhandled filter ''%s''', filter);
   const int window_w := w * scale;
   const int window_h := h * scale;
-  const int flags := fullscreen ? SDL_WINDOW_FULLSCREEN_DESKTOP : SDL_WINDOW_RESIZABLE;
+  if fullscreen then
+    const int flags := SDL_WINDOW_FULLSCREEN_DESKTOP
+  else
+    const int flags := SDL_WINDOW_RESIZABLE;
   _window := SDL_CreateWindow(caption, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, window_w, window_h, flags);
   _renderer := SDL_CreateRenderer(_window, -1, 0);
   SDL_RenderSetLogicalSize(_renderer, w, h);
   print_debug(DBG_SYSTEM, 'set_screen_size %d,%d', _screen_w, _screen_h);
-  _screen_buffer := (uint32_t *)calloc(_screen_w * _screen_h, sizeof(uint32_t));
+  _screen_buffer := (uint32_t *)calloc(_screen_w * _screen_h, SizeOf(uint32_t));
   if not _screen_buffer then
-  begin
     print_error('Failed to allocate screen buffer');
-  end;
   static const uint32_t pfmt := SDL_PIXELFORMAT_RGB888;
   _texture := SDL_CreateTexture(_renderer, pfmt, SDL_TEXTUREACCESS_STREAMING, _screen_w, _screen_h);
   _fmt := SDL_AllocFormat(pfmt);
@@ -161,43 +155,45 @@ begin
   _sprites_cliprect.h := h;
 end;
 
-static uint32_t convert_amiga_color(uint16_t color)
+function convert_amiga_color(color: uint16_t): uint32_t; // static
+var
+  r, g, b: uint8_t;
 begin
-  uint8_t r := (color shr 8)) and (15;
+  r := (color shr 8) and 15;
   r |:= r shl 4;
-  uint8_t g := (color shr 4)) and (15;
+  g := (color shr 4) and 15;
   g |:= g shl 4;
-  uint8_t b :=  color       and 15;
+  b := color and 15;
   b |:= b shl 4;
-  return SDL_MapRGB(_fmt, r, g, b);
+  Result := SDL_MapRGB(_fmt, r, g, b);
 end;
 
-procedure set_amiga_color(uint16_t color, SDL_Color *p);
+procedure set_amiga_color(color: uint16_t; p: ^SDL_Color);
+var
+  r, g, b: uint8_t;
 begin
-  const uint8_t r := (color shr 8)) and (15;
-  p.r := (r shl 4)) or (r;
-  const uint8_t g := (color shr 4)) and (15;
-  p.g := (g shl 4)) or (g;
-  const uint8_t b :=  color       and 15;
-  p.b := (b shl 4)) or (b;
+  r := (color shr 8) and 15;
+  p.r := (r shl 4) or r;
+  g := (color shr 4) and 15;
+  p.g := (g shl 4) or g;
+  b :=  color and 15;
+  p.b := (b shl 4) or b;
 end;
 
-procedure sdl2_set_palette_amiga(const uint16_t *colors, int offset);
+procedure sdl2_set_palette_amiga(const colors: ^uint16_t; offset: Integer);
 begin
   SDL_Color *palette_colors := @_palette.colors[offset];
-  for i := 0 to 15 {16 - 1} do
+  for i := 0 to 15 do {16 - 1}
   begin
     _screen_palette[offset + i] := convert_amiga_color(colors[i]);
-    set_amiga_color(colors[i],) and (palette_colors[i]);
+    set_amiga_color(colors[i], @palette_colors[i]);
   end;
 end;
 
-procedure sdl2_set_copper_bars(const uint16_t *data);
+procedure sdl2_set_copper_bars(const data: ^uint16_t);
 begin
   if not data then
-  begin
-    _copper_color_key := -1;
-  end;
+    _copper_color_key := -1
   else
   begin
     _copper_color_key := (data[0] - $180) / 2;
@@ -215,7 +211,7 @@ begin
   end;
 end;
 
-procedure sdl2_set_screen_palette(const uint8_t *colors, int offset, int count, int depth);
+procedure sdl2_set_screen_palette(const colors: ^uint8_t; offset: Integer; count: Integer; depth: Integer);
 begin
   SDL_Color *palette_colors := @_palette.colors[offset];
   const int shift := 8 - depth;
@@ -226,9 +222,9 @@ begin
     int b := *colors++;
     if depth <> 8 then
     begin
-      r := (r shl shift)) or ((r shr (depth - shift));
-      g := (g shl shift)) or ((g shr (depth - shift));
-      b := (b shl shift)) or ((b shr (depth - shift));
+      r := (r shl shift) or (r shr (depth - shift));
+      g := (g shl shift) or (g shr (depth - shift));
+      b := (b shl shift) or (b shr (depth - shift));
     end;
     _screen_palette[offset + i] := SDL_MapRGB(_fmt, r, g, b);
     palette_colors[i].r := r;
@@ -246,34 +242,37 @@ begin
   end;
 end;
 
-procedure sdl2_set_palette_color(int i, const uint8_t *colors);
+procedure sdl2_set_palette_color(i: Integer; const colors: ^uint8_t);
+var
+  r, g, b: Integer;
 begin
-  int r := colors[0];
-  r := (r shl 2)) or ((r shr 4);
-  int g := colors[1];
-  g := (g shl 2)) or ((g shr 4);
-  int b := colors[2];
-  b := (b shl 2)) or ((b shr 4);
+  r := colors[0];
+  r := (r shl 2) or (r shr 4);
+  g := colors[1];
+  g := (g shl 2) or (g shr 4);
+  b := colors[2];
+  b := (b shl 2) or (b shr 4);
   _screen_palette[i] := SDL_MapRGB(_fmt, r, g, b);
 end;
 
-procedure fade_palette_helper(int in);
+procedure fade_palette_helper(inp: Integer);
+var
+  alpha: Integer;
+  r: SDL_Rect;
 begin
   SDL_SetRenderDrawBlendMode(_renderer, SDL_BLENDMODE_BLEND);
-  SDL_Rect r;
+   r;
   r.x := r.y := 0;
-  SDL_GetRendererOutputSize(_renderer,) and (r.w,) and (r.h);
-  for (int i := 0; i <= FADE_STEPS; ++i) do
+  SDL_GetRendererOutputSize(_renderer, @r.w, @r.h);
+  for i := 0 to FADE_STEPS do
   begin
-    int alpha := 255 * i / FADE_STEPS;
-    if in then
-    begin
+    alpha := 255 * i div FADE_STEPS;
+    if inp <> 0 then
       alpha := 255 - alpha;
-    end;
     SDL_SetRenderDrawColor(_renderer, 0, 0, 0, alpha);
     SDL_RenderClear(_renderer);
     SDL_RenderCopy(_renderer, _texture, 0, 0);
-    SDL_RenderFillRect(_renderer,) and (r);
+    SDL_RenderFillRect(_renderer, @r);
     SDL_RenderPresent(_renderer);
     SDL_Delay(30);
   end;
@@ -282,527 +281,402 @@ end;
 procedure sdl2_fade_in_palette;
 begin
   if not g_sys.input.quit then
-  begin
     fade_palette_helper(1);
-  end;
 end;
 
 procedure sdl2_fade_out_palette;
 begin
   if not g_sys.input.quit then
-  begin
     fade_palette_helper(0);
-  end;
 end;
 
-procedure sdl2_transition_screen(enum sys_transition_e type, bool open);
+procedure sdl2_transition_screen(enum sys_transition_e type; open: Boolean);
+var
+  step_w, step_h: Integer;
 begin
-  const int step_w := _screen_w / FADE_STEPS;
-  const int step_h := _screen_h / FADE_STEPS;
+  step_w := _screen_w div FADE_STEPS;
+  step_h := _screen_h div FADE_STEPS;
   SDL_Rect r;
   r.x := 0;
   r.w := 0;
   r.y := 0;
-  r.h := (type = TRANSITION_CURTAIN) ? _screen_h : 0;
+  if type = TRANSITION_CURTAIN then
+    r.h := _screen_h
+  else
+    r.h := 0;
 do
   begin
     r.x := (_screen_w - r.w) / 2;
     if r.x < 0 then
-    begin
       r.x := 0;
-    end;
     r.w := r.w + step_w;
     if r.x + r.w > _screen_w then
-    begin
       r.w := _screen_w - r.x;
-    end;
     if type = TRANSITION_SQUARE then
     begin
       r.y := (_screen_h - r.h) / 2;
       if r.y < 0 then
-      begin
         r.y := 0;
-      end;
       r.h := r.h + step_h;
       if r.y + r.h > _screen_h then
-      begin
         r.h := _screen_h - r.y;
-      end;
     end;
     SDL_RenderClear(_renderer);
-    SDL_RenderCopy(_renderer, _texture,) and (r,) and (r);
+    SDL_RenderCopy(_renderer, _texture, @r, @r);
     SDL_RenderPresent(_renderer);
     SDL_Delay(30);
-  end; while (r.x > 0) and ((type = TRANSITION_CURTAIN) or (r.y > 0));
+  end;
+  while (r.x > 0) and ((type = TRANSITION_CURTAIN) or (r.y > 0));
 end;
 
-procedure sdl2_copy_bitmap(const uint8_t *p, int w, int h);
+procedure sdl2_copy_bitmap(const p: ^uint8_t; w, h: Integer);
+var
+  color, i: Integer;
+  line_color: uint32_t;
 begin
   if (w <> _screen_w) or (h <> _screen_h) then
   begin
-    memset(_screen_buffer, 0, _screen_w * _screen_h * sizeof(uint32_t));
+    memset(_screen_buffer, 0, _screen_w * _screen_h * SizeOf(uint32_t));
     const int offset_x := (_screen_w - w) / 2;
     const int offset_y := (_screen_h - h) / 2;
     for j := 0 to h - 1 do
     begin
       for i := 0 to w - 1 do
-      begin
         _screen_buffer[(offset_y + j) * _screen_w + (offset_x + i)] := _screen_palette[*p++];
-      end;
     end;
   end
   else if _copper_color_key <> -1 then
   begin
     for j := 0 to _screen_h - 1 do
     begin
-      const int color := (j * 200 / _screen_h) / 2;
+      color := (j * 200 div _screen_h) div 2;
       if color < COPPER_BARS_H then
       begin
-        const uint32_t line_color := _copper_palette[color];
+        line_color := _copper_palette[color];
         for i := 0 to _screen_w - 1 do
-        begin
           _screen_buffer[j * _screen_w + i] := (p[i] = _copper_color_key) ? line_color : _screen_palette[p[i]];
-        end;
-      end;
-  else
-  begin
-    for i := 0 to _screen_w - 1 do
-        begin
+      end
+      else
+      begin
+        for i := 0 to _screen_w - 1 do
           _screen_buffer[j * _screen_w + i] := _screen_palette[p[i]];
-        end;
       end;
       p := p + _screen_w;
     end;
-  end;
+  end
   else
   begin
     for (int i := 0; i < _screen_w * _screen_h; ++i) do
-    begin
       _screen_buffer[i] := _screen_palette[p[i]];
-    end;
   end;
-  SDL_UpdateTexture(_texture, 0, _screen_buffer, _screen_w * sizeof(uint32_t));
+  SDL_UpdateTexture(_texture, 0, _screen_buffer, _screen_w * SizeOf(uint32_t));
 end;
 
 procedure sdl2_update_screen;
+var
+  r: SDL_Rect;
+  i: Integer;
 begin
-  SDL_Rect r;
   r.x := _shake_dx;
   r.y := _shake_dy;
   r.w := _screen_w;
   r.h := _screen_h;
   SDL_RenderClear(_renderer);
-  SDL_RenderCopy(_renderer, _texture, 0,) and (r);
+  SDL_RenderCopy(_renderer, _texture, 0, @r);
 
   // sprites
-  SDL_RenderSetClipRect(_renderer,) and (_sprites_cliprect);
+  SDL_RenderSetClipRect(_renderer, @_sprites_cliprect);
   for i := 0 to _sprites_count - 1 do
   begin
     const struct sprite_t *spr := @_sprites[i];
     struct spritesheet_t *sheet := @_spritesheets[spr.sheet];
     if spr.num >= sheet.count then
-    begin
-      continue;
-    end;
+      Continue;
     SDL_Rect r;
     r.x := spr.x + _shake_dx;
     r.y := spr.y + _shake_dy;
     r.w := sheet.r[spr.num].w;
     r.h := sheet.r[spr.num].h;
     if not spr.xflip then
-    begin
-      SDL_RenderCopy(_renderer, sheet.texture,) and (sheet.r[spr.num],) and (r);
-    end;
-  else
-  begin
-    SDL_RenderCopyEx(_renderer, sheet.texture,) and (sheet.r[spr.num],) and (r, 0., 0, SDL_FLIP_HORIZONTAL);
-  end;
+      SDL_RenderCopy(_renderer, sheet.texture, @sheet.r[spr.num], @r)
+    else
+      SDL_RenderCopyEx(_renderer, sheet.texture, @sheet.r[spr.num], @r, 0., 0, SDL_FLIP_HORIZONTAL);
 end;
   SDL_RenderSetClipRect(_renderer, 0);
 
   SDL_RenderPresent(_renderer);
 end;
 
-procedure sdl2_shake_screen(int dx, int dy);
+procedure sdl2_shake_screen(dx, dy: Integer);
 begin
   _shake_dx := dx;
   _shake_dy := dy;
 end;
 
-procedure handle_keyevent(int keysym, bool key_down, struct input_t *input, bool *paused);
+procedure handle_keyevent(keysym: Integer; keydown: Boolean; input: ^input_t; paused: Boolean); (*struct*)
 begin
-  case keysym  of
-  begin
-    SDLK_LEFT:
-    if key_down then
-    begin
-      input.direction := input.direction or INPUT_DIRECTION_LEFT;
-    end;
-  else
-  begin
-    input.direction &:=  not INPUT_DIRECTION_LEFT;
-  end;
-    break;
+  case keysym of
+  SDLK_LEFT:
+    if keydown then
+      input.direction := input.direction or INPUT_DIRECTION_LEFT
+    else
+      input.direction := input.direction and not INPUT_DIRECTION_LEFT;
   SDLK_RIGHT:
-    if key_down then
-    begin
-      input.direction := input.direction or INPUT_DIRECTION_RIGHT;
-    end;
-  else
-  begin
-    input.direction &:=  not INPUT_DIRECTION_RIGHT;
-  end;
-    break;
+    if keydown then
+      input.direction := input.direction or INPUT_DIRECTION_RIGHT
+    else
+      input.direction := input.direction and not INPUT_DIRECTION_RIGHT;
   SDLK_UP:
-    if key_down then
-    begin
-      input.direction := input.direction or INPUT_DIRECTION_UP;
-    end;
-  else
-  begin
-    input.direction &:=  not INPUT_DIRECTION_UP;
-  end;
-    break;
+    if keydown then
+      input.direction := input.direction or INPUT_DIRECTION_UP
+    else
+      input.direction := input.direction and not INPUT_DIRECTION_UP;
   SDLK_DOWN:
-    if key_down then
-    begin
-      input.direction := input.direction or INPUT_DIRECTION_DOWN;
-    end;
-  else
-  begin
-    input.direction &:=  not INPUT_DIRECTION_DOWN;
-  end;
-    break;
-  SDLK_RETURN:
+    if keydown then
+      input.direction := input.direction or INPUT_DIRECTION_DOWN
+    else
+      input.direction := input.direction and not INPUT_DIRECTION_DOWN;
+  SDLK_RETURN,
   SDLK_SPACE:
-    input.space := key_down;
-    break;
-  SDLK_LSHIFT:
+    input.space := keydown;
+  SDLK_LSHIFT,
   SDLK_RSHIFT:
-    input.jump := key_down;
-    break;
+    input.jump := keydown;
   SDLK_ESCAPE:
-    if key_down then
-    begin
-      g_sys.input.quit := true;
-    end;
-    break;
+    if keydown then
+      g_sys.input.quit := True;
   SDLK_1:
-    input.digit1 := key_down;
-    break;
+    input.digit1 := keydown;
   SDLK_2:
-    input.digit2 := key_down;
-    break;
+    input.digit2 := keydown;
+    Break;
   SDLK_3:
-    input.digit3 := key_down;
-    break;
+    input.digit3 := keydown;
+    Break;
   SDLK_p:
-    if not key_down then
-    begin
+    if not keydown then
       *paused :=  not *paused;
-    end;
-    break;
   end;
 end;
 
-procedure handle_controlleraxis(int axis, int value, struct input_t *input);
+procedure handle_controlleraxis(axis: Integer; value: Integer; input: ^input_t); (*struct*)
 begin
   static const int THRESHOLD := 3200;
-  case axis  of
-  begin
-    SDL_CONTROLLER_AXIS_LEFTX:
+  case axis of
+  SDL_CONTROLLER_AXIS_LEFTX,
   SDL_CONTROLLER_AXIS_RIGHTX:
+  begin
     if value < -THRESHOLD then
-    begin
-      input.direction := input.direction or INPUT_DIRECTION_LEFT;
-    end;
-  else
-  begin
-    input.direction &:=  not INPUT_DIRECTION_LEFT;
-  end;
+      input.direction := input.direction or INPUT_DIRECTION_LEFT
+    else
+      input.direction := input.direction and not INPUT_DIRECTION_LEFT;
     if value > THRESHOLD then
-    begin
-      input.direction := input.direction or INPUT_DIRECTION_RIGHT;
-    end;
-  else
-  begin
-    input.direction &:=  not INPUT_DIRECTION_RIGHT;
+      input.direction := input.direction or INPUT_DIRECTION_RIGHT
+    else
+      input.direction := input.direction and not INPUT_DIRECTION_RIGHT;
   end;
-    break;
-  SDL_CONTROLLER_AXIS_LEFTY:
+  SDL_CONTROLLER_AXIS_LEFTY,
   SDL_CONTROLLER_AXIS_RIGHTY:
+  begin
     if value < -THRESHOLD then
-    begin
-      input.direction := input.direction or INPUT_DIRECTION_UP;
-    end;
-  else
-  begin
-    input.direction &:=  not INPUT_DIRECTION_UP;
-  end;
+      input.direction := input.direction or INPUT_DIRECTION_UP
+    else
+      input.direction := input.direction and not INPUT_DIRECTION_UP;
     if value > THRESHOLD then
-    begin
-      input.direction := input.direction or INPUT_DIRECTION_DOWN;
-    end;
-  else
-  begin
-    input.direction &:=  not INPUT_DIRECTION_DOWN;
+      input.direction := input.direction or INPUT_DIRECTION_DOWN
+    else
+      input.direction := input.direction and not INPUT_DIRECTION_DOWN;
   end;
-    break;
   end;
 end;
 
-procedure handle_controllerbutton(int button, bool pressed, struct input_t *input, bool *paused);
+procedure handle_controllerbutton(button: Integer; pressed: Boolean; input: ^input_t; paused: Boolean); (*struct*)
 begin
-  case button  of
-  begin
-    SDL_CONTROLLER_BUTTON_A:
+  case button of
+  SDL_CONTROLLER_BUTTON_A:
     input.space := pressed;
-    break;
   SDL_CONTROLLER_BUTTON_B:
     input.jump := pressed;
-    break;
   SDL_CONTROLLER_BUTTON_START:
     if not pressed then
-    begin
       *paused :=  not *paused;
-    end;
-    break;
   SDL_CONTROLLER_BUTTON_DPAD_UP:
     if pressed then
-    begin
-      input.direction := input.direction or INPUT_DIRECTION_UP;
-    end;
-  else
-  begin
-    input.direction &:=  not INPUT_DIRECTION_UP;
-  end;
-    break;
+      input.direction := input.direction or INPUT_DIRECTION_UP
+    else
+      input.direction := input.direction and not INPUT_DIRECTION_UP;
   SDL_CONTROLLER_BUTTON_DPAD_DOWN:
     if pressed then
-    begin
-      input.direction := input.direction or INPUT_DIRECTION_DOWN;
-    end;
-  else
-  begin
-    input.direction &:=  not INPUT_DIRECTION_DOWN;
-  end;
-    break;
+      input.direction := input.direction or INPUT_DIRECTION_DOWN
+    else
+      input.direction := input.direction and not INPUT_DIRECTION_DOWN;
   SDL_CONTROLLER_BUTTON_DPAD_LEFT:
     if pressed then
-    begin
-      input.direction := input.direction or INPUT_DIRECTION_LEFT;
-    end;
-  else
-  begin
-    input.direction &:=  not INPUT_DIRECTION_LEFT;
-  end;
-    break;
+      input.direction := input.direction or INPUT_DIRECTION_LEFT
+    else
+      input.direction := input.direction and not INPUT_DIRECTION_LEFT;
   SDL_CONTROLLER_BUTTON_DPAD_RIGHT:
     if pressed then
-    begin
-      input.direction := input.direction or INPUT_DIRECTION_RIGHT;
-    end;
-  else
-  begin
-    input.direction &:=  not INPUT_DIRECTION_RIGHT;
-  end;
-    break;
+      input.direction := input.direction or INPUT_DIRECTION_RIGHT
+    else
+      input.direction := input.direction and not INPUT_DIRECTION_RIGHT;
   end;
 end;
 
-procedure handle_joystickhatmotion(int value, struct input_t *input);
+procedure handle_joystickhatmotion(value: Integer; input: ^input_t); (*struct*)
 begin
   input.direction := 0;
-  if (value) and (SDL_HAT_UP) then
-  begin
+  if value and SDL_HAT_UP <> 0 then
     input.direction := input.direction or INPUT_DIRECTION_UP;
-  end;
-  if (value) and (SDL_HAT_DOWN) then
-  begin
+  if value and SDL_HAT_DOWN <> 0 then
     input.direction := input.direction or INPUT_DIRECTION_DOWN;
-  end;
-  if (value) and (SDL_HAT_LEFT) then
-  begin
+  if value and SDL_HAT_LEFT <> 0 then
     input.direction := input.direction or INPUT_DIRECTION_LEFT;
-  end;
-  if (value) and (SDL_HAT_RIGHT) then
-  begin
+  if value and SDL_HAT_RIGHT <> 0 then
     input.direction := input.direction or INPUT_DIRECTION_RIGHT;
-  end;
 end;
 
-procedure handle_joystickaxismotion(int axis, int value, struct input_t *input);
+procedure handle_joystickaxismotion(axis: Integer; value: Integer; input: ^input_t); (*struct*)
+const
+  THRESHOLD = 3200;
 begin
-  static const int THRESHOLD := 3200;
-  case axis  of
-  begin
-    0:
-    input.direction &:=  not (INPUT_DIRECTION_RIGHT) or (INPUT_DIRECTION_LEFT);
+  case axis of
+  0:
+    input.direction := input.direction and not INPUT_DIRECTION_RIGHT or INPUT_DIRECTION_LEFT;
     if value > THRESHOLD then
-    begin
-      input.direction := input.direction or INPUT_DIRECTION_RIGHT;
-  end
-  else if value < -THRESHOLD then
-  begin
-    input.direction := input.direction or INPUT_DIRECTION_LEFT;
-  end;
-    break;
+      input.direction := input.direction or INPUT_DIRECTION_RIGHT
+    else if value < -THRESHOLD then
+      input.direction := input.direction or INPUT_DIRECTION_LEFT;
+    Break;
   1:
-    input.direction &:=  not (INPUT_DIRECTION_UP) or (INPUT_DIRECTION_DOWN);
+    input.direction := input.direction and not INPUT_DIRECTION_UP or INPUT_DIRECTION_DOWN;
     if value > THRESHOLD then
-    begin
-      input.direction := input.direction or INPUT_DIRECTION_DOWN;
-  end
-  else if value < -THRESHOLD then
-  begin
-    input.direction := input.direction or INPUT_DIRECTION_UP;
-  end;
-    break;
+      input.direction := input.direction or INPUT_DIRECTION_DOWN
+    else if value < -THRESHOLD then
+      input.direction := input.direction or INPUT_DIRECTION_UP;
+    Break;
   end;
 end;
 
-procedure handle_joystickbutton(int button, int pressed, struct input_t *input);
+procedure handle_joystickbutton(button: Integer; pressed: Integer; input: ^input_t); (*struct*)
 begin
-  case button  of
-  begin
-    0:
+  case button of
+  0:
     input.space := pressed;
-    break;
   1:
     input.jump := pressed;
-    break;
   end;
 end;
 
-static int handle_event(const SDL_Event *ev, bool *paused)
+function handle_event(const ev: ^SDL_Event; paused: Boolean): Integer; // static
 begin
-  case ev.type  of
-  begin
-    SDL_QUIT:
-    g_sys.input.quit := true;
-    break;
+  case ev.type of
+  SDL_QUIT:
+    g_sys.input.quit := True;
+    Break;
   SDL_WINDOWEVENT:
-    case ev.window.event  of
-    begin
-      SDL_WINDOWEVENT_FOCUS_GAINED:
+    case ev.window.event of
+    SDL_WINDOWEVENT_FOCUS_GAINED:
     SDL_WINDOWEVENT_FOCUS_LOST:
       *paused := (ev.window.event = SDL_WINDOWEVENT_FOCUS_LOST);
-      break;
+      Break;
     end;
-    break;
+    Break;
   SDL_KEYUP:
-    handle_keyevent(ev.key.keysym.sym, 0,) and (g_sys.input, paused);
-    break;
+    handle_keyevent(ev.key.keysym.sym, 0, @g_sys.input, paused);
+    Break;
   SDL_KEYDOWN:
-    handle_keyevent(ev.key.keysym.sym, 1,) and (g_sys.input, paused);
-    break;
+    handle_keyevent(ev.key.keysym.sym, 1, @g_sys.input, paused);
+    Break;
   SDL_CONTROLLERDEVICEADDED:
     if not _controller then
     begin
       _controller := SDL_GameControllerOpen(ev.cdevice.which);
       if _controller then
-      begin
-        fprintf(stdout, 'Using controller '%s'\n', SDL_GameControllerName(_controller));
-      end;
+        fprintf(stdout, 'Using controller ''%s''', SDL_GameControllerName(_controller));
     end;
-    break;
+    Break;
   SDL_CONTROLLERDEVICEREMOVED:
-    if (_controller = SDL_GameControllerFromInstanceID(ev.cdevice.which)) then
+    if _controller = SDL_GameControllerFromInstanceID(ev.cdevice.which) then
     begin
-      fprintf(stdout, 'Removed controller '%s'\n', SDL_GameControllerName(_controller));
+fprintf(stdout, 'Removed controller ''%s''', SDL_GameControllerName(_controller));
       SDL_GameControllerClose(_controller);
       _controller := 0;
     end;
-    break;
+    Break;
   SDL_CONTROLLERBUTTONUP:
     if _controller then
-    begin
-      handle_controllerbutton(ev.cbutton.button, 0,) and (g_sys.input, paused);
-    end;
-    break;
+      handle_controllerbutton(ev.cbutton.button, 0, @g_sys.input, paused);
+    Break;
   SDL_CONTROLLERBUTTONDOWN:
     if _controller then
-    begin
-      handle_controllerbutton(ev.cbutton.button, 1,) and (g_sys.input, paused);
-    end;
-    break;
+      handle_controllerbutton(ev.cbutton.button, 1, @g_sys.input, paused);
+    Break;
   SDL_CONTROLLERAXISMOTION:
     if _controller then
-    begin
-      handle_controlleraxis(ev.caxis.axis, ev.caxis.value,) and (g_sys.input);
-    end;
-    break;
+      handle_controlleraxis(ev.caxis.axis, ev.caxis.value, @g_sys.input);
+    Break;
   SDL_JOYHATMOTION:
     if _joystick then
-    begin
-      handle_joystickhatmotion(ev.jhat.value,) and (g_sys.input);
-    end;
-    break;
+      handle_joystickhatmotion(ev.jhat.value, @g_sys.input);
+    Break;
   SDL_JOYAXISMOTION:
     if _joystick then
-    begin
-      handle_joystickaxismotion(ev.jaxis.axis, ev.jaxis.value,) and (g_sys.input);
-    end;
-    break;
+      handle_joystickaxismotion(ev.jaxis.axis, ev.jaxis.value, @g_sys.input);
+    Break;
   SDL_JOYBUTTONUP:
     if _joystick then
-    begin
-      handle_joystickbutton(ev.jbutton.button, 0,) and (g_sys.input);
-    end;
-    break;
+      handle_joystickbutton(ev.jbutton.button, 0, @g_sys.input);
+    Break;
   SDL_JOYBUTTONDOWN:
     if _joystick then
-    begin
-      handle_joystickbutton(ev.jbutton.button, 1,) and (g_sys.input);
-    end;
-    break;
-  default:
-    return -1;
+      handle_joystickbutton(ev.jbutton.button, 1, @g_sys.input);
+    Break;
+  else
+    Result := -1;
+    Exit;
   end;
-  return 0;
+  Result := 0;
+  Exit;
 end;
 
 procedure sdl2_process_events;
+var
+  paused: Boolean;
 begin
-  paused := false: boolean;
-  while true do
+  paused := False;
+  while True do
   begin
     SDL_Event ev;
     while (SDL_PollEvent(@ev)) do
     begin
       const bool prev := paused;
-      handle_event(@ev,) and (paused);
+      handle_event(@ev, @paused);
       if g_sys.input.quit then
-      begin
-        break;
-      end;
+        Break;
       if prev <> paused then
-      begin
         SDL_PauseAudio(paused);
-      end;
     end;
     if not paused then
-    begin
-      break;
-    end;
+      Break;
     SDL_Delay(100);
   end;
 end;
 
-procedure sdl2_sleep(int duration);
+procedure sdl2_sleep(duration: Integer);
 begin
   SDL_Delay(duration);
 end;
 
-static uint32_t sdl2_get_timestamp
+function sdl2_get_timestamp: uint32_t; // static
 begin
-  return SDL_GetTicks;
+  Result := SDL_GetTicks;
 end;
 
-procedure sdl2_start_audio(sys_audio_cb callback, void *param);
+procedure sdl2_start_audio(callback: sys_audio_cb; param: Pointer);
 begin
   SDL_AudioSpec desired;
-  memset(@desired, 0, sizeof(desired));
+  memset(@desired, 0, SizeOf(desired));
   desired.freq := SYS_AUDIO_FREQ;
   desired.format := AUDIO_S16;
   desired.channels := 1;
@@ -810,9 +684,7 @@ begin
   desired.callback := callback;
   desired.userdata := param;
   if (SDL_OpenAudio(@desired, 0) = 0) then
-  begin
     SDL_PauseAudio(0);
-  end;
 end;
 
 procedure sdl2_stop_audio;
@@ -830,12 +702,12 @@ begin
   SDL_UnlockAudio;
 end;
 
-procedure render_load_sprites(int spr_type, int count, const struct sys_rect_t *r, const uint8_t *data, int w, int h, uint8_t color_key, bool update_pal);
+procedure render_load_sprites(spr_type: Integer; count: Integer; const r: ^sys_rect_t; const data: ^uint8_t; w: Integer; h: Integer; color_key: uint8_t; update_pal: Boolean); (*struct*)
 begin
   assert(spr_type < ARRAYSIZE(_spritesheets));
   struct spritesheet_t *sheet := @_spritesheets[spr_type];
   sheet.count := count;
-  sheet.r := (SDL_Rect *)malloc(count * sizeof(SDL_Rect));
+  sheet.r := (SDL_Rect *)malloc(count * SizeOf(SDL_Rect));
   for i := 0 to count - 1 do
   begin
     SDL_Rect *rect := @sheet.r[i];
@@ -849,37 +721,29 @@ begin
   SDL_SetColorKey(surface, 1, color_key);
   SDL_LockSurface(surface);
   for y := 0 to h - 1 do
-  begin
     memcpy(((uint8_t *)surface.pixels) + y * surface.pitch, data + y * w, w);
-  end;
   SDL_UnlockSurface(surface);
   sheet.texture := SDL_CreateTextureFromSurface(_renderer, surface);
-  if (update_pal) then (* update texture on palette change *)
-  begin
+  if update_pal then
+  begin // update texture on palette change
     sheet.surface := surface;
-  end;
+  end
   else
-  begin
     SDL_FreeSurface(surface);
-  end;
 end;
 
-procedure render_unload_sprites(int spr_type);
+procedure render_unload_sprites(spr_type: Integer);
 begin
   struct spritesheet_t *sheet := @_spritesheets[spr_type];
   free(sheet.r);
   if sheet.surface then
-  begin
     SDL_FreeSurface(sheet.surface);
-  end;
   if sheet.texture then
-  begin
     SDL_DestroyTexture(sheet.texture);
-  end;
-  memset(sheet, 0, sizeof(struct spritesheet_t));
+  memset(sheet, 0, SizeOf(struct spritesheet_t));
 end;
 
-procedure render_add_sprite(int spr_type, int frame, int x, int y, int xflip);
+procedure render_add_sprite(spr_type: Integer; frame: Integer; x: Integer; y: Integer; xflip: Integer);
 begin
   assert(_sprites_count < ARRAYSIZE(_sprites));
   struct sprite_t *spr := @_sprites[_sprites_count];
@@ -888,7 +752,7 @@ begin
   spr.x := x;
   spr.y := y;
   spr.xflip := xflip;
-  Inc(_sprites_count);  
+  Inc(_sprites_count);
 end;
 
 procedure render_clear_sprites;
@@ -896,7 +760,7 @@ begin
   _sprites_count := 0;
 end;
 
-procedure render_set_sprites_clipping_rect(int x, int y, int w, int h);
+procedure render_set_sprites_clipping_rect(x: Integer; y: Integer; w: Integer; h: Integer);
 begin
   _sprites_cliprect.x := x;
   _sprites_cliprect.y := y;
@@ -904,9 +768,9 @@ begin
   _sprites_cliprect.h := h;
 end;
 
-procedure print_log(FILE *fp, const char *s);
+procedure print_log(var fp: file; const s: PChar);
 begin
-  end;
+end;
 
 struct sys_t g_sys :=
 begin
@@ -937,3 +801,4 @@ begin
   .render_set_sprites_clipping_rect := render_set_sprites_clipping_rect,
   .print_log := print_log,
 end;
+
