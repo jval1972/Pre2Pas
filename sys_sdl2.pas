@@ -62,6 +62,8 @@ procedure sdl2_done;
 
 procedure sdl2_set_screen_size(w, h: Integer; const caption: string; scale: Integer; const filter: string; fullscreen: Boolean);
 
+procedure sdl2_set_palette_amiga(const colors: uint16_pa; offset: Integer);
+
 implementation
 
 uses
@@ -209,9 +211,13 @@ begin
   p.b := (b shl 4) or b;
 end;
 
-procedure sdl2_set_palette_amiga(const colors: ^uint16_t; offset: Integer);
+procedure sdl2_set_palette_amiga(const colors: uint16_pa; offset: Integer);
+var
+  palette_colors: PSDL_ColorArray;
+  i: Integer;
 begin
-  SDL_Color *palette_colors := @_palette.colors[offset];
+   palette_colors := @_palette.colors^;
+   palette_colors := @palette_colors[offset];
   for i := 0 to 15 do {16 - 1}
   begin
     _screen_palette[offset + i] := convert_amiga_color(colors[i]);
