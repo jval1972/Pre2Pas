@@ -70,6 +70,10 @@ procedure sdl2_set_screen_palette(const colors: uint8_pa; offset, count, depth: 
 
 procedure sdl2_set_palette_color(i: Integer; const colors: uint8_pa);
 
+procedure sdl2_fade_in_palette;
+
+procedure sdl2_fade_out_palette;
+
 implementation
 
 uses
