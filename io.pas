@@ -9,7 +9,7 @@ var
   _std_out, _std_err, _std_debug: TextFile;
 
 const
-  s_out = 'strout.txt';
+  s_out = 'stdout.txt';
   s_err = 'stderr.txt';
   s_debug = 'stddebug.txt';
 
