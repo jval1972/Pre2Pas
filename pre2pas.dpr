@@ -24,7 +24,8 @@ uses
   sdl2_image in 'sdl2\sdl2_image.pas',
   sdl2_mixer in 'sdl2\sdl2_mixer.pas',
   sdl2_net in 'sdl2\sdl2_net.pas',
-  sdl2_ttf in 'sdl2\sdl2_ttf.pas';
+  sdl2_ttf in 'sdl2\sdl2_ttf.pas',
+  sdl2_arrays in 'sdl2\sdl2_arrays.pas';
 
 begin
 end.
