@@ -127,7 +127,11 @@ type
   }
   cint = cint32;
   cuint = cuint32;
-  {$IF DEFINED(CPU32) OR DEFINED(CPU32BITS)}
+  {$IFDEF CPU32BITS}
+  {$DEFINE CPU32}
+  {$ENDIF}
+
+  {$IFDEF CPU32}
     clong = cint32;
     culong = cuint32;
   {$ELSE} // 64-bit
@@ -162,9 +166,9 @@ type
     Source: https://pubs.opengroup.org/onlinepubs/000095399/basedefs/stdint.h.html
     }
   {$IFNDEF FPC}
-    cuintptr_t = UIntPtr;
+    cuintptr_t = ^LongWord;
     {$EXTERNALSYM cuintptr_t}
-    cintptr_t = IntPtr;
+    cintptr_t = ^Integer;
     {$EXTERNALSYM cintptr_t}
   {$ELSE}
     cuintptr_t = PtrUInt;
@@ -189,14 +193,20 @@ type
      *
      * See: https://en.cppreference.com/w/cpp/language/types#Character_types
      *)
-    {$IF DEFINED(FPC) AND DEFINED(UNIX)}
+    {$IFDEF FPC}
+    {$IFDEF UNIX}
       cwchar_t = UnixType.wchar_t;
-    {$ELSE}
-      {$IF DEFINED(WIN32) OR DEFINED(WIN64)}
+    {$ENDIF}
+    {$ENDIF}
+
+    {$IFDEF WIN32}
         cwchar_t = cuint16;
-      {$ELSE}
+    {$ELSE}
+    {$IFDEF WIN64}
+        cwchar_t = cuint16;
+    {$ELSE}
         cwchar_t = cuint32;
-      {$ENDIF}
+    {$ENDIF}
     {$ENDIF}
     {$EXTERNALSYM cwchar_t}
     pcwchar_t = ^cwchar_t;

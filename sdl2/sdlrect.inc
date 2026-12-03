@@ -63,17 +63,17 @@ type
 {**
  *  Returns true if point resides inside a rectangle.
  *}
-function SDL_PointInRect(const p: PSDL_Point; const r: PSDL_Rect): Boolean; Inline;
+function SDL_PointInRect(const p: PSDL_Point; const r: PSDL_Rect): Boolean; {$IFDEF FPC}Inline;{$ENDIF}
 
 {**
  *  Returns true if the rectangle has no area.
  *}
-function SDL_RectEmpty(const r: PSDL_Rect): Boolean; inline;
+function SDL_RectEmpty(const r: PSDL_Rect): Boolean; {$IFDEF FPC}Inline;{$ENDIF}
 
 {**
  *  Returns true if the two rectangles are equal.
  *}
-function SDL_RectEquals(const a, b: PSDL_Rect): Boolean; inline;
+function SDL_RectEquals(const a, b: PSDL_Rect): Boolean; {$IFDEF FPC}Inline;{$ENDIF}
 
 {**
  *  Determine whether two rectangles intersect.
@@ -116,26 +116,26 @@ function SDL_IntersectRectAndLine(const rect: PSDL_Rect; X1, Y1, X2, Y2: pcint):
 {**
  *  Returns true if point resides inside a rectangle.
  *}
-function SDL_PointInFRect(const p: PSDL_FPoint; const r: PSDL_FRect): Boolean; Inline;
+function SDL_PointInFRect(const p: PSDL_FPoint; const r: PSDL_FRect): Boolean; {$IFDEF FPC}Inline;{$ENDIF}
 
 {**
  *  Returns true if the rectangle has no area.
  *}
-function SDL_FRectEmpty(const r: PSDL_FRect): Boolean; inline;
+function SDL_FRectEmpty(const r: PSDL_FRect): Boolean; {$IFDEF FPC}Inline;{$ENDIF}
 
 {**
  * Returns true if the two rectangles are equal, within some given epsilon.
  *
  * \since This function is available since SDL 2.0.22.
  *}
-function SDL_FRectEqualsEpsilon(const a, b: PSDL_FRect; const epsilon: cfloat): Boolean; Inline;
+function SDL_FRectEqualsEpsilon(const a, b: PSDL_FRect; const epsilon: cfloat): Boolean; {$IFDEF FPC}Inline;{$ENDIF}
 
 {**
  * Returns true if the two rectangles are equal, using a default epsilon.
  *
  * \since This function is available since SDL 2.0.22.
  *}
-function SDL_FRectEquals(const a, b: PSDL_FRect): Boolean; Inline;
+function SDL_FRectEquals(const a, b: PSDL_FRect): Boolean; {$IFDEF FPC}Inline;{$ENDIF}
 
 {**
  * Determine whether two rectangles intersect with float precision.

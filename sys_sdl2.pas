@@ -1,138 +1,164 @@
+unit sys_sdl2;
 
-#include <SDL.h>
-#include 'sys.h'
-#include 'util.h'
+interface
 
+uses
+  basetypes,
+  sdl2,
+  sys_h;
+  
 const
   COPPER_BARS_H = 80;
   MAX_SPRITES = 256;
+  FADE_STEPS = 16;
 
-static const int FADE_STEPS := 16;
+type
+  spritesheet_t = packed record
+    count: Integer;
+    r: PSDL_Rect;
+    surface: PSDL_Surface;
+    texture: PSDL_Texture;
+  end;
+  spritesheet_p = ^spritesheet_t;
 
-struct spritesheet_t
-begin
-  count: Integer;
-  SDL_Rect *r;
-  SDL_Surface *surface;
-  SDL_Texture *texture;
-end;
+var
+  _spritesheets: packed array[0..RENDER_SPR_COUNT - 1] of spritesheet_t;
 
-static struct spritesheet_t _spritesheets[RENDER_SPR_COUNT];
+type
+  sprite_t = packed record
+    sheet: Integer;
+    num: Integer;
+    x, y: Integer;
+    xflip: Boolean;
+  end;
+  sprite_p = ^sprite_t;
 
-struct sprite_t
-begin
-  sheet: Integer;
-  num: Integer;
-  x, y: Integer;
-  xflip: Boolean;
-end;
+var
+  _sprites: array[0..MAX_SPRITES - 1] of sprite_t;
 
-static struct sprite_t _sprites[MAX_SPRITES];
-static int _sprites_count;
-static SDL_Rect _sprites_cliprect;
+var
+  _sprites_count: Integer;
+  _sprites_cliprect: TSDL_Rect;
 
-static int _screen_w, _screen_h;
-static int _shake_dx, _shake_dy;
-static SDL_Window *_window;
-static SDL_Renderer *_renderer;
-static SDL_Texture *_texture;
-static SDL_PixelFormat *_fmt;
-static SDL_Palette *_palette;
-  static _screen_palette: array[0..255] of uint32_t; // [0..256 - 1]
-static uint32_t *_screen_buffer;
-static int _copper_color_key;
-  static _copper_palette: array[0..COPPER_BARS_H - 1] of uint32_t;
+  _screen_w, _screen_h: Integer;
+  _shake_dx, _shake_dy: Integer;
+  _window: PSDL_Window;
+  _renderer: PSDL_Renderer;
+  _texture: PSDL_Texture;
+  _fmt: PSDL_PixelFormat;
+  _palette: PSDL_Palette;
+  _screen_palette: array[0..255] of uint32_t; // [0..256 - 1]
+  _screen_buffer: uint32_pa;
+  _copper_color_key: Integer;
+  _copper_palette: array[0..COPPER_BARS_H - 1] of uint32_t;
 
-static SDL_GameController *_controller;
-static SDL_Joystick *_joystick;
+  _controller: PSDL_GameController;
+  _joystick: PSDL_Joystick;
 
 procedure sdl2_init;
+
+procedure sdl2_done;
+
+procedure sdl2_set_screen_size(w, h: Integer; const caption: string; scale: Integer; const filter: string; fullscreen: Boolean);
+
+implementation
+
+uses
+  util,
+  io;
+
+procedure sdl2_init;
+var
+  i, cnt: Integer;
 begin
   SDL_Init(SDL_INIT_VIDEO or SDL_INIT_AUDIO or SDL_INIT_JOYSTICK or SDL_INIT_GAMECONTROLLER);
   SDL_ShowCursor(SDL_DISABLE);
-  _screen_w := _screen_h := 0;
-  memset(_screen_palette, 0, SizeOf(_screen_palette));
+  _screen_w := 0;
+  _screen_h := 0;
+  memset(@_screen_palette[0], 0, SizeOf(_screen_palette));
   _palette := SDL_AllocPalette(256);
   _screen_buffer := 0;
   _copper_color_key := -1;
   SDL_GameControllerAddMappingsFromFile('gamecontrollerdb.txt');
-  _controller := 0;
-  const int count := SDL_NumJoysticks;
-  if count > 0 then
+  _controller := nil;
+  cnt := SDL_NumJoysticks;
+  if cnt > 0 then
   begin
-    for i := 0 to count - 1 do
+    for i := 0 to cnt - 1 do
     begin
       if SDL_IsGameController(i) then
       begin
         _controller := SDL_GameControllerOpen(i);
-        if _controller then
+        if _controller <> nil then
         begin
-          fprintf(stdout, 'Using controller ''%s''', SDL_GameControllerName(_controller));
+          print_info('Using controller ''%s''', [SDL_GameControllerName(_controller)]);
           Break;
         end;
       end;
     end;
-    if not _controller then
+    if _controller = nil then
     begin
       _joystick := SDL_JoystickOpen(0);
-      if _joystick then
-        fprintf(stdout, 'Using joystick ''%s''', SDL_JoystickName(_joystick));
+      if _joystick <> nil then
+        print_info('Using joystick ''%s''', [SDL_JoystickName(_joystick)]);
     end;
   end;
 end;
 
 procedure sdl2_done;
 begin
-  if _fmt then
+  if _fmt <> nil then
   begin
     SDL_FreeFormat(_fmt);
-    _fmt := 0;
+    _fmt := nil;
   end;
-  if _palette then
+  if _palette <> nil then
   begin
     SDL_FreePalette(_palette);
-    _palette := 0;
+    _palette := nil;
   end;
-  if _texture then
+  if _texture <> nil then
   begin
     SDL_DestroyTexture(_texture);
-    _texture := 0;
+    _texture := nil;
   end;
-  if _renderer then
+  if _renderer <> nil then
   begin
     SDL_DestroyRenderer(_renderer);
-    _renderer := 0;
+    _renderer := nil ;
   end;
-  if _window then
+  if _window <> nil then
   begin
     SDL_DestroyWindow(_window);
-    _window := 0;
+    _window := nil;
   end;
-  free(_screen_buffer);
-  if _controller then
+  FreeMem(_screen_buffer);
+  if _controller <> nil then
   begin
     SDL_GameControllerClose(_controller);
-    _controller := 0;
+    _controller := nil;
   end;
-  if _joystick then
+  if _joystick <> nil then
   begin
     SDL_JoystickClose(_joystick);
-    _joystick := 0;
+    _joystick := nil;
   end;
   SDL_Quit;
 end;
 
-procedure sdl2_set_screen_size(w: Integer; h: Integer; const caption: PChar; scale: Integer; const filter: PChar; fullscreen: Boolean);
+procedure sdl2_set_screen_size(w, h: Integer; const caption: string; scale: Integer; const filter: string; fullscreen: Boolean);
+var
+  window_w, window_h, flags;
 begin
-  assert(_screen_w = 0) and (_screen_h = 0); // abort if called more than once
+  assert((_screen_w = 0) and (_screen_h = 0)); // abort if called more than once
   _screen_w := w;
   _screen_h := h;
-  if (not filter) or (strcmp(filter, 'nearest') = 0) then
+  if (filter = '') or (filter = 'nearest') = 0) then
     SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, '0')
-  else if (strcmp(filter, 'linear') = 0) then
+  else if filter, 'linear' = 0 then
     SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, '1')
   else
-    print_warning('Unhandled filter ''%s''', filter);
+    print_warning('Unhandled filter ''%s''', [filter]);
   const int window_w := w * scale;
   const int window_h := h * scale;
   if fullscreen then

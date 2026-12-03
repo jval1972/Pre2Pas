@@ -1,6 +1,6 @@
 program pre2pas;
 
-{$R pre2pas_icon.res}
+
 
 uses
   util in 'util.pas',
@@ -20,7 +20,13 @@ uses
   sys_sdl2 in 'sys_sdl2.pas',
   unpacklib in 'unpacklib.pas',
   gamedefs in 'gamedefs.pas',
-  quicksort in 'quicksort.pas';
+  quicksort in 'quicksort.pas',
+  sdl2 in 'sdl2\sdl2.pas',
+  sdl2_gfx in 'sdl2\sdl2_gfx.pas',
+  sdl2_image in 'sdl2\sdl2_image.pas',
+  sdl2_mixer in 'sdl2\sdl2_mixer.pas',
+  sdl2_net in 'sdl2\sdl2_net.pas',
+  sdl2_ttf in 'sdl2\sdl2_ttf.pas';
 
 begin
 end.

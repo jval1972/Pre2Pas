@@ -71,7 +71,8 @@ interface
       Windows;
   {$ENDIF}
 
-  {$IF DEFINED(UNIX) AND NOT DEFINED(ANDROID)}
+  {$IFDEF UNIX}
+  {$IFNDEF ANDROID}
     uses
       {$IFDEF FPC}
       ctypes,
@@ -84,11 +85,16 @@ interface
       XLib;
       {$ENDIF}
   {$ENDIF}
+  {$ENDIF}
 
-  {$IF DEFINED(UNIX) AND DEFINED(ANDROID) AND DEFINED(FPC)}
+  {$IFDEF UNIX}
+  {$IFDEF ANDROID}
+  {$IFDEF FPC}
     uses
       ctypes,
       UnixType;
+  {$ENDIF}
+  {$ENDIF}
   {$ENDIF}
 
 const
@@ -179,11 +185,12 @@ implementation
  *)
 uses
 	{$IFDEF FPC}
-		Strings
+		Strings;
 	{$ELSE}
-		AnsiStrings
+    SysUtils;
+	 //	AnsiStrings;
 	{$ENDIF}
-	;
+
 
 // Macros from "sdl_version.h"
 procedure SDL_VERSION(out x: TSDL_Version);
@@ -263,11 +270,14 @@ begin
 end;
 
 function SDL_FRectEmpty(const r: PSDL_FRect): Boolean;
+var
+  f: single;
 begin
-  Result := (r = NIL) or (r^.w <= cfloat(0.0)) or (r^.h <= cfloat(0.0))
+  f := 0.0;
+  Result := (r = NIL) or (r^.w <= f) or (r^.h <= f)
 end;
 
-function SDL_FRectEqualsEpsilon(const a, b: PSDL_FRect; const epsilon: cfloat): Boolean;
+function SDL_FRectEqualsEpsilon(const a, b: PSDL_FRect; const epsilon: Single): Boolean;
 begin
   Result :=
     (a <> NIL) and
@@ -287,7 +297,7 @@ begin
     )
 end;
 
-function SDL_FRectEquals(const a, b: PSDL_FRect): Boolean; Inline;
+function SDL_FRectEquals(const a, b: PSDL_FRect): Boolean; {$IFDEF FPC}Inline;{$ENDIF}
 begin
   Result := SDL_FRectEqualsEpsilon(a, b, SDL_FLT_EPSILON)
 end;

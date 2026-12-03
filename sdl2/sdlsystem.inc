@@ -1,7 +1,13 @@
 // from "SDL_system.h"
 
 (* Platform specific functions for Windows *)
-{$IF DEFINED(WIN32) OR DEFINED(WIN64)} 
+{$IFDEF WIN32}
+{$DEFINE WIN32_OR_64}
+{$ENDIF}
+{$IFDEF WIN64}
+{$DEFINE WIN32_OR_64}
+{$ENDIF}
+{$IFDEF WIN32_OR_64}
 type
   PPSDL_WindowsMessageHook = ^PSDL_WindowsMessageHook;
   PSDL_WindowsMessageHook = ^TSDL_WindowsMessageHook;
@@ -104,7 +110,7 @@ function SDL_RenderGetD3D12Device(renderer:PSDL_Renderer):PID3D12Device; cdecl;
  *}
 function SDL_DXGIGetOutputInfo(displayIndex: cint; adapterIndex, outputIndex: pcint): TSDL_Bool;
   external SDL_LibName;
-{$ENDIF WIN32 OR WIN64}
+{$ENDIF}
 
 
 (* Platform specific functions for Linux *)

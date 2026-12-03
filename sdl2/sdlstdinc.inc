@@ -47,7 +47,7 @@ const
     SDL_MIN_UINT64: cuint64 = (hi: 0;              lo: 0);
   {$ENDIF}
 
-  SDL_FLT_EPSILON = cfloat(1.1920928955078125e-07);
+  SDL_FLT_EPSILON: Single = 1.1920928955078125e-07;
 
 type
   PPSDL_malloc_func = ^PSDL_malloc_func;
@@ -497,7 +497,7 @@ function SDL_fmodf(x, y: cfloat): cfloat; cdecl;
  *)
 function SDL_nlog(x: cdouble): cdouble; cdecl;
   external SDL_LibName
-  name {$IF DEFINED(DELPHI) AND DEFINED(MACOS)} '_SDL_log' {$ELSE} 'SDL_log' {$ENDIF};
+  name {$IFDEF DELPHI} {$IFDEF MACOS} '_SDL_log' {$ELSE} 'SDL_log' {$ENDIF} {$ELSE} 'SDL_log' {$ENDIF};
 
 (**
  * Calculate the natural logarithm of x.
@@ -510,7 +510,7 @@ function SDL_nlog(x: cdouble): cdouble; cdecl;
  *)
 function SDL_nlogf(x: cfloat): cfloat; cdecl;
   external SDL_LibName
-  name {$IF DEFINED(DELPHI) AND DEFINED(MACOS)} '_SDL_logf' {$ELSE} 'SDL_logf' {$ENDIF};
+  name {$IFDEF DELPHI} {$IFDEF MACOS} '_SDL_logf' {$ELSE} 'SDL_logf' {$ENDIF} {$ELSE} 'SDL_logf' {$ENDIF};
 
 (**
  * Calculate the base 10 logarithm of x.
