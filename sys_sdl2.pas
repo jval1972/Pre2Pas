@@ -311,15 +311,16 @@ end;
 procedure fade_palette_helper(inp: Integer);
 var
   alpha: Integer;
-  r: SDL_Rect;
+  r: TSDL_Rect;
+  i: Integer;
 begin
   SDL_SetRenderDrawBlendMode(_renderer, SDL_BLENDMODE_BLEND);
-   r;
-  r.x := r.y := 0;
+  r.x := 0;
+  r.y := 0;
   SDL_GetRendererOutputSize(_renderer, @r.w, @r.h);
   for i := 0 to FADE_STEPS do
   begin
-    alpha := 255 * i div FADE_STEPS;
+    alpha := (255 * i) div FADE_STEPS;
     if inp <> 0 then
       alpha := 255 - alpha;
     SDL_SetRenderDrawColor(_renderer, 0, 0, 0, alpha);
