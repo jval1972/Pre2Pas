@@ -66,6 +66,8 @@ procedure sdl2_set_palette_amiga(const colors: uint16_pa; offset: Integer);
 
 procedure sdl2_set_copper_bars(const data: uint16_pa);
 
+procedure sdl2_set_screen_palette(const colors: uint8_pa; offset, count, depth: Integer);
+
 implementation
 
 uses
@@ -252,15 +254,23 @@ begin
   end;
 end;
 
-procedure sdl2_set_screen_palette(const colors: ^uint8_t; offset: Integer; count: Integer; depth: Integer);
+procedure sdl2_set_screen_palette(const colors: uint8_pa; offset, count, depth: Integer);
+var
+  palette_colors: PSDL_ColorArray;
+  i, j, shift: Integer;
+  r, g, b: Integer;
+  sheet: spritesheet_p;
 begin
-  SDL_Color *palette_colors := @_palette.colors[offset];
-  const int shift := 8 - depth;
+  palette_colors := @_palette.colors^;
+  palette_colors := @palette_colors[offset];
+  shift := 8 - depth;
+  j := 0;
   for i := 0 to count - 1 do
   begin
-    int r := *colors++;
-    int g := *colors++;
-    int b := *colors++;
+    r := colors[j];
+    g := colors[j + 1];
+    b := colors[j + 2];
+    Inc(j, 3);
     if depth <> 8 then
     begin
       r := (r shl shift) or (r shr (depth - shift));
@@ -272,10 +282,10 @@ begin
     palette_colors[i].g := g;
     palette_colors[i].b := b;
   end;
-  for (int i := 0; i < ARRAYSIZE(_spritesheets); ++i) do
+  for i := 0 to RENDER_SPR_COUNT - 1 do // i < ARRAYSIZE(_spritesheets)
   begin
-    struct spritesheet_t *sheet := @_spritesheets[i];
-    if sheet.surface then
+    sheet := @_spritesheets[i];
+    if sheet.surface <> nil then
     begin
       SDL_DestroyTexture(sheet.texture);
       sheet.texture := SDL_CreateTextureFromSurface(_renderer, sheet.surface);
