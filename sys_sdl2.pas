@@ -150,31 +150,32 @@ end;
 
 procedure sdl2_set_screen_size(w, h: Integer; const caption: string; scale: Integer; const filter: string; fullscreen: Boolean);
 var
-  window_w, window_h, flags;
+  window_w, window_h, flags: Integer;
+  pfmt: uint32_t;
 begin
   assert((_screen_w = 0) and (_screen_h = 0)); // abort if called more than once
   _screen_w := w;
   _screen_h := h;
-  if (filter = '') or (filter = 'nearest') = 0) then
+  if (filter = '') or (filter = 'nearest') then
     SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, '0')
-  else if filter, 'linear' = 0 then
+  else if filter = 'linear' then
     SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, '1')
   else
     print_warning('Unhandled filter ''%s''', [filter]);
-  const int window_w := w * scale;
-  const int window_h := h * scale;
+  window_w := w * scale;
+  window_h := h * scale;
   if fullscreen then
-    const int flags := SDL_WINDOW_FULLSCREEN_DESKTOP
+    flags := SDL_WINDOW_FULLSCREEN_DESKTOP
   else
-    const int flags := SDL_WINDOW_RESIZABLE;
-  _window := SDL_CreateWindow(caption, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, window_w, window_h, flags);
+    flags := SDL_WINDOW_RESIZABLE;
+  _window := SDL_CreateWindow(PChar(caption), SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, window_w, window_h, flags);
   _renderer := SDL_CreateRenderer(_window, -1, 0);
   SDL_RenderSetLogicalSize(_renderer, w, h);
-  print_debug(DBG_SYSTEM, 'set_screen_size %d,%d', _screen_w, _screen_h);
-  _screen_buffer := (uint32_t *)calloc(_screen_w * _screen_h, SizeOf(uint32_t));
-  if not _screen_buffer then
-    print_error('Failed to allocate screen buffer');
-  static const uint32_t pfmt := SDL_PIXELFORMAT_RGB888;
+  print_debug(DBG_SYSTEM, 'set_screen_size %d,%d', [_screen_w, _screen_h]);
+  _screen_buffer := calloc(_screen_w * _screen_h, SizeOf(uint32_t));
+  if _screen_buffer = nil then
+    print_error('Failed to allocate screen buffer', []);
+  pfmt := SDL_PIXELFORMAT_RGB888;
   _texture := SDL_CreateTexture(_renderer, pfmt, SDL_TEXTUREACCESS_STREAMING, _screen_w, _screen_h);
   _fmt := SDL_AllocFormat(pfmt);
   _sprites_cliprect.x := 0;
