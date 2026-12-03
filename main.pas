@@ -5,6 +5,7 @@ interface
 implementation
 
 uses
+  sys_sdl2,
   game,
   gamedefs,
   resources,
