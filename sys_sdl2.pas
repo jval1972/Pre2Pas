@@ -68,6 +68,8 @@ procedure sdl2_set_copper_bars(const data: uint16_pa);
 
 procedure sdl2_set_screen_palette(const colors: uint8_pa; offset, count, depth: Integer);
 
+procedure sdl2_set_palette_color(i: Integer; const colors: uint8_pa);
+
 implementation
 
 uses
@@ -293,7 +295,7 @@ begin
   end;
 end;
 
-procedure sdl2_set_palette_color(i: Integer; const colors: ^uint8_t);
+procedure sdl2_set_palette_color(i: Integer; const colors: uint8_pa);
 var
   r, g, b: Integer;
 begin
