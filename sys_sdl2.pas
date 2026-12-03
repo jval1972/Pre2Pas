@@ -79,7 +79,7 @@ begin
   _screen_h := 0;
   memset(@_screen_palette[0], 0, SizeOf(_screen_palette));
   _palette := SDL_AllocPalette(256);
-  _screen_buffer := 0;
+  _screen_buffer := nil;
   _copper_color_key := -1;
   SDL_GameControllerAddMappingsFromFile('gamecontrollerdb.txt');
   _controller := nil;
