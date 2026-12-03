@@ -74,6 +74,8 @@ procedure sdl2_fade_in_palette;
 
 procedure sdl2_fade_out_palette;
 
+procedure sdl2_transition_screen(ttype: sys_transition_e; open: Boolean);
+
 implementation
 
 uses
@@ -348,31 +350,31 @@ begin
     fade_palette_helper(0);
 end;
 
-procedure sdl2_transition_screen(enum sys_transition_e type; open: Boolean);
+procedure sdl2_transition_screen(ttype: sys_transition_e; open: Boolean);
 var
   step_w, step_h: Integer;
+  r: TSDL_Rect;
 begin
   step_w := _screen_w div FADE_STEPS;
   step_h := _screen_h div FADE_STEPS;
-  SDL_Rect r;
   r.x := 0;
   r.w := 0;
   r.y := 0;
-  if type = TRANSITION_CURTAIN then
+  if ttype = TRANSITION_CURTAIN then
     r.h := _screen_h
   else
     r.h := 0;
-do
-  begin
-    r.x := (_screen_w - r.w) / 2;
+
+  repeat
+    r.x := (_screen_w - r.w) div 2;
     if r.x < 0 then
       r.x := 0;
     r.w := r.w + step_w;
     if r.x + r.w > _screen_w then
       r.w := _screen_w - r.x;
-    if type = TRANSITION_SQUARE then
+    if ttype = TRANSITION_SQUARE then
     begin
-      r.y := (_screen_h - r.h) / 2;
+      r.y := (_screen_h - r.h) div 2;
       if r.y < 0 then
         r.y := 0;
       r.h := r.h + step_h;
@@ -383,8 +385,7 @@ do
     SDL_RenderCopy(_renderer, _texture, @r, @r);
     SDL_RenderPresent(_renderer);
     SDL_Delay(30);
-  end;
-  while (r.x > 0) and ((type = TRANSITION_CURTAIN) or (r.y > 0));
+  until not ((r.x > 0) and ((ttype = TRANSITION_CURTAIN) or (r.y > 0)));
 end;
 
 procedure sdl2_copy_bitmap(const p: ^uint8_t; w, h: Integer);
