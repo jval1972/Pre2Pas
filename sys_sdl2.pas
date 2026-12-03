@@ -5,8 +5,9 @@ interface
 uses
   basetypes,
   sdl2,
+  sdl2_arrays,
   sys_h;
-  
+
 const
   COPPER_BARS_H = 80;
   MAX_SPRITES = 256;
@@ -65,7 +66,8 @@ implementation
 
 uses
   util,
-  io;
+  io,
+  game;
 
 procedure sdl2_init;
 var
