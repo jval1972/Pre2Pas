@@ -1,12 +1,6 @@
 // from "SDL_system.h"
 
 (* Platform specific functions for Windows *)
-{$IFDEF WIN32}
-{$DEFINE WIN32_OR_64}
-{$ENDIF}
-{$IFDEF WIN64}
-{$DEFINE WIN32_OR_64}
-{$ENDIF}
 {$IFDEF WIN32_OR_64}
 type
   PPSDL_WindowsMessageHook = ^PSDL_WindowsMessageHook;

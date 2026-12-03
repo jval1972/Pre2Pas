@@ -2100,13 +2100,13 @@ function TTF_RenderGlyph32_LCD(font: PTTF_Font; ch: cuint32; fg: TSDL_Color; bg:
 {* For compatibility with previous versions, here are the old functions *}
 function TTF_RenderText(font: PTTF_Font; text: PAnsiChar; fg, bg: TSDL_Color): PSDL_Surface; cdecl;
   external TTF_LibName
-  name {$IF DEFINED(DELPHI) AND DEFINED(MACOS)} '_TTF_RenderText_Shaded' {$ELSE} 'TTF_RenderText_Shaded' {$ENDIF};
+  name {$IFDEF DELPHI_MACOS} '_TTF_RenderText_Shaded' {$ELSE} 'TTF_RenderText_Shaded' {$ENDIF};
 function TTF_RenderUTF8(font: PTTF_Font; text: PAnsiChar; fg, bg: TSDL_Color): PSDL_Surface; cdecl;
   external TTF_LibName
-  name {$IF DEFINED(DELPHI) AND DEFINED(MACOS)} '_TTF_RenderUTF8_Shaded' {$ELSE} 'TTF_RenderUTF8_Shaded' {$ENDIF};
+  name {$IFDEF DELPHI_MACOS} '_TTF_RenderUTF8_Shaded' {$ELSE} 'TTF_RenderUTF8_Shaded' {$ENDIF};
 function TTF_RenderUNICODE(font: PTTF_Font; text: pcuint16; fg, bg: TSDL_Color): PSDL_Surface; cdecl;
   external TTF_LibName
-  name {$IF DEFINED(DELPHI) AND DEFINED(MACOS)} '_TTF_RenderUNICODE_Shaded' {$ELSE} 'TTF_RenderUNICODE_Shaded' {$ENDIF};
+  name {$IFDEF DELPHI_MACOS} '_TTF_RenderUNICODE_Shaded' {$ELSE} 'TTF_RenderUNICODE_Shaded' {$ENDIF};
 
 {*
  * Dispose of a previously-created font.
@@ -2288,7 +2288,7 @@ function TTF_GetFontSDF(font: PTTF_Font): TSDL_bool; cdecl;
   }
 function TTF_SetError(const fmt: PAnsiChar; args: array of const): cint; cdecl;
   external SDL_LibName
-  name {$IF DEFINED(DELPHI) AND DEFINED(MACOS)} '_SDL_SetError' {$ELSE} 'SDL_SetError' {$ENDIF};
+  name {$IFDEF DELPHI_MACOS} '_SDL_SetError' {$ELSE} 'SDL_SetError' {$ENDIF};
 
 {*
  * Get last SDL_ttf error
@@ -2297,7 +2297,7 @@ function TTF_SetError(const fmt: PAnsiChar; args: array of const): cint; cdecl;
   }
 function TTF_GetError: PAnsiChar; cdecl;
   external SDL_LibName
-  name {$IF DEFINED(DELPHI) AND DEFINED(MACOS)} '_SDL_GetError' {$ELSE} 'SDL_GetError' {$ENDIF};
+  name {$IFDEF DELPHI_MACOS} '_SDL_GetError' {$ELSE} 'SDL_GetError' {$ENDIF};
 
 {*
  * Direction flags

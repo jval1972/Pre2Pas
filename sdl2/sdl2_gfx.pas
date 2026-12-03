@@ -68,7 +68,7 @@ const
     {$ENDIF}
   {$ENDIF}
 
-  {$IF DEFINED(DELPHI) AND DEFINED(MACOS)}
+  {$IFDEF DELPHI_MACOS)}
      {$DEFINE DELMAC}
   {$ENDIF}
 

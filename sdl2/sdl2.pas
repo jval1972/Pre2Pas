@@ -60,7 +60,7 @@ unit sdl2;
 {$DEFINE SDL}
 
 {$I jedi.inc}
-
+{$I sdl2_defs7.inc} 
 interface
 
   {$IFDEF WINDOWS}
