@@ -64,6 +64,8 @@ procedure sdl2_set_screen_size(w, h: Integer; const caption: string; scale: Inte
 
 procedure sdl2_set_palette_amiga(const colors: uint16_pa; offset: Integer);
 
+procedure sdl2_set_copper_bars(const data: uint16_pa);
+
 implementation
 
 uses
@@ -225,23 +227,27 @@ begin
   end;
 end;
 
-procedure sdl2_set_copper_bars(const data: ^uint16_t);
+procedure sdl2_set_copper_bars(const data: uint16_pa);
+var
+  src: uint16_pa;
+  dst: uint16_p;
+  i, j: Integer;
 begin
-  if not data then
+  if data = nil then
     _copper_color_key := -1
   else
   begin
-    _copper_color_key := (data[0] - $180) / 2;
-    const uint16_t *src := data + 1;
-    uint32_t *dst := _copper_palette;
+    _copper_color_key := (data[0] - $180) div 2;
+    src := @data[1];
+    dst := @_copper_palette[0];
     for i := 0 to (COPPER_BARS_H div 5) - 1 do
     begin
-      const int j := i + 1;
-      *dst++:= convert_amiga_color(src[j]);
-      *dst++:= convert_amiga_color(src[i]);
-      *dst++:= convert_amiga_color(src[j]);
-      *dst++:= convert_amiga_color(src[i]);
-      *dst++:= convert_amiga_color(src[j]);
+      j := i + 1;
+      dst^ := convert_amiga_color(src[j]); Inc(dst);
+      dst^ := convert_amiga_color(src[i]); Inc(dst);
+      dst^ := convert_amiga_color(src[j]); Inc(dst);
+      dst^ := convert_amiga_color(src[i]); Inc(dst);
+      dst^ := convert_amiga_color(src[j]); Inc(dst);
     end;
   end;
 end;
