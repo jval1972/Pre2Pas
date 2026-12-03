@@ -197,7 +197,7 @@ begin
   Result := SDL_MapRGB(_fmt, r, g, b);
 end;
 
-procedure set_amiga_color(color: uint16_t; p: ^SDL_Color);
+procedure set_amiga_color(color: uint16_t; p: PSDL_Color);
 var
   r, g, b: uint8_t;
 begin
