@@ -189,11 +189,11 @@ var
   r, g, b: uint8_t;
 begin
   r := (color shr 8) and 15;
-  r |:= r shl 4;
+  r := r or (r shl 4);
   g := (color shr 4) and 15;
-  g |:= g shl 4;
+  g := g or (g shl 4);
   b := color and 15;
-  b |:= b shl 4;
+  b := b or (b shl 4);
   Result := SDL_MapRGB(_fmt, r, g, b);
 end;
 
