@@ -455,7 +455,7 @@ begin
   r.w := _screen_w;
   r.h := _screen_h;
   SDL_RenderClear(_renderer);
-  SDL_RenderCopy(_renderer, _texture, 0, @r);
+  SDL_RenderCopy(_renderer, _texture, nil, @r);
 
   // sprites
   SDL_RenderSetClipRect(_renderer, @_sprites_cliprect);
