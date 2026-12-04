@@ -76,6 +76,8 @@ procedure sdl2_fade_out_palette;
 
 procedure sdl2_transition_screen(ttype: sys_transition_e; open: Boolean);
 
+procedure sdl2_copy_bitmap(const p: uint8_pa; w, h: Integer);
+
 implementation
 
 uses
@@ -388,24 +390,29 @@ begin
   until not ((r.x > 0) and ((ttype = TRANSITION_CURTAIN) or (r.y > 0)));
 end;
 
-procedure sdl2_copy_bitmap(const p: ^uint8_t; w, h: Integer);
+procedure sdl2_copy_bitmap(const p: uint8_pa; w, h: Integer);
 var
-  color, i: Integer;
+  color, i, j, k: Integer;
   line_color: uint32_t;
+  offset_x, offset_y: Integer;
+  p1: uint8_pa;
 begin
   if (w <> _screen_w) or (h <> _screen_h) then
   begin
     memset(_screen_buffer, 0, _screen_w * _screen_h * SizeOf(uint32_t));
-    const int offset_x := (_screen_w - w) / 2;
-    const int offset_y := (_screen_h - h) / 2;
+    offset_x := (_screen_w - w) div 2;
+    offset_y := (_screen_h - h) div 2;
+    k := 0;
     for j := 0 to h - 1 do
-    begin
       for i := 0 to w - 1 do
-        _screen_buffer[(offset_y + j) * _screen_w + (offset_x + i)] := _screen_palette[*p++];
-    end;
+      begin
+        _screen_buffer[(offset_y + j) * _screen_w + (offset_x + i)] := _screen_palette[p[k]];
+        Inc(k);
+      end;
   end
   else if _copper_color_key <> -1 then
   begin
+    p1 := p;
     for j := 0 to _screen_h - 1 do
     begin
       color := (j * 200 div _screen_h) div 2;
@@ -413,19 +420,22 @@ begin
       begin
         line_color := _copper_palette[color];
         for i := 0 to _screen_w - 1 do
-          _screen_buffer[j * _screen_w + i] := (p[i] = _copper_color_key) ? line_color : _screen_palette[p[i]];
+          if p1[i] = _copper_color_key then
+            _screen_buffer[j * _screen_w + i] := line_color
+          else
+            _screen_buffer[j * _screen_w + i] := _screen_palette[p1[i]];
       end
       else
       begin
         for i := 0 to _screen_w - 1 do
-          _screen_buffer[j * _screen_w + i] := _screen_palette[p[i]];
+          _screen_buffer[j * _screen_w + i] := _screen_palette[p1[i]];
       end;
-      p := p + _screen_w;
+      p1 := @p1[_screen_w];
     end;
   end
   else
   begin
-    for (int i := 0; i < _screen_w * _screen_h; ++i) do
+    for i := 0 to _screen_w * _screen_h - 1 do
       _screen_buffer[i] := _screen_palette[p[i]];
   end;
   SDL_UpdateTexture(_texture, 0, _screen_buffer, _screen_w * SizeOf(uint32_t));
