@@ -101,6 +101,7 @@ const
     '  -cheats MASK     Cheats mask'#13#10 +
     '  -startpos XxY    Start at position (X,Y)'#13#10 +
     '  -fullscreen      Enable fullscreen'#13#10 +
+    '  -window          Disable fullscreen'#13#10 +
     '  -scale N         Graphics scaling factor (default 2)'#13#10 +
     '  -filter NAME     Graphics scaling filter (default ''nearest'')'#13#10 +
     '  -screensize WxH  Graphics screen size (default 320x200)'#13#10 +
@@ -147,6 +148,8 @@ begin
   CheckParamOpt('-startpos', 'x', g_options.start_xpos16, g_options.start_ypos16);
   if CheckParam('-fullscreen') > 0 then
     fullscreen := True;
+  if CheckParam('-window') > 0 then
+    fullscreen := False;
   CheckParamOpt('-scale', scale_factor);
   CheckParamOpt('-filter', scale_filter);
   if CheckParamOpt('-screensize', 'x', g_options.screen_w, g_options.screen_h) > 0 then
