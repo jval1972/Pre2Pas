@@ -90,6 +90,8 @@ function sdl2_get_timestamp: uint32_t;
 
 procedure sdl2_start_audio(callback: sys_audio_cb_proc; param: Pointer);
 
+procedure sdl2_stop_audio;
+
 implementation
 
 uses
