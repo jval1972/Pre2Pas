@@ -385,9 +385,7 @@ var
   fp: string;
 begin
   if fopenNocase(datapath, 'JOYSTICK.SQZ', fp) then
-  begin
     g_res.dos_demo := True;
-  end;
 end;
 
 procedure res_init(const path: string; vgaSize: Integer);
@@ -409,20 +407,14 @@ begin
 
   g_res.vga := allocBuf(vgaSize);
   if g_res.vga = nil then
-  begin
     print_error('Failed to allocate vga buffer, %d bytes', [vgaSize]);
-  end;
 
   g_res.background := allocBuf(BACKGROUND_SIZE);
   if g_res.background = nil then
-  begin
     print_error('Failed to allocate background buffer, %d bytes', [BACKGROUND_SIZE]);
-  end;
 
   if not g_res.dos_demo then
-  begin
     g_res.samples := load_file('SAMPLE.SQZ');
-  end;
 
   g_res.spr_monsters_offset := 312;
   if g_res.dos_demo then
@@ -658,6 +650,5 @@ begin
   total := Integer(NativeInt(p) - NativeInt(g_res.leveldat));
   print_debug(DBG_RESOURCE, 'level total offset %d', [total]);
 end;
-
 
 end.
