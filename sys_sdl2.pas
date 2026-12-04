@@ -16,7 +16,7 @@ const
 type
   spritesheet_t = packed record
     count: Integer;
-    r: PSDL_Rect;
+    r: PSDL_RectArray;
     surface: PSDL_Surface;
     texture: PSDL_Texture;
   end;
