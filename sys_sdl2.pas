@@ -86,6 +86,8 @@ procedure sdl2_process_events;
 
 procedure sdl2_sleep(duration: Integer);
 
+function sdl2_get_timestamp: uint32_t;
+
 implementation
 
 uses
@@ -728,7 +730,7 @@ begin
   SDL_Delay(duration);
 end;
 
-function sdl2_get_timestamp: uint32_t; // static
+function sdl2_get_timestamp: uint32_t;
 begin
   Result := SDL_GetTicks;
 end;
