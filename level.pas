@@ -1365,7 +1365,7 @@ begin
   if g_vars.objects_tbl[1].data.p.hdir < 0 then
     g_vars.objects_tbl[1].spr_num := g_vars.objects_tbl[1].spr_num or $8000;
   anim := @anim[2];
-  g_vars.objects_tbl[1].data.p.anim := @anim[0];
+  g_vars.objects_tbl[1].data.p.anim := anim;
 end;
 
 procedure level_update_objects_hit_animation;
@@ -1497,7 +1497,7 @@ procedure level_monster_update_anim(const obj: object_p);
 var
   p: uint8_pa;
 begin
-  p := @obj.data.m.anim[0];
+  p := obj.data.m.anim;
   repeat
     p := @p[2];
   until READ_LE_UINT16(@p[0]) = $7D00;
