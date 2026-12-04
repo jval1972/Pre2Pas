@@ -78,6 +78,8 @@ procedure sdl2_transition_screen(ttype: sys_transition_e; open: Boolean);
 
 procedure sdl2_copy_bitmap(const p: uint8_pa; w, h: Integer);
 
+procedure sdl2_update_screen;
+
 implementation
 
 uses
@@ -443,8 +445,10 @@ end;
 
 procedure sdl2_update_screen;
 var
-  r: SDL_Rect;
+  r: TSDL_Rect;
   i: Integer;
+  spr: sprite_p;
+  sheet: spritesheet_p;
 begin
   r.x := _shake_dx;
   r.y := _shake_dy;
@@ -457,11 +461,10 @@ begin
   SDL_RenderSetClipRect(_renderer, @_sprites_cliprect);
   for i := 0 to _sprites_count - 1 do
   begin
-    const struct sprite_t *spr := @_sprites[i];
-    struct spritesheet_t *sheet := @_spritesheets[spr.sheet];
+    spr := @_sprites[i];
+    sheet := @_spritesheets[spr.sheet];
     if spr.num >= sheet.count then
       Continue;
-    SDL_Rect r;
     r.x := spr.x + _shake_dx;
     r.y := spr.y + _shake_dy;
     r.w := sheet.r[spr.num].w;
@@ -469,9 +472,9 @@ begin
     if not spr.xflip then
       SDL_RenderCopy(_renderer, sheet.texture, @sheet.r[spr.num], @r)
     else
-      SDL_RenderCopyEx(_renderer, sheet.texture, @sheet.r[spr.num], @r, 0., 0, SDL_FLIP_HORIZONTAL);
-end;
-  SDL_RenderSetClipRect(_renderer, 0);
+      SDL_RenderCopyEx(_renderer, sheet.texture, @sheet.r[spr.num], @r, 0.0, nil, SDL_FLIP_HORIZONTAL);
+  end;
+  SDL_RenderSetClipRect(_renderer, nil);
 
   SDL_RenderPresent(_renderer);
 end;
