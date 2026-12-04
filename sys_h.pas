@@ -33,7 +33,7 @@ type
   input_p = ^input_t;
 
 type
-  sys_audio_cb_proc = procedure (p: Pointer; data: uint8_pa; len: Integer);
+  sys_audio_cb_proc = procedure (p: Pointer; data: uint8_pa; len: Integer); cdecl;
 
 type
   sys_rect_t = record

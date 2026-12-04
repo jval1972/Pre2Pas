@@ -88,6 +88,8 @@ procedure sdl2_sleep(duration: Integer);
 
 function sdl2_get_timestamp: uint32_t;
 
+procedure sdl2_start_audio(callback: sys_audio_cb_proc; param: Pointer);
+
 implementation
 
 uses
@@ -735,17 +737,18 @@ begin
   Result := SDL_GetTicks;
 end;
 
-procedure sdl2_start_audio(callback: sys_audio_cb; param: Pointer);
+procedure sdl2_start_audio(callback: sys_audio_cb_proc; param: Pointer);
+var
+  desired: TSDL_AudioSpec;
 begin
-  SDL_AudioSpec desired;
   memset(@desired, 0, SizeOf(desired));
   desired.freq := SYS_AUDIO_FREQ;
   desired.format := AUDIO_S16;
   desired.channels := 1;
   desired.samples := 2048;
-  desired.callback := callback;
+  desired.callback := TSDL_AudioCallback(callback);
   desired.userdata := param;
-  if (SDL_OpenAudio(@desired, 0) = 0) then
+  if SDL_OpenAudio(@desired, nil) = 0 then
     SDL_PauseAudio(0);
 end;
 
