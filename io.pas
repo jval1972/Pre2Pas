@@ -37,6 +37,16 @@ const
 var
   g_debug_mask: int32_t = 0;
 
+function CheckParam(const parm: string): Integer;
+
+function CheckParamOpt(const parm: string; var Value: string): Integer; overload;
+
+function CheckParamOpt(const parm: string; var Value1, Value2: string): Integer; overload;
+
+function CheckParamOpt(const parm: string; var Value: Integer): Integer; overload;
+
+function CheckParamOpt(const parm: string; const split: Char; var Value1, Value2: Integer): Integer; overload;
+
 implementation
 
 uses
@@ -68,6 +78,98 @@ end;
 function fmt(const msg: string; const args: array of const): string;
 begin
   Result := Format(msg, args);
+end;
+
+function CheckParam(const parm: string): Integer;
+var
+  i: Integer;
+  uparm: string;
+begin
+  uparm := UpperCase(parm);
+  for i := 0 to ParamCount do
+    if uparm = UpperCase(ParamStr(i)) then
+    begin
+      Result := i;
+      Exit;
+    end;
+  Result := -1;
+end;
+
+function CheckParamOpt(const parm: string; var Value: string): Integer;
+begin
+  Result := CheckParam(parm);
+  if (Result > 0) and (Result < ParamCount) then
+    Value := ParamStr(Result + 1);
+end;
+
+function CheckParamOpt(const parm: string; var Value1, Value2: string): Integer;
+begin
+  Result := CheckParam(parm);
+  if (Result > 0) and (Result < ParamCount - 1) then
+  begin
+    Value1 := ParamStr(Result + 1);
+    Value2 := ParamStr(Result + 2);
+  end;
+end;
+
+function CheckParamOpt(const parm: string; var Value: Integer): Integer;
+var
+  s: string;
+  newv, c: Integer;
+begin
+  s := '';
+  Result := CheckParamOpt(parm, s);
+  if s <> '' then
+  begin
+    Val(s, newv, c);
+    if c = 0 then
+      Value := newv;
+  end;
+end;
+
+function CheckParamOpt(const parm: string; const split: Char; var Value1, Value2: Integer): Integer;
+var
+  s1, s2: string;
+  newv1, newv2, c1, c2, p: Integer;
+
+  function _check_values: Boolean;
+  begin
+    if (s1 <> '') and (s2 <> '') then
+    begin
+      Val(s1, newv1, c1);
+      Val(s2, newv2, c2);
+      if (c1 = 0) and (c2 = 0) then
+      begin
+        Value1 := newv1;
+        Value2 := newv2;
+        Result := True;
+        Exit;
+      end;
+    end;
+    Result := False;
+  end;
+
+begin
+  s1 := '';
+  s2 := '';
+  Result := CheckParamOpt(parm, s1, s2);
+  if _check_values then
+    Exit;
+
+  if s1 = '' then
+    Result := CheckParamOpt(parm, s1);
+  if s1 <> '' then
+  begin
+    p := Pos(split, s1);
+    s2 := '';
+    for c1 := p + 1 to Length(s1) do
+      s2 := s2 + s1[c1];
+    SetLength(s1, p - 1);
+    if _check_values then
+      Exit;
+  end;
+
+  Result := -1;
 end;
 
 initialization
