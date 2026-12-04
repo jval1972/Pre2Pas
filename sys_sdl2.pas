@@ -94,6 +94,8 @@ procedure sdl2_stop_audio;
 
 procedure sdl2_lock_audio;
 
+procedure sdl2_unlock_audio;
+
 implementation
 
 uses
