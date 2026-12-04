@@ -531,34 +531,35 @@ begin
   end;
 end;
 
-procedure handle_controlleraxis(axis: Integer; value: Integer; input: ^input_t); (*struct*)
+procedure handle_controlleraxis(axis: Integer; value: Integer; input: input_p);
+const
+  THRESHOLD = 3200;
 begin
-  static const int THRESHOLD := 3200;
   case axis of
   SDL_CONTROLLER_AXIS_LEFTX,
   SDL_CONTROLLER_AXIS_RIGHTX:
-  begin
-    if value < -THRESHOLD then
-      input.direction := input.direction or INPUT_DIRECTION_LEFT
-    else
-      input.direction := input.direction and not INPUT_DIRECTION_LEFT;
-    if value > THRESHOLD then
-      input.direction := input.direction or INPUT_DIRECTION_RIGHT
-    else
-      input.direction := input.direction and not INPUT_DIRECTION_RIGHT;
-  end;
+    begin
+      if value < -THRESHOLD then
+        input.direction := input.direction or INPUT_DIRECTION_LEFT
+      else
+        input.direction := input.direction and not INPUT_DIRECTION_LEFT;
+      if value > THRESHOLD then
+        input.direction := input.direction or INPUT_DIRECTION_RIGHT
+      else
+        input.direction := input.direction and not INPUT_DIRECTION_RIGHT;
+    end;
   SDL_CONTROLLER_AXIS_LEFTY,
   SDL_CONTROLLER_AXIS_RIGHTY:
-  begin
-    if value < -THRESHOLD then
-      input.direction := input.direction or INPUT_DIRECTION_UP
-    else
-      input.direction := input.direction and not INPUT_DIRECTION_UP;
-    if value > THRESHOLD then
-      input.direction := input.direction or INPUT_DIRECTION_DOWN
-    else
-      input.direction := input.direction and not INPUT_DIRECTION_DOWN;
-  end;
+    begin
+      if value < -THRESHOLD then
+        input.direction := input.direction or INPUT_DIRECTION_UP
+      else
+        input.direction := input.direction and not INPUT_DIRECTION_UP;
+      if value > THRESHOLD then
+        input.direction := input.direction or INPUT_DIRECTION_DOWN
+      else
+        input.direction := input.direction and not INPUT_DIRECTION_DOWN;
+    end;
   end;
 end;
 
