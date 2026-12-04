@@ -438,7 +438,7 @@ begin
     for i := 0 to _screen_w * _screen_h - 1 do
       _screen_buffer[i] := _screen_palette[p[i]];
   end;
-  SDL_UpdateTexture(_texture, 0, _screen_buffer, _screen_w * SizeOf(uint32_t));
+  SDL_UpdateTexture(_texture, nil, _screen_buffer, _screen_w * SizeOf(uint32_t));
 end;
 
 procedure sdl2_update_screen;
