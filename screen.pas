@@ -35,7 +35,7 @@ procedure video_draw_panel(const src: uint8_pa);
 
 procedure video_draw_panel_number(const offset: Integer; const num: Integer);
 
-procedure video_draw_sprite(const num, x, y: Integer; const flag: Integer);
+procedure video_draw_sprite(const num, x, y: Integer; const xflip: Boolean);
 
 procedure video_draw_string2(offset: Integer; const s: string);
 
@@ -181,12 +181,12 @@ begin
   decode_planar(@fnt[num * 88], @g_res.vga[y * GAME_SCREEN_W + x], GAME_SCREEN_W, 16, 11, 0);
 end;
 
-procedure video_draw_sprite(const num, x, y: Integer; const flag: Integer);
+procedure video_draw_sprite(const num, x, y: Integer; const xflip: Boolean);
 begin
   if _spr_pos_flags <> 0 then
-    g_sys.render_add_sprite(RENDER_SPR_GAME, num, x + _offset_x_center, y + _offset_y_center, flag)
+    g_sys.render_add_sprite(RENDER_SPR_GAME, num, x + _offset_x_center, y + _offset_y_center, xflip)
   else
-    g_sys.render_add_sprite(RENDER_SPR_GAME, num, x, y, flag);
+    g_sys.render_add_sprite(RENDER_SPR_GAME, num, x, y, xflip);
 end;
 
 procedure video_draw_character_spr(const offset: Integer; const chr: uint8_t);
@@ -195,7 +195,7 @@ var
 begin
   y := (offset * 8) div 320;
   x := (offset * 8) mod 320;
-  video_draw_sprite(241 + chr, x, y, 0);
+  video_draw_sprite(241 + chr, x, y, False);
 end;
 
 procedure video_draw_string2(offset: Integer; const s: string);

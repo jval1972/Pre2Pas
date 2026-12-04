@@ -3825,7 +3825,7 @@ var
 begin
   num := g_res.level.front_tiles_lut[tile_num];
   assert(num < (g_res.frontlen div 128));
-  g_sys.render_add_sprite(RENDER_SPR_FG, num, x * 16 - g_vars.tilemap.scroll_dx, y * 16 - g_vars.tilemap.scroll_dy, 0);
+  g_sys.render_add_sprite(RENDER_SPR_FG, num, x * 16 - g_vars.tilemap.scroll_dx, y * 16 - g_vars.tilemap.scroll_dy, False);
 end;
 
 procedure level_draw_front_tiles;
@@ -4121,7 +4121,7 @@ procedure level_draw_objects;
 var
   i: Integer;
   spr_num, spr_x_pos, spr_y_pos, spr_w, spr_h: Integer;
-  spr_hflip: boolean;
+  spr_hflip: Boolean;
   obj: object_p;
 begin
   Inc(g_vars.level_draw_counter);
@@ -4161,7 +4161,7 @@ begin
       Continue;
     end;
 
-    video_draw_sprite(spr_num, spr_x_pos, spr_y_pos, Ord(spr_hflip));
+    video_draw_sprite(spr_num, spr_x_pos, spr_y_pos, spr_hflip);
     obj.spr_num := obj.spr_num or $2000;
     obj.spr_num := obj.spr_num and not $4000;
   end;

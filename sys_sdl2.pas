@@ -101,7 +101,7 @@ procedure render_load_sprites(spr_type: Integer; count: Integer; const r: sys_re
 
 procedure render_unload_sprites(spr_type: Integer);
 
-procedure render_add_sprite(spr_type: Integer; frame: Integer; x: Integer; y: Integer; xflip: Integer);
+procedure render_add_sprite(spr_type: Integer; frame: Integer; x: Integer; y: Integer; xflip: Boolean);
 
 procedure render_clear_sprites;
 
@@ -834,7 +834,7 @@ begin
   memset(sheet, 0, SizeOf(spritesheet_t));
 end;
 
-procedure render_add_sprite(spr_type: Integer; frame: Integer; x: Integer; y: Integer; xflip: Integer);
+procedure render_add_sprite(spr_type: Integer; frame: Integer; x: Integer; y: Integer; xflip: Boolean);
 var
   spr: sprite_p;
 begin
@@ -844,7 +844,7 @@ begin
   spr.num := frame;
   spr.x := x;
   spr.y := y;
-  spr.xflip := xflip <> 0;
+  spr.xflip := xflip;
   Inc(_sprites_count);
 end;
 

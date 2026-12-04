@@ -74,10 +74,9 @@ type
     unlock_audio: procedure;
     render_load_sprites: procedure (spr_type, count: Integer; const r: sys_rect_pa; const data: uint8_pa; w, h: Integer; color_key: uint8_t; update_pal: Boolean);
     render_unload_sprites: procedure (spr_type: Integer);
-    render_add_sprite: procedure (spr_type, frame, x, y, xflip: Integer);
+    render_add_sprite: procedure (spr_type, frame, x, y: Integer; xflip: Boolean);
     render_clear_sprites: procedure;
     render_set_sprites_clipping_rect: procedure (x, y, w, h: Integer);
-    print_log: procedure (var fp: file; const s: string);
   end;
   sys_p = ^sys_t;
 
