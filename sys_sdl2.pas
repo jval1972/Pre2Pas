@@ -810,14 +810,16 @@ begin
 end;
 
 procedure render_unload_sprites(spr_type: Integer);
+var
+  sheet: spritesheet_p;
 begin
-  struct spritesheet_t *sheet := @_spritesheets[spr_type];
-  free(sheet.r);
-  if sheet.surface then
+  sheet := @_spritesheets[spr_type];
+  FreeMem(sheet.r);
+  if sheet.surface <> nil then
     SDL_FreeSurface(sheet.surface);
-  if sheet.texture then
+  if sheet.texture <> nil then
     SDL_DestroyTexture(sheet.texture);
-  memset(sheet, 0, SizeOf(struct spritesheet_t));
+  memset(sheet, 0, SizeOf(spritesheet_t));
 end;
 
 procedure render_add_sprite(spr_type: Integer; frame: Integer; x: Integer; y: Integer; xflip: Integer);
