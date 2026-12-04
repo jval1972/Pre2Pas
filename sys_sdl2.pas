@@ -773,30 +773,36 @@ begin
   SDL_UnlockAudio;
 end;
 
-procedure render_load_sprites(spr_type: Integer; count: Integer; const r: ^sys_rect_t; const data: ^uint8_t; w: Integer; h: Integer; color_key: uint8_t; update_pal: Boolean); (*struct*)
+procedure render_load_sprites(spr_type: Integer; count: Integer; const r: sys_rect_pa; const data: uint8_pa; w: Integer; h: Integer; color_key: uint8_t; update_pal: Boolean);
+var
+  sheet: spritesheet_p;
+  i: Integer;
+  rs: PSDL_Rect;
+  surface: PSDL_Surface;
 begin
-  assert(spr_type < ARRAYSIZE(_spritesheets));
-  struct spritesheet_t *sheet := @_spritesheets[spr_type];
+  assert(spr_type < RENDER_SPR_COUNT);  // ARRAYSIZE(_spritesheets)
+  sheet := @_spritesheets[spr_type];
   sheet.count := count;
-  sheet.r := (SDL_Rect *)malloc(count * SizeOf(SDL_Rect));
+  sheet.r := malloc(count * SizeOf(TSDL_Rect));
   for i := 0 to count - 1 do
   begin
-    SDL_Rect *rect := @sheet.r[i];
-    rect.x := r[i].x;
-    rect.y := r[i].y;
-    rect.w := r[i].w;
-    rect.h := r[i].h;
+    rs := @sheet.r[i];
+    rs.x := r[i].x;
+    rs.y := r[i].y;
+    rs.w := r[i].w;
+    rs.h := r[i].h;
   end;
-  SDL_Surface *surface := SDL_CreateRGBSurface(0, w, h, 8, $0, $0, $0, $0);
+  surface := SDL_CreateRGBSurface(0, w, h, 8, $0, $0, $0, $0);
   SDL_SetSurfacePalette(surface, _palette);
   SDL_SetColorKey(surface, 1, color_key);
   SDL_LockSurface(surface);
-  for y := 0 to h - 1 do
-    memcpy(((uint8_t *)surface.pixels) + y * surface.pitch, data + y * w, w);
+  for i := 0 to h - 1 do
+    memcpy(@uint8_pa(surface.pixels)[i * surface.pitch], @data[i * w], w);
   SDL_UnlockSurface(surface);
   sheet.texture := SDL_CreateTextureFromSurface(_renderer, surface);
+  // update texture on palette change
   if update_pal then
-  begin // update texture on palette change
+  begin
     sheet.surface := surface;
   end
   else
