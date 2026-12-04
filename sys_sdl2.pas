@@ -487,7 +487,7 @@ begin
   _shake_dy := dy;
 end;
 
-procedure handle_keyevent(keysym: Integer; keydown: Boolean; input: ^input_t; paused: Boolean); (*struct*)
+procedure handle_keyevent(keysym: Integer; keydown: Boolean; input: input_p; paused: PBoolean);
 begin
   case keysym of
   SDLK_LEFT:
@@ -523,13 +523,11 @@ begin
     input.digit1 := keydown;
   SDLK_2:
     input.digit2 := keydown;
-    Break;
   SDLK_3:
     input.digit3 := keydown;
-    Break;
   SDLK_p:
     if not keydown then
-      *paused :=  not *paused;
+      paused^ :=  not paused^;
   end;
 end;
 
