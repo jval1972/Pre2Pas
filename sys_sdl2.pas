@@ -631,14 +631,12 @@ begin
   end;
 end;
 
-procedure handle_joystickbutton(button: Integer; pressed: Integer; input: ^input_t); (*struct*)
+procedure handle_joystickbutton(button: Integer; pressed: Integer; input: input_p);
 begin
-  case button of
-  0:
-    input.space := pressed;
-  1:
-    input.jump := pressed;
-  end;
+  if button = 0 then
+    input.space := pressed <> 0
+  else if button = 1 then
+    input.jump := pressed <> 0;
 end;
 
 function handle_event(const ev: ^SDL_Event; paused: Boolean): Integer; // static
