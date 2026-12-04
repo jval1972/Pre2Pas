@@ -144,7 +144,7 @@ var
   code: uint8_t;
 begin
   offset := offset + hspace;
-  dst := @dst[g_res.vga[offset * 8]];
+  dst := @g_res.vga[offset * 8];
   for i := 1 to Length(s) do
   begin
     code := Ord(s[i]);

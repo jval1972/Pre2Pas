@@ -180,9 +180,9 @@ begin
   g_sys.set_screen_size(GAME_SCREEN_W, GAME_SCREEN_H, game.name, scale_factor, scale_filter, fullscreen);
   game.res_init(data_path, GAME_SCREEN_W * GAME_SCREEN_H);
   game.snd_init;
-  g_mix.init;
+//  g_mix.init;
   game.run;
-  g_mix.done;
+//  g_mix.done;
   game.snd_done;
   game.res_done;
   g_sys.done;

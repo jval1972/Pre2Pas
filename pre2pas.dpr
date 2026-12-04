@@ -1,5 +1,7 @@
 program pre2pas;
 
+{$R pre2pas_icon.res}
+
 uses
   util in 'util.pas',
   basetypes in 'basetypes.pas',
@@ -28,4 +30,5 @@ uses
   sdl2_arrays in 'sdl2\sdl2_arrays.pas';
 
 begin
+  Pre2main;
 end.

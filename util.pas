@@ -148,9 +148,15 @@ begin
   Result := uint16_t((uint16_t(uint8_pa(p)^[0]) shl 8) or uint16_t(uint8_pa(p)^[1]));
 end;
 
+var
+  errors: integer = 0;
 function READ_LE_UINT16(p: uint8_p): uint16_t;
 begin
+  try
   Result := uint16_t(uint16_t(uint8_pa(p)^[0]) or (uint16_t(uint8_pa(p)^[1]) shl 8));
+  except
+    Inc(errors);
+  end;
 end;
 
 procedure WRITE_LE_UINT16(p: uint8_p; value: uint16_t);

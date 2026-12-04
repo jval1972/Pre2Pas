@@ -422,7 +422,7 @@ begin
   else
     level := Ord('A') + num - 9;
 
-  name := fmt('LEVEL%c.SQZ', [Chr(level)]);
+  name := fmt('LEVEL%s.SQZ', [Chr(level)]);
   FreeMem(g_res.leveldat);
   g_res.leveldat := load_file(name);
   g_res.levellen := g_uncompressed_size;
