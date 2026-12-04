@@ -92,6 +92,8 @@ procedure sdl2_start_audio(callback: sys_audio_cb_proc; param: Pointer);
 
 procedure sdl2_stop_audio;
 
+procedure sdl2_lock_audio;
+
 implementation
 
 uses
