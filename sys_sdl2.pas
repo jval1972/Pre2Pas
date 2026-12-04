@@ -96,6 +96,17 @@ procedure sdl2_lock_audio;
 
 procedure sdl2_unlock_audio;
 
+procedure render_load_sprites(spr_type: Integer; count: Integer; const r: sys_rect_pa;
+  const data: uint8_pa; w: Integer; h: Integer; color_key: uint8_t; update_pal: Boolean);
+
+procedure render_unload_sprites(spr_type: Integer);
+
+procedure render_add_sprite(spr_type: Integer; frame: Integer; x: Integer; y: Integer; xflip: Integer);
+
+procedure render_clear_sprites;
+
+procedure render_set_sprites_clipping_rect(x: Integer; y: Integer; w: Integer; h: Integer);
+
 implementation
 
 uses
@@ -773,7 +784,8 @@ begin
   SDL_UnlockAudio;
 end;
 
-procedure render_load_sprites(spr_type: Integer; count: Integer; const r: sys_rect_pa; const data: uint8_pa; w: Integer; h: Integer; color_key: uint8_t; update_pal: Boolean);
+procedure render_load_sprites(spr_type: Integer; count: Integer; const r: sys_rect_pa;
+  const data: uint8_pa; w: Integer; h: Integer; color_key: uint8_t; update_pal: Boolean);
 var
   sheet: spritesheet_p;
   i: Integer;
@@ -849,37 +861,5 @@ begin
   _sprites_cliprect.h := h;
 end;
 
-procedure print_log(var fp: file; const s: PChar);
-begin
-end;
-
-struct sys_t g_sys :=
-begin
-  .init := sdl2_init,
-  .fini := sdl2_done,
-  .set_screen_size := sdl2_set_screen_size,
-  .set_screen_palette := sdl2_set_screen_palette,
-  .set_palette_amiga := sdl2_set_palette_amiga,
-  .set_copper_bars := sdl2_set_copper_bars,
-  .set_palette_color := sdl2_set_palette_color,
-  .fade_in_palette := sdl2_fade_in_palette,
-  .fade_out_palette := sdl2_fade_out_palette,
-  .copy_bitmap := sdl2_copy_bitmap,
-  .update_screen := sdl2_update_screen,
-  .shake_screen := sdl2_shake_screen,
-  .transition_screen := sdl2_transition_screen,
-  .process_events := sdl2_process_events,
-  .sleep := sdl2_sleep,
-  .get_timestamp := sdl2_get_timestamp,
-  .start_audio := sdl2_start_audio,
-  .stop_audio := sdl2_stop_audio,
-  .lock_audio := sdl2_lock_audio,
-  .unlock_audio := sdl2_unlock_audio,
-  .render_load_sprites := render_load_sprites,
-  .render_unload_sprites := render_unload_sprites,
-  .render_add_sprite := render_add_sprite,
-  .render_clear_sprites := render_clear_sprites,
-  .render_set_sprites_clipping_rect := render_set_sprites_clipping_rect,
-  .print_log := print_log,
-end;
+end.
 
