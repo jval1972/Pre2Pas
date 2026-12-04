@@ -96,14 +96,14 @@ const
 
   MSG_USAGE =
     'Usage: %s [OPTIONS]...'#13#10 +
-    '  -datapath := PATH   Path to data files (default ''.'')'#13#10 +
-    '  -level := NUM       Start at level NUM'#13#10 +
-    '  -cheats := MASK     Cheats mask'#13#10 +
-    '  -startpos := XxY    Start at position (X,Y)'#13#10 +
+    '  -datapath PATH   Path to data files (default ''.'')'#13#10 +
+    '  -level NUM       Start at level NUM'#13#10 +
+    '  -cheats MASK     Cheats mask'#13#10 +
+    '  -startpos XxY    Start at position (X,Y)'#13#10 +
     '  -fullscreen      Enable fullscreen'#13#10 +
-    '  -scale := N         Graphics scaling factor (default 2)'#13#10 +
-    '  -filter := NAME     Graphics scaling filter (default ''nearest'')'#13#10 +
-    '  -screensize := WxH  Graphics screen size (default 320x200)'#13#10 +
+    '  -scale N         Graphics scaling factor (default 2)'#13#10 +
+    '  -filter NAME     Graphics scaling filter (default ''nearest'')'#13#10 +
+    '  -screensize WxH  Graphics screen size (default 320x200)'#13#10 +
     '  -cga             Enable CGA colors'#13#10 +
     '  -vga             Disable CGA colors'#13#10 +
     '  -dosscroll       Enable DOS style screen scrolling'#13#10 +
