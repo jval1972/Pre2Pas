@@ -331,7 +331,7 @@ begin
       alpha := 255 - alpha;
     SDL_SetRenderDrawColor(_renderer, 0, 0, 0, alpha);
     SDL_RenderClear(_renderer);
-    SDL_RenderCopy(_renderer, _texture, 0, 0);
+    SDL_RenderCopy(_renderer, _texture, nil, nil);
     SDL_RenderFillRect(_renderer, @r);
     SDL_RenderPresent(_renderer);
     SDL_Delay(30);
