@@ -2,10 +2,14 @@ unit main;
 
 interface
 
+procedure Pre2main;
+
 implementation
 
 uses
+  SysUtils,
   sys_sdl2,
+  io,
   game,
   gamedefs,
   resources,
@@ -85,179 +89,100 @@ begin
   game_p2.run := game_run;
 end;
 
-static const char *DEFAULT_DATA_PATH := '.';
+const
+  DEFAULT_DATA_PATH = '.';
+  DEFAULT_SCALE_FACTOR = 2;
+  DEFAULT_SCALE_FILTER = 'nearest'; // nearest pixel sampling
 
-static const int DEFAULT_SCALE_FACTOR := 2;
+  MSG_USAGE =
+    'Usage: %s [OPTIONS]...'#13#10 +
+    '  -datapath := PATH   Path to data files (default ''.'')'#13#10 +
+    '  -level := NUM       Start at level NUM'#13#10 +
+    '  -cheats := MASK     Cheats mask'#13#10 +
+    '  -startpos := XxY    Start at position (X,Y)'#13#10 +
+    '  -fullscreen      Enable fullscreen'#13#10 +
+    '  -scale := N         Graphics scaling factor (default 2)'#13#10 +
+    '  -filter := NAME     Graphics scaling filter (default ''nearest'')'#13#10 +
+    '  -screensize := WxH  Graphics screen size (default 320x200)'#13#10 +
+    '  -cga             Enable CGA colors'#13#10 +
+    '  -vga             Disable CGA colors'#13#10 +
+    '  -dosscroll       Enable DOS style screen scrolling'#13#10 +
+    '  -smoothscroll    Disable DOS style screen scrolling'#13#10 +
+    '  -hybrid          Enable fuchsia color as in Hybrid crack'#13#10;
 
-static const char *DEFAULT_SCALE_FILTER := 0; // nearest pixel sampling
 
-static const char *USAGE :=
-  'Usage: %s [OPTIONS]...\n'
-  '  --datapath := PATH   Path to data files (default '.')\n'
-  '  --level := NUM       Start at level NUM\n'
-  '  --cheats := MASK     Cheats mask\n'
-  '  --startpos := XxY    Start at position (X,Y)\n'
-  '  --fullscreen      Enable fullscreen\n'
-  '  --scale := N         Graphics scaling factor (default 2)\n'
-  '  --filter := NAME     Graphics scaling filter (default 'nearest')\n'
-  '  --screensize := WxH  Graphics screen size (default 320x200)\n'
-  '  --cga             Enable CGA colors\n'
-  '  --dosscroll       Enable DOS style screen scrolling\n'
-  '  --hybrid          Enable fuchsia color as in Hybrid crack\n'
-;
-
-static struct game_t *detect_game(const char *data_path)
+procedure Pre2main;
+var
+  data_path: string;
+  scale_factor: Integer;
+  scale_filter: string;
+  cheats: Integer;
+  fullscreen: Boolean;
+  game: game_p;
 begin
-  extern struct game_t game_bb;
-  extern struct game_t game_ja;
-  extern struct game_t game_p2;
-  static struct
-  begin
-    struct game_t *game;
-    const char *filename;
-    uint16_t size;
-  end; games[] :=
-  begin
-    begin ) and (game_bb, 'MAGASIN.BIN',  2560  end;,
-    begin ) and (game_ja, 'JARDIN.EAT',  24876  end;,
-    begin ) and (game_p2, 'MOTIF.SQZ',    9396  end;,
-    begin  0, 0, 0  end;
-  end;
-  for (int i := 0; games[i].game; ++i) do
-  begin
-    FILE *fp := fopen_nocase(data_path, games[i].filename);
-    if fp then
-    begin
-      fclose(fp);
-      return games[i].game;
-    end;
-  end;
-  return 0;
-end;
-
-int main(int argc, char *argv[])
-begin
-  const char *data_path := DEFAULT_DATA_PATH;
-  scale_factor := DEFAULT_SCALE_FACTOR: Integer;
-  const char *scale_filter := DEFAULT_SCALE_FILTER;
-  fullscreen := false: boolean;
+  data_path := DEFAULT_DATA_PATH;
+  scale_factor := DEFAULT_SCALE_FACTOR;
+  scale_filter := DEFAULT_SCALE_FILTER;
+  fullscreen := false;
   InitOptions;
-  // g_options.jump_button := true;
-  if argc = 2 then
+  InitVars;
+  InitRes;
+  InitSys;
+  InitGame;
+
+  if (ParamCount = 1) and DirectoryExists(ParamStr(1)) then
+    data_path := ParamStr(1);
+
+  if (CheckParam('-help') > 0) or (CheckParam('-h') > 0) or (CheckParam('/?') > 0) then
   begin
-    struct stat st;
-    if (stat(argv[1],) and (st) = 0) and (S_ISDIR(st.st_mode)) then
-    begin
-      data_path := strdup(argv[1]);
-    end;
+    print_info(MSG_USAGE, [ExtractFileName(ParamStr(0))]);
+    Halt(1);
   end;
-  while true do
+
+  CheckParamOpt('-datapath', data_path);
+  CheckParamOpt('-level', g_options.start_level);
+  CheckParamOpt('-debug', g_debug_mask);
+  if CheckParamOpt('-cheats', cheats) > 0 then
+    g_options.cheats := cheats;
+  CheckParamOpt('-startpos', 'x', g_options.start_xpos16, g_options.start_ypos16);
+  if CheckParam('-fullscreen') > 0 then
+    fullscreen := True;
+  CheckParamOpt('-scale', scale_factor);
+  CheckParamOpt('-filter', scale_filter);
+  if CheckParamOpt('-screensize', 'x', g_options.screen_w, g_options.screen_h) > 0 then
   begin
-    static struct option options[] :=
-    begin
-      begin  'datapath',   required_argument, 0, 1  end;,
-      begin  'level',      required_argument, 0, 2  end;,
-      begin  'debug',      required_argument, 0, 3  end;,
-      begin  'cheats',     required_argument, 0, 4  end;,
-      begin  'startpos',   required_argument, 0, 5  end;,
-      begin  'fullscreen', no_argument,       0, 6  end;,
-      begin  'scale',      required_argument, 0, 7  end;,
-      begin  'filter',     required_argument, 0, 8  end;,
-      begin  'screensize', required_argument, 0, 9  end;,
-      begin  'cga',        no_argument,       0, 10  end;,
-      begin  'dosscroll',  no_argument,       0, 11  end;,
-      begin  'hybrid',     no_argument,       0, 12  end;,
-      begin  0, 0, 0, 0  end;,
-    end;
-  index: Integer;
-    const int c := getopt_long(argc, argv, '', options,) and (index);
-    if c = -1 then
-    begin
-      break;
-    end;
-    case c  of
-    begin
-      1:
-      data_path := strdup(optarg);
-      break;
-    2:
-      g_options.start_level := atoi(optarg);
-      break;
-    3:
-      g_debug_mask := atoi(optarg);
-      break;
-    4:
-      g_options.cheats := atoi(optarg);
-      break;
-    5:
-      sscanf(optarg, '%dx%d',) and (g_options.start_xpos16,) and (g_options.start_ypos16);
-      break;
-    6:
-      fullscreen := true;
-      break;
-    7:
-      scale_factor := atoi(optarg);
-      break;
-    8:
-      scale_filter := strdup(optarg);
-      break;
-    9:
-      if (sscanf(optarg, '%dx%d',) and (g_options.screen_w,) and (g_options.screen_h) = 2) then
-      begin
-        // align to tile 16x16
-        g_options.screen_w :=  (g_options.screen_w + 15)) and ( not 15;
-        g_options.screen_h := ((g_options.screen_h + 15)) and ( not 15) + 40; // PANEL_H;
-        // do not allow lower resolution than the original
-        if g_options.screen_w < 320 then
-        begin
-          g_options.screen_w := 320;
-        end;
-        if g_options.screen_h < 200 then
-        begin
-          g_options.screen_h := 200;
-        end;
-      end;
-      break;
-    10:
-      g_options.cga_colors := true;
-      break;
-    11:
-      g_options.dos_scrolling := true;
-      break;
-    12:
-      g_options.hybrid_color := true;
-      break;
-    default:
-      fprintf(stdout, USAGE, argv[0]);
-      return -1;
-    end;
+    // align to tile 16x16
+    g_options.screen_w := (g_options.screen_w + 15) and not 15;
+    g_options.screen_h := (g_options.screen_h + 15) and not 15 + 40; // PANEL_H;
+    // do not allow lower resolution than the original
+    if g_options.screen_w < 320 then
+      g_options.screen_w := 320;
+    if g_options.screen_h < 200 then
+      g_options.screen_h := 200;
   end;
-{$ENDIF}
-  struct game_t *game := detect_game(data_path);
-  if not game then
-  begin
-    fprintf(stdout, 'No data files found\n');
-  end;
-  else
-  begin
-    g_sys.init;
-    g_sys.set_screen_size(GAME_SCREEN_W, GAME_SCREEN_H, game.name, scale_factor, scale_filter, fullscreen);
-    game.res_init(data_path, GAME_SCREEN_W * GAME_SCREEN_H);
-    game.snd_init;
-    g_mix.init;
-    game.run;
-    g_mix.done;
-    game.snd_done;
-    game.res_done;
-    g_sys.done;
-  end;
-  if data_path <> DEFAULT_DATA_PATH then
-  begin
-    free((char *)data_path);
-  end;
-  if scale_filter <> DEFAULT_SCALE_FILTER then
-  begin
-    free((char *)scale_filter);
-  end;
-  return 0;
+  if CheckParam('-cga') > 0 then
+    g_options.cga_colors := True;
+  if CheckParam('-vga') > 0 then
+    g_options.cga_colors := False;
+  if CheckParam('-dosscroll') > 0 then
+    g_options.dos_scrolling := True;
+  if CheckParam('-smoothscroll') > 0 then
+    g_options.dos_scrolling := False;
+  if CheckParam('-hybrid') > 0 then
+    g_options.hybrid_color := True;
+
+  game := @game_p2;
+
+  g_sys.init;
+  g_sys.set_screen_size(GAME_SCREEN_W, GAME_SCREEN_H, game.name, scale_factor, scale_filter, fullscreen);
+  game.res_init(data_path, GAME_SCREEN_W * GAME_SCREEN_H);
+  game.snd_init;
+  g_mix.init;
+  game.run;
+  g_mix.done;
+  game.snd_done;
+  game.res_done;
+  g_sys.done;
 end;
+
+end.
