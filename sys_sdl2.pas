@@ -84,6 +84,8 @@ procedure sdl2_shake_screen(dx, dy: Integer);
 
 procedure sdl2_process_events;
 
+procedure sdl2_sleep(duration: Integer);
+
 implementation
 
 uses
