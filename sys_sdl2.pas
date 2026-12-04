@@ -639,76 +639,61 @@ begin
     input.jump := pressed <> 0;
 end;
 
-function handle_event(const ev: ^SDL_Event; paused: Boolean): Integer; // static
+function handle_event(const ev: PSDL_Event; paused: PBoolean): Integer; // static
 begin
-  case ev.type of
-  SDL_QUIT:
+  case ev.type_ of
+  SDL_QUITEV:
     g_sys.input.quit := True;
-    Break;
   SDL_WINDOWEVENT:
     case ev.window.event of
-    SDL_WINDOWEVENT_FOCUS_GAINED:
+    SDL_WINDOWEVENT_FOCUS_GAINED,
     SDL_WINDOWEVENT_FOCUS_LOST:
-      *paused := (ev.window.event = SDL_WINDOWEVENT_FOCUS_LOST);
-      Break;
+      paused^ := (ev.window.event = SDL_WINDOWEVENT_FOCUS_LOST);
     end;
-    Break;
   SDL_KEYUP:
-    handle_keyevent(ev.key.keysym.sym, 0, @g_sys.input, paused);
-    Break;
+    handle_keyevent(ev.key.keysym.sym, False, @g_sys.input, paused);
   SDL_KEYDOWN:
-    handle_keyevent(ev.key.keysym.sym, 1, @g_sys.input, paused);
-    Break;
+    handle_keyevent(ev.key.keysym.sym, True, @g_sys.input, paused);
   SDL_CONTROLLERDEVICEADDED:
-    if not _controller then
+    if _controller = nil then
     begin
       _controller := SDL_GameControllerOpen(ev.cdevice.which);
-      if _controller then
-        fprintf(stdout, 'Using controller ''%s''', SDL_GameControllerName(_controller));
+      if _controller <> nil then
+        print_info('Using controller ''%s''', [SDL_GameControllerName(_controller)]);
     end;
-    Break;
   SDL_CONTROLLERDEVICEREMOVED:
     if _controller = SDL_GameControllerFromInstanceID(ev.cdevice.which) then
     begin
-fprintf(stdout, 'Removed controller ''%s''', SDL_GameControllerName(_controller));
+      print_info('Removed controller ''%s''', [SDL_GameControllerName(_controller)]);
       SDL_GameControllerClose(_controller);
-      _controller := 0;
+      _controller := nil;
     end;
-    Break;
   SDL_CONTROLLERBUTTONUP:
-    if _controller then
-      handle_controllerbutton(ev.cbutton.button, 0, @g_sys.input, paused);
-    Break;
+    if _controller <> nil then
+      handle_controllerbutton(ev.cbutton.button, False, @g_sys.input, paused);
   SDL_CONTROLLERBUTTONDOWN:
-    if _controller then
-      handle_controllerbutton(ev.cbutton.button, 1, @g_sys.input, paused);
-    Break;
+    if _controller <> nil then
+      handle_controllerbutton(ev.cbutton.button, True, @g_sys.input, paused);
   SDL_CONTROLLERAXISMOTION:
-    if _controller then
+    if _controller <> nil then
       handle_controlleraxis(ev.caxis.axis, ev.caxis.value, @g_sys.input);
-    Break;
   SDL_JOYHATMOTION:
-    if _joystick then
+    if _joystick <> nil then
       handle_joystickhatmotion(ev.jhat.value, @g_sys.input);
-    Break;
   SDL_JOYAXISMOTION:
-    if _joystick then
+    if _joystick <> nil then
       handle_joystickaxismotion(ev.jaxis.axis, ev.jaxis.value, @g_sys.input);
-    Break;
   SDL_JOYBUTTONUP:
-    if _joystick then
+    if _joystick <> nil then
       handle_joystickbutton(ev.jbutton.button, 0, @g_sys.input);
-    Break;
   SDL_JOYBUTTONDOWN:
-    if _joystick then
+    if _joystick <> nil then
       handle_joystickbutton(ev.jbutton.button, 1, @g_sys.input);
-    Break;
   else
     Result := -1;
     Exit;
   end;
   Result := 0;
-  Exit;
 end;
 
 procedure sdl2_process_events;
