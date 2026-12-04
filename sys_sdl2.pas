@@ -823,14 +823,16 @@ begin
 end;
 
 procedure render_add_sprite(spr_type: Integer; frame: Integer; x: Integer; y: Integer; xflip: Integer);
+var
+  spr: sprite_p;
 begin
-  assert(_sprites_count < ARRAYSIZE(_sprites));
-  struct sprite_t *spr := @_sprites[_sprites_count];
+  assert(_sprites_count < MAX_SPRITES); // ARRAYSIZE(_sprites)
+  spr := @_sprites[_sprites_count];
   spr.sheet := spr_type;
   spr.num := frame;
   spr.x := x;
   spr.y := y;
-  spr.xflip := xflip;
+  spr.xflip := xflip <> 0;
   Inc(_sprites_count);
 end;
 
