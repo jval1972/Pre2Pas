@@ -82,6 +82,8 @@ procedure sdl2_update_screen;
 
 procedure sdl2_shake_screen(dx, dy: Integer);
 
+procedure sdl2_process_events;
+
 implementation
 
 uses
@@ -698,20 +700,20 @@ end;
 
 procedure sdl2_process_events;
 var
-  paused: Boolean;
+  paused, prev: Boolean;
+  ev: TSDL_Event;
 begin
   paused := False;
   while True do
   begin
-    SDL_Event ev;
-    while (SDL_PollEvent(@ev)) do
+    while SDL_PollEvent(@ev) <> 0 do
     begin
-      const bool prev := paused;
+      prev := paused;
       handle_event(@ev, @paused);
       if g_sys.input.quit then
         Break;
       if prev <> paused then
-        SDL_PauseAudio(paused);
+        SDL_PauseAudio(Ord(paused));
     end;
     if not paused then
       Break;
