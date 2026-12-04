@@ -563,7 +563,7 @@ begin
   end;
 end;
 
-procedure handle_controllerbutton(button: Integer; pressed: Boolean; input: ^input_t; paused: Boolean); (*struct*)
+procedure handle_controllerbutton(button: Integer; pressed: Boolean; input: input_p; paused: PBoolean); (*struct*)
 begin
   case button of
   SDL_CONTROLLER_BUTTON_A:
@@ -572,7 +572,7 @@ begin
     input.jump := pressed;
   SDL_CONTROLLER_BUTTON_START:
     if not pressed then
-      *paused :=  not *paused;
+      paused^ :=  not paused^;
   SDL_CONTROLLER_BUTTON_DPAD_UP:
     if pressed then
       input.direction := input.direction or INPUT_DIRECTION_UP
