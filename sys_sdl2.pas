@@ -609,25 +609,25 @@ begin
     input.direction := input.direction or INPUT_DIRECTION_RIGHT;
 end;
 
-procedure handle_joystickaxismotion(axis: Integer; value: Integer; input: ^input_t); (*struct*)
+procedure handle_joystickaxismotion(axis: Integer; value: Integer; input: input_p);
 const
   THRESHOLD = 3200;
 begin
-  case axis of
-  0:
+  if axis = 0 then
+  begin
     input.direction := input.direction and not INPUT_DIRECTION_RIGHT or INPUT_DIRECTION_LEFT;
     if value > THRESHOLD then
       input.direction := input.direction or INPUT_DIRECTION_RIGHT
     else if value < -THRESHOLD then
       input.direction := input.direction or INPUT_DIRECTION_LEFT;
-    Break;
-  1:
+  end
+  else if axis = 1 then
+  begin
     input.direction := input.direction and not INPUT_DIRECTION_UP or INPUT_DIRECTION_DOWN;
     if value > THRESHOLD then
       input.direction := input.direction or INPUT_DIRECTION_DOWN
     else if value < -THRESHOLD then
       input.direction := input.direction or INPUT_DIRECTION_UP;
-    Break;
   end;
 end;
 
