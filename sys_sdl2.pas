@@ -596,7 +596,7 @@ begin
   end;
 end;
 
-procedure handle_joystickhatmotion(value: Integer; input: ^input_t); (*struct*)
+procedure handle_joystickhatmotion(value: Integer; input: input_p);
 begin
   input.direction := 0;
   if value and SDL_HAT_UP <> 0 then
