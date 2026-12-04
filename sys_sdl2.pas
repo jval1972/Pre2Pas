@@ -80,6 +80,8 @@ procedure sdl2_copy_bitmap(const p: uint8_pa; w, h: Integer);
 
 procedure sdl2_update_screen;
 
+procedure sdl2_shake_screen(dx, dy: Integer);
+
 implementation
 
 uses
