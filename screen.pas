@@ -438,7 +438,7 @@ begin
   assert(current_y + max_h <= MAX_SPRITESHEET_H);
   g_sys.render_unload_sprites(RENDER_SPR_GAME);
   g_sys.render_load_sprites(RENDER_SPR_GAME, count, @r[0], data, MAX_SPRITESHEET_W, current_y + max_h, $0, true);
-  freemem(data);
+  FreeMem(data);
   print_debug(DBG_SCREEN, 'sprites total_size %d count %d', [offset, count]);
 end;
 
