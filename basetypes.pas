@@ -34,7 +34,7 @@ type
   uint32_pa = ^uint32_a;
 
 type
-  CPOINTER = LongWord;
+  CPOINTER = Int64;
 
 const
   UCHAR_MAX = 255;
