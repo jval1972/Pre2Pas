@@ -518,42 +518,5 @@ begin
   end;
 end;
 
-(*
-begin
-  { Wire up g_sys and game_p2 (the C code uses static initialisation) }
-  g_sys.input.direction := 0;
-  g_sys.input.space := False;
-  g_sys.input.jump := False;
-  g_sys.input.quit := False;
-  g_sys.input.digit1 := False;
-  g_sys.input.digit2 := False;
-  g_sys.process_events := process_events;
-  g_sys.get_timestamp := get_timestamp;
-  g_sys.sleep := sys_sleep;
-  g_sys.set_screen_palette := sys_setscreenpalette;
-  g_sys.copy_bitmap := sysCopyBitmap;
-  g_sys.update_screen := sysUpdateScreen;
-  g_sys.fade_in_palette := sysFadeInPalette;
-  g_sys.fade_out_palette := sysFadeOutPalette;
-  g_sys.render_set_sprites_clipping_rect := sysRenderSetSpritesClippingRect;
-
-  g_res.vga := nil;
-  g_res.background := nil;
-  g_res.uniondat := nil;
-  g_res.unionlen := 0;
-  g_res.dos_demo := False;
-
-  game_p2.name := PChar('Prehistorik 2');
-  game_p2.res_init := res_init;
-  game_p2.res_done := res_done;
-  game_p2.snd_init := sound_init;
-  game_p2.snd_done := sound_done;
-  game_p2.run := game_run;
-
-  game_p2.run;
-
-  Writeln(string(game_p2.name), ' finished');
-*)
-  
 end.
 
