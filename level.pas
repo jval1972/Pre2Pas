@@ -3081,11 +3081,11 @@ begin
       end
       else
         Dec(g_vars.input.demo_counter);
-      g_vars.input.key_left := Ord(g_vars.input.demo_mask and 1 <> 0);
-      g_vars.input.key_right := Ord(g_vars.input.demo_mask and 2 <> 0);
-      g_vars.input.key_up := Ord(g_vars.input.demo_mask and 4 <> 0);
-      g_vars.input.key_down := Ord(g_vars.input.demo_mask and 8 <> 0);
-      g_vars.input.key_space := Ord(g_vars.input.demo_mask and $10 <> 0);
+      g_vars.input.key_left := ifByte(g_vars.input.demo_mask and 1 <> 0);
+      g_vars.input.key_right := ifByte(g_vars.input.demo_mask and 2 <> 0);
+      g_vars.input.key_up := ifByte(g_vars.input.demo_mask and 4 <> 0);
+      g_vars.input.key_down := ifByte(g_vars.input.demo_mask and 8 <> 0);
+      g_vars.input.key_space := ifByte(g_vars.input.demo_mask and $10 <> 0);
     end
     else
       g_vars.player_death_flag := 1;
