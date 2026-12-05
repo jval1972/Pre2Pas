@@ -2018,7 +2018,7 @@ begin
       last := @monster_anim_tbl[idx];
       repeat
         p := @p[2];
-      until not (CPOINTER(p) < CPOINTER(last)) and ((READ_LE_UINT16(@p[0]) <> $7D01) or (READ_LE_UINT16(@p[2]) <> mtype));
+      until not ((CPOINTER(p) <= CPOINTER(last)) and ((READ_LE_UINT16(@p[0]) <> $7D01) or (READ_LE_UINT16(@p[2]) <> mtype)));
       p := @p[4];
       (* monster sprite *)
       spr_num := m.spr_num - g_res.spr_monsters_offset;
