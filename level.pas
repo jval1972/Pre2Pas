@@ -3695,7 +3695,7 @@ begin
   begin
     obj.spr_num := $FFFF;
     Inc(obj);
-  end;;
+  end;
 end;
 
 procedure level_update_gates;
