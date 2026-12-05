@@ -15,7 +15,7 @@ procedure monster_change_next_anim(const obj: object_p);
 
 procedure monster_func1(const monster_type: Integer; const obj: object_p);
 
-function monster_func2(const monster_type: integer; const m: level_monster_p): Boolean;
+function monster_func2(const monster_type: Integer; const m: level_monster_p): Boolean;
 
 implementation
 
@@ -39,17 +39,17 @@ var
   dx, dy: Integer;
 begin
   if obj.data.m.state = $FF then
-    exit;
+    Exit;
 
   if obj.spr_num and $2000 <> 0 then
-    exit;
+    Exit;
 
   dx := abs(x_pos - g_vars.objects_tbl[1].x_pos);
   if dx <= TILEMAP_SCREEN_W then
   begin
     dy := abs(y_pos - g_vars.objects_tbl[1].y_pos);
     if dy <= TILEMAP_SCREEN_H + (300 - 176) then
-      exit;
+      Exit;
   end;
 
   m := obj.data.m.ref;
@@ -402,7 +402,7 @@ begin
   else if state = 1 then
   begin
     p := m.type6.pos;
-    flag := false;
+    flag := False;
     d := 3;
     x := g_vars.objects_tbl[1].x_pos + int8_t(p[0]) - obj.x_pos;
     if x <= 0 then
@@ -413,7 +413,7 @@ begin
     if x >= 3 then
     begin
       obj.x_pos := obj.x_pos + d;
-      flag := true;
+      flag := True;
     end;
     y := int8_t(p[1]);
     if g_vars.player_anim_0x40_flag <> 0 then
@@ -1158,7 +1158,7 @@ begin
   Result := True;
 end;
 
-function monster_func2(const monster_type: integer; const m: level_monster_p): Boolean;
+function monster_func2(const monster_type: Integer; const m: level_monster_p): Boolean;
 begin
   case monster_type of
     0: Result := monster_func2_type0(m);

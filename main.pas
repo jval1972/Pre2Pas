@@ -124,7 +124,7 @@ begin
   data_path := DEFAULT_DATA_PATH;
   scale_factor := DEFAULT_SCALE_FACTOR;
   scale_filter := DEFAULT_SCALE_FILTER;
-  fullscreen := false;
+  fullscreen := False;
   InitOptions;
   InitVars;
   InitRes;

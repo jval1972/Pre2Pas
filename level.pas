@@ -111,7 +111,7 @@ begin
   if y >= g_vars.tilemap.h then
   begin
     print_debug(DBG_GAME, 'invalid tilemap offset %d (%d,%d)', [offset, x, y]);
-    Result := false;
+    Result := False;
     Exit;
   end;
   
@@ -139,7 +139,7 @@ begin
   i := 0;
   while i < 256 do
   begin
-    if (g_res.level.tile_attributes2[i] and $80 = 0) then (* not animated *)
+    if g_res.level.tile_attributes2[i] and $80 = 0 then (* not animated *)
     begin
       g_vars.tile_tbl1[i] := i;
       g_vars.tile_tbl2[i] := i;
@@ -310,7 +310,7 @@ begin
     Inc(count);
   end;
   if (count = 0) or (count and 3 <> 0) then
-    exit;
+    Exit;
 
   myqsort(@items_ptr_tbl[0], count, SizeOf(level_item_p), compare_level_item_x_pos);
 
@@ -375,7 +375,7 @@ var
   offset: uint16_t;
 begin
   p := @g_vars.columns_tiles_buf;
-  while true do
+  while True do
   begin
     offset := READ_LE_UINT16(@p[0]);
     p := @p[2];
@@ -395,7 +395,7 @@ begin
   end;
 end;
 
-procedure load_level_data(const num: integer);
+procedure load_level_data(const num: Integer);
 const
   num_tbl: packed array[0..15] of uint8_t = (
     0, 0, 0, 1, 1, 1, 2, 3, 3, 0, 4, 4, 4, 5, 0, 2
@@ -403,9 +403,9 @@ const
 var
   name: string;
   data: uint8_pa;
-  level: integer;
-  offset: integer;
-  i, count: integer;
+  level: Integer;
+  offset: Integer;
+  i, count: Integer;
   item: level_item_p;
   spr_num: uint16_t;
 begin
@@ -463,9 +463,9 @@ begin
   end;
 end;
 
-procedure level_draw_tile(const tile_num: integer; const x, y: integer);
+procedure level_draw_tile(const tile_num: Integer; const x, y: Integer);
 var
-  num: integer;
+  num: Integer;
   tiledat: uint8_pa;
 begin
   num := READ_LE_UINT16(@g_res.leveldat[g_vars.tilemap.size + tile_num * 2]);
@@ -481,7 +481,7 @@ var
   mask: uint8_t;
   offset: uint16_t;
   tilemap_w, tilemap_h: Integer;
-  x, y: integer;
+  x, y: Integer;
   tile_num, num: uint8_t;
 begin
   if g_vars.snow.value >= 20 then
@@ -824,9 +824,9 @@ begin
   g_vars.tilemap.scroll_dy := 0;
   g_vars.level_animated_tiles_current_tbl := @g_vars.tile_tbl1[0];
   repeat
-    g_vars.tilemap_adjust_player_pos_flag := true;
+    g_vars.tilemap_adjust_player_pos_flag := True;
     level_update_scrolling;
-    g_vars.tilemap_adjust_player_pos_flag := false;
+    g_vars.tilemap_adjust_player_pos_flag := False;
   until g_vars.level_yscroll_center_flag or g_vars.level_xscroll_center_flag = 0;
   print_debug(DBG_GAME, 'init_tilemap x_pos %d y_pos %d scrolling $%x', [g_vars.tilemap.x, g_vars.tilemap.y, g_res.level.scrolling_mask]);
   if g_res.level.scrolling_mask and 2 = 0 then
@@ -1102,7 +1102,7 @@ begin
     if g_vars.decor_tile0_offset <> _undefined then
     begin
       tile_num := level_get_tile(g_vars.decor_tile0_offset);
-      while true do
+      while True do
       begin
         Dec(tile_num);
         if g_res.level.tile_attributes2[tile_num] and $20 = 0 then
@@ -1309,14 +1309,14 @@ end;
 
 function level_get_player_tile_pos: uint16_t;
 var
-  x, y: integer;
+  x, y: Integer;
 begin
   y := g_vars.objects_tbl[1].y_pos shr 4;
   x := g_vars.objects_tbl[1].x_pos shr 4;
   Result := (y shl 8) or x;
 end;
 
-function level_add_object75_score(const ref_obj: object_p;const num: integer): object_p;
+function level_add_object75_score(const ref_obj: object_p; const num: Integer): object_p;
 var
   score_index: Integer;
   i: Integer;
@@ -1591,7 +1591,7 @@ end;
 function level_get_random_bonus_spr_num: uint16_t;
 begin
   Result := 0;
-  while true do
+  while True do
   begin
     Result := random_get_number and $7F;
     if Result < $5F then
@@ -1667,7 +1667,7 @@ begin
     g_vars.current_bonus.x_pos := (bpos and $FF) shl 4;
     g_vars.current_bonus.y_pos := (bpos shr 8) shl 4;
     num := 0;
-    while true do
+    while True do
     begin
       num := random_get_number and 7;
       if num <> 0 then
@@ -1808,7 +1808,7 @@ var
   i: Integer;
   obj: object_p;
 begin
-  g_vars.player_using_club_flag := true;
+  g_vars.player_using_club_flag := True;
   for i := 0 to 3 {4 - 1} do
   begin
     obj := @g_vars.objects_tbl[2 + i];
@@ -1824,7 +1824,7 @@ begin
       if level_collide_axe_monsters(obj) or level_collide_axe_bonuses(obj) then
         if g_vars.objects_tbl[1].data.p.y_velocity <> 0 then
           g_vars.objects_tbl[1].data.p.y_velocity := -80;
-    g_vars.player_using_club_flag := false;
+    g_vars.player_using_club_flag := False;
   end;
 end;
 
@@ -1956,7 +1956,7 @@ begin
       level_update_monster_pos(obj, m);
     p := obj.data.m.anim;
     num := 0;
-    while true do
+    while True do
     begin
       num := READ_LE_UINT16(@p[0]);
       if num >= 0 then
@@ -2527,7 +2527,7 @@ end;
 
 function level_find_object_club_projectile: object_p;
 var
-  i: integer;
+  i: Integer;
 begin
   for i := 0 to 3 {4 - 1} do
   begin
@@ -2720,7 +2720,7 @@ begin
       (* show idle animation *)
       timer := timer_get_counter and 511;
       offset := 0;
-      while true do
+      while True do
       begin
         if timer < data[offset] then
           Break;
@@ -2940,7 +2940,7 @@ begin
 
   lpos := (y_pos shl 8) or ((dx + g_vars.objects_tbl[1].x_pos) shr 4);
   level_update_tile1(lpos);
-  while true do
+  while True do
   begin
     lpos := lpos - $100;
     if lpos < 0 then
@@ -3295,7 +3295,7 @@ begin
         g_vars.objects_tbl[1].x_velocity := -(g_vars.objects_tbl[1].x_velocity shl 2);
         g_vars.player_gravity_flag := 0;
         if g_vars.player_flying_flag then
-          g_vars.player_flying_flag := false
+          g_vars.player_flying_flag := False
         else
         begin
           if g_options.cheats and CHEATS_UNLIMITED_ENERGY = 0 then
@@ -3519,7 +3519,7 @@ begin
       play_sound(8);
       if not g_vars.player_flying_flag then
       begin
-        g_vars.player_flying_flag := true;
+        g_vars.player_flying_flag := True;
         g_vars.objects_tbl[1].data.p.current_anim_num := $FF;
         level_clear_item(obj);
       end;
@@ -4065,7 +4065,7 @@ begin
     src_pal := palettes_tbl[g_vars.level_num];
     dst_pal := @light_palette_data;
 
-    changed := false;
+    changed := False;
     if g_vars.light.palette_flag2 <> 0 then
     begin
       tmp_pal := src_pal;
@@ -4086,7 +4086,7 @@ begin
       else
       begin
         palette[i] := src_pal[i] - step;
-        changed := true;
+        changed := True;
       end;
     end;
 
@@ -4511,13 +4511,13 @@ begin
   g_vars.objects_tbl[1].data.p.hdir := 0;
   g_vars.objects_tbl[1].x_velocity := 0;
   level_completed_bonuses_animation_draw_score;
-  g_vars.player_flying_flag := false;
+  g_vars.player_flying_flag := False;
   g_vars.objects_tbl[1].data.p.anim := object_anim_tbl[1];
-  while true do
+  while True do
   begin
     level_update_object_anim(g_vars.objects_tbl[1].data.p.anim);
 
-    flag := false;
+    flag := False;
 
     x_pos := 60;
     x_offs := 2;
@@ -4528,7 +4528,7 @@ begin
     if dx >= 2 then
     begin
       x_pos := g_vars.objects_tbl[1].x_pos - x_offs;
-      flag := true;
+      flag := True;
     end;
     g_vars.objects_tbl[1].x_pos := x_pos;
 
@@ -4541,7 +4541,7 @@ begin
     if dy >= 2 then
     begin
       y_pos := g_vars.objects_tbl[1].y_pos - y_offs;
-      flag := true;
+      flag := True;
     end;
     g_vars.objects_tbl[1].y_pos := y_pos;
 
@@ -4587,7 +4587,7 @@ begin
     g_vars.objects_tbl[1].data.p.anim := object_anim_tbl[18];
     g_vars.objects_tbl[1].x_velocity := 64;
     g_vars.objects_tbl[1].x_friction := 2;
-    while true do
+    while True do
     begin
       level_update_object_anim(g_vars.objects_tbl[1].data.p.anim);
       video_clear;
@@ -4718,7 +4718,7 @@ begin
   g_vars.objects_tbl[2].data.m.x_velocity := 0;
   g_vars.objects_tbl[2].data.m.y_velocity := 0;
   g_vars.objects_tbl[2].data.m.anim := @monster_anim_tbl[$2EA];
-  g_vars.player_flying_flag := false;
+  g_vars.player_flying_flag := False;
 
   counter := 0;
   repeat
@@ -4947,7 +4947,7 @@ begin
     level_update_objects_items;
     level_update_gates;
     level_update_columns;
-    g_vars.tilemap_adjust_player_pos_flag := false;
+    g_vars.tilemap_adjust_player_pos_flag := False;
     level_update_scrolling;
     level_update_tilemap;
     level_draw_panel;

@@ -19,7 +19,7 @@ uses
 procedure level_update_objects_boss_energy(count: Integer);
 var
   obj: object_p;
-  i: integer;
+  i: Integer;
 begin
   if count > 8 then
     count := 8;
@@ -258,7 +258,7 @@ begin
     for j := 103 to 107 do
       g_vars.objects_tbl[j].spr_num := g_vars.objects_tbl[j].spr_num or $4000;
 
-    g_vars.player_flying_flag := false;
+    g_vars.player_flying_flag := False;
     level_update_boss_gorilla_tick;
     g_res.level.boss_energy := g_res.level.boss_energy - g_vars.player_club_power;
     if g_res.level.boss_energy < 0 then
@@ -397,9 +397,9 @@ begin
   g_vars.boss.hdir := (g_res.level.boss_x_pos < g_vars.objects_tbl[1].x_pos);
   g_vars.boss.x_dist := abs(g_vars.objects_tbl[1].x_pos - g_res.level.boss_x_pos);
   if g_vars.boss.x_dist > 400 then
-    exit;
+    Exit;
   if abs(g_vars.objects_tbl[1].y_pos - g_res.level.boss_y_pos) > 250 then
-    exit;
+    Exit;
   if g_res.level.boss_state = 0 then (* waiting player to be near *)
   begin
     if g_vars.boss.x_dist >= 250 then
@@ -650,7 +650,7 @@ begin
   end;
 
   pp := g_vars.boss.current_anim;
-  while true do
+  while True do
   begin
     num := pp[0];
     if num and $80 <> 0 then
@@ -872,9 +872,9 @@ begin
       _di := @g_vars.objects_tbl[i];
       if (_di.spr_num = $FFFF) or (_di = obj_player) then
         Continue;
-      g_vars.player_using_club_flag := true;
+      g_vars.player_using_club_flag := True;
       ret := level_objects_collide(_si, _di);
-      g_vars.player_using_club_flag := false;
+      g_vars.player_using_club_flag := False;
       if ret then
       begin
         _si.spr_num := _si.spr_num xor $4000;

@@ -271,7 +271,7 @@ begin
     tile_w := TILEMAP_SCREEN_W - x_offset;
 
   if tile_w <= 0 then
-    exit;
+    Exit;
 
   tile_h := 16;
   if y_offset < 0 then
@@ -285,7 +285,7 @@ begin
     tile_h := TILEMAP_SCREEN_H - y_offset;
 
   if tile_h <= 0 then
-    exit;
+    Exit;
 
   dst := @g_res.vga[y_offset * TILEMAP_SCREEN_W + x_offset];
   for y := 0 to tile_h - 1 do
@@ -348,8 +348,8 @@ begin
       Inc(tile);
       if tile = count then
       begin
-        g_sys.render_load_sprites(RENDER_SPR_FG, count, @r[0], g_res.vga, FTILE_W, FTILE_H, $0, true);
-        exit;
+        g_sys.render_load_sprites(RENDER_SPR_FG, count, @r[0], g_res.vga, FTILE_W, FTILE_H, $0, True);
+        Exit;
       end;
       x := x + 16;
     end;
@@ -437,7 +437,7 @@ begin
   assert(max_w <= MAX_SPRITESHEET_W);
   assert(current_y + max_h <= MAX_SPRITESHEET_H);
   g_sys.render_unload_sprites(RENDER_SPR_GAME);
-  g_sys.render_load_sprites(RENDER_SPR_GAME, count, @r[0], data, MAX_SPRITESHEET_W, current_y + max_h, $0, true);
+  g_sys.render_load_sprites(RENDER_SPR_GAME, count, @r[0], data, MAX_SPRITESHEET_W, current_y + max_h, $0, True);
   FreeMem(data);
   print_debug(DBG_SCREEN, 'sprites total_size %d count %d', [offset, count]);
 end;

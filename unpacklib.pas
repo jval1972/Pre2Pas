@@ -106,7 +106,7 @@ begin
   u.dst := output_buffer;
   u.len := 16;
   u.bits := fread_le16(u.fp);
-  while true do
+  while True do
   begin
     while next_bit(u) <> 0 do
     begin
@@ -260,7 +260,7 @@ begin
   u.dst := output_buffer;
   code := unpack_sqz_clear_code(inp, u);
   assert(code <> SQZ_END_CODE);
-  while true do
+  while True do
   begin
     code := unpack_sqz_get_code(inp, u);
     if code = SQZ_END_CODE then

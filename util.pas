@@ -149,7 +149,7 @@ begin
 end;
 
 var
-  errors: integer = 0;
+  errors: Integer = 0;
 function READ_LE_UINT16(p: uint8_p): uint16_t;
 begin
   try
