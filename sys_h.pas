@@ -21,7 +21,7 @@ const
   RENDER_SPR_COUNT = 3;
 
 type
-  input_t = packed record
+  player_input_t = packed record
     direction: uint8_t;
     quit: Boolean;
     space: Boolean;
@@ -30,7 +30,7 @@ type
     digit2: Boolean;
     digit3: Boolean;
   end;
-  input_p = ^input_t;
+  player_input_p = ^player_input_t;
 
 type
   sys_audio_cb_proc = procedure (p: Pointer; data: uint8_pa; len: Integer); cdecl;
@@ -51,7 +51,7 @@ type
 
 type
   sys_t = record
-    input: input_t;
+    player_input: player_input_t;
     init: procedure;
     done: procedure;
     set_screen_size: procedure (w, h: Integer; const caption: string; scale: Integer; const filter: string; fullscreen: Boolean);

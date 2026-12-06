@@ -45,13 +45,13 @@ end;
 
 procedure InitSys;
 begin
-  g_sys.input.direction := 0;
-  g_sys.input.quit := False;
-  g_sys.input.space := False;
-  g_sys.input.jump := False;
-  g_sys.input.digit1 := False;
-  g_sys.input.digit2 := False;
-  g_sys.input.digit3 := False;
+  g_sys.player_input.direction := 0;
+  g_sys.player_input.quit := False;
+  g_sys.player_input.space := False;
+  g_sys.player_input.jump := False;
+  g_sys.player_input.digit1 := False;
+  g_sys.player_input.digit2 := False;
+  g_sys.player_input.digit3 := False;
   g_sys.init := sdl2_init;
   g_sys.done := sdl2_done;
   g_sys.set_screen_size := sdl2_set_screen_size;

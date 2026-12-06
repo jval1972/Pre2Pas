@@ -371,13 +371,13 @@ end;
 
 procedure sdl2_fade_in_palette;
 begin
-  if not g_sys.input.quit then
+  if not g_sys.player_input.quit then
     fade_palette_helper(1);
 end;
 
 procedure sdl2_fade_out_palette;
 begin
-  if not g_sys.input.quit then
+  if not g_sys.player_input.quit then
     fade_palette_helper(0);
 end;
 
@@ -512,51 +512,51 @@ begin
   _shake_dy := dy;
 end;
 
-procedure handle_keyevent(keysym: Integer; keydown: Boolean; input: input_p; paused: PBoolean);
+procedure handle_keyevent(keysym: Integer; keydown: Boolean; player_input: player_input_p; paused: PBoolean);
 begin
   case keysym of
   SDLK_LEFT:
     if keydown then
-      input.direction := input.direction or INPUT_DIRECTION_LEFT
+      player_input.direction := player_input.direction or INPUT_DIRECTION_LEFT
     else
-      input.direction := input.direction and not INPUT_DIRECTION_LEFT;
+      player_input.direction := player_input.direction and not INPUT_DIRECTION_LEFT;
   SDLK_RIGHT:
     if keydown then
-      input.direction := input.direction or INPUT_DIRECTION_RIGHT
+      player_input.direction := player_input.direction or INPUT_DIRECTION_RIGHT
     else
-      input.direction := input.direction and not INPUT_DIRECTION_RIGHT;
+      player_input.direction := player_input.direction and not INPUT_DIRECTION_RIGHT;
   SDLK_UP:
     if keydown then
-      input.direction := input.direction or INPUT_DIRECTION_UP
+      player_input.direction := player_input.direction or INPUT_DIRECTION_UP
     else
-      input.direction := input.direction and not INPUT_DIRECTION_UP;
+      player_input.direction := player_input.direction and not INPUT_DIRECTION_UP;
   SDLK_DOWN:
     if keydown then
-      input.direction := input.direction or INPUT_DIRECTION_DOWN
+      player_input.direction := player_input.direction or INPUT_DIRECTION_DOWN
     else
-      input.direction := input.direction and not INPUT_DIRECTION_DOWN;
+      player_input.direction := player_input.direction and not INPUT_DIRECTION_DOWN;
   SDLK_RETURN,
   SDLK_SPACE:
-    input.space := keydown;
+    player_input.space := keydown;
   SDLK_LSHIFT,
   SDLK_RSHIFT:
-    input.jump := keydown;
+    player_input.jump := keydown;
   SDLK_ESCAPE:
     if keydown then
-      g_sys.input.quit := True;
+      g_sys.player_input.quit := True;
   SDLK_1:
-    input.digit1 := keydown;
+    player_input.digit1 := keydown;
   SDLK_2:
-    input.digit2 := keydown;
+    player_input.digit2 := keydown;
   SDLK_3:
-    input.digit3 := keydown;
+    player_input.digit3 := keydown;
   SDLK_p:
     if not keydown then
       paused^ :=  not paused^;
   end;
 end;
 
-procedure handle_controlleraxis(axis: Integer; value: Integer; input: input_p);
+procedure handle_controlleraxis(axis: Integer; value: Integer; player_input: player_input_p);
 const
   THRESHOLD = 3200;
 begin
@@ -565,110 +565,110 @@ begin
   SDL_CONTROLLER_AXIS_RIGHTX:
     begin
       if value < -THRESHOLD then
-        input.direction := input.direction or INPUT_DIRECTION_LEFT
+        player_input.direction := player_input.direction or INPUT_DIRECTION_LEFT
       else
-        input.direction := input.direction and not INPUT_DIRECTION_LEFT;
+        player_input.direction := player_input.direction and not INPUT_DIRECTION_LEFT;
       if value > THRESHOLD then
-        input.direction := input.direction or INPUT_DIRECTION_RIGHT
+        player_input.direction := player_input.direction or INPUT_DIRECTION_RIGHT
       else
-        input.direction := input.direction and not INPUT_DIRECTION_RIGHT;
+        player_input.direction := player_input.direction and not INPUT_DIRECTION_RIGHT;
     end;
   SDL_CONTROLLER_AXIS_LEFTY,
   SDL_CONTROLLER_AXIS_RIGHTY:
     begin
       if value < -THRESHOLD then
-        input.direction := input.direction or INPUT_DIRECTION_UP
+        player_input.direction := player_input.direction or INPUT_DIRECTION_UP
       else
-        input.direction := input.direction and not INPUT_DIRECTION_UP;
+        player_input.direction := player_input.direction and not INPUT_DIRECTION_UP;
       if value > THRESHOLD then
-        input.direction := input.direction or INPUT_DIRECTION_DOWN
+        player_input.direction := player_input.direction or INPUT_DIRECTION_DOWN
       else
-        input.direction := input.direction and not INPUT_DIRECTION_DOWN;
+        player_input.direction := player_input.direction and not INPUT_DIRECTION_DOWN;
     end;
   end;
 end;
 
-procedure handle_controllerbutton(button: Integer; pressed: Boolean; input: input_p; paused: PBoolean); (*struct*)
+procedure handle_controllerbutton(button: Integer; pressed: Boolean; player_input: player_input_p; paused: PBoolean); (*struct*)
 begin
   case button of
   SDL_CONTROLLER_BUTTON_A:
-    input.space := pressed;
+    player_input.space := pressed;
   SDL_CONTROLLER_BUTTON_B:
-    input.jump := pressed;
+    player_input.jump := pressed;
   SDL_CONTROLLER_BUTTON_START:
     if not pressed then
       paused^ :=  not paused^;
   SDL_CONTROLLER_BUTTON_DPAD_UP:
     if pressed then
-      input.direction := input.direction or INPUT_DIRECTION_UP
+      player_input.direction := player_input.direction or INPUT_DIRECTION_UP
     else
-      input.direction := input.direction and not INPUT_DIRECTION_UP;
+      player_input.direction := player_input.direction and not INPUT_DIRECTION_UP;
   SDL_CONTROLLER_BUTTON_DPAD_DOWN:
     if pressed then
-      input.direction := input.direction or INPUT_DIRECTION_DOWN
+      player_input.direction := player_input.direction or INPUT_DIRECTION_DOWN
     else
-      input.direction := input.direction and not INPUT_DIRECTION_DOWN;
+      player_input.direction := player_input.direction and not INPUT_DIRECTION_DOWN;
   SDL_CONTROLLER_BUTTON_DPAD_LEFT:
     if pressed then
-      input.direction := input.direction or INPUT_DIRECTION_LEFT
+      player_input.direction := player_input.direction or INPUT_DIRECTION_LEFT
     else
-      input.direction := input.direction and not INPUT_DIRECTION_LEFT;
+      player_input.direction := player_input.direction and not INPUT_DIRECTION_LEFT;
   SDL_CONTROLLER_BUTTON_DPAD_RIGHT:
     if pressed then
-      input.direction := input.direction or INPUT_DIRECTION_RIGHT
+      player_input.direction := player_input.direction or INPUT_DIRECTION_RIGHT
     else
-      input.direction := input.direction and not INPUT_DIRECTION_RIGHT;
+      player_input.direction := player_input.direction and not INPUT_DIRECTION_RIGHT;
   end;
 end;
 
-procedure handle_joystickhatmotion(value: Integer; input: input_p);
+procedure handle_joystickhatmotion(value: Integer; player_input: player_input_p);
 begin
-  input.direction := 0;
+  player_input.direction := 0;
   if value and SDL_HAT_UP <> 0 then
-    input.direction := input.direction or INPUT_DIRECTION_UP;
+    player_input.direction := player_input.direction or INPUT_DIRECTION_UP;
   if value and SDL_HAT_DOWN <> 0 then
-    input.direction := input.direction or INPUT_DIRECTION_DOWN;
+    player_input.direction := player_input.direction or INPUT_DIRECTION_DOWN;
   if value and SDL_HAT_LEFT <> 0 then
-    input.direction := input.direction or INPUT_DIRECTION_LEFT;
+    player_input.direction := player_input.direction or INPUT_DIRECTION_LEFT;
   if value and SDL_HAT_RIGHT <> 0 then
-    input.direction := input.direction or INPUT_DIRECTION_RIGHT;
+    player_input.direction := player_input.direction or INPUT_DIRECTION_RIGHT;
 end;
 
-procedure handle_joystickaxismotion(axis: Integer; value: Integer; input: input_p);
+procedure handle_joystickaxismotion(axis: Integer; value: Integer; player_input: player_input_p);
 const
   THRESHOLD = 3200;
 begin
   if axis = 0 then
   begin
-    input.direction := input.direction and not (INPUT_DIRECTION_RIGHT or INPUT_DIRECTION_LEFT);
+    player_input.direction := player_input.direction and not (INPUT_DIRECTION_RIGHT or INPUT_DIRECTION_LEFT);
     if value > THRESHOLD then
-      input.direction := input.direction or INPUT_DIRECTION_RIGHT
+      player_input.direction := player_input.direction or INPUT_DIRECTION_RIGHT
     else if value < -THRESHOLD then
-      input.direction := input.direction or INPUT_DIRECTION_LEFT;
+      player_input.direction := player_input.direction or INPUT_DIRECTION_LEFT;
   end
   else if axis = 1 then
   begin
-    input.direction := input.direction and not (INPUT_DIRECTION_UP or INPUT_DIRECTION_DOWN);
+    player_input.direction := player_input.direction and not (INPUT_DIRECTION_UP or INPUT_DIRECTION_DOWN);
     if value > THRESHOLD then
-      input.direction := input.direction or INPUT_DIRECTION_DOWN
+      player_input.direction := player_input.direction or INPUT_DIRECTION_DOWN
     else if value < -THRESHOLD then
-      input.direction := input.direction or INPUT_DIRECTION_UP;
+      player_input.direction := player_input.direction or INPUT_DIRECTION_UP;
   end;
 end;
 
-procedure handle_joystickbutton(button: Integer; pressed: Integer; input: input_p);
+procedure handle_joystickbutton(button: Integer; pressed: Integer; player_input: player_input_p);
 begin
   if button = 0 then
-    input.space := pressed <> 0
+    player_input.space := pressed <> 0
   else if button = 1 then
-    input.jump := pressed <> 0;
+    player_input.jump := pressed <> 0;
 end;
 
 function handle_event(const ev: PSDL_Event; paused: PBoolean): Integer; // static
 begin
   case ev.type_ of
   SDL_QUITEV:
-    g_sys.input.quit := True;
+    g_sys.player_input.quit := True;
   SDL_WINDOWEVENT:
     case ev.window.event of
     SDL_WINDOWEVENT_FOCUS_GAINED,
@@ -676,9 +676,9 @@ begin
       paused^ := (ev.window.event = SDL_WINDOWEVENT_FOCUS_LOST);
     end;
   SDL_KEYUP:
-    handle_keyevent(ev.key.keysym.sym, False, @g_sys.input, paused);
+    handle_keyevent(ev.key.keysym.sym, False, @g_sys.player_input, paused);
   SDL_KEYDOWN:
-    handle_keyevent(ev.key.keysym.sym, True, @g_sys.input, paused);
+    handle_keyevent(ev.key.keysym.sym, True, @g_sys.player_input, paused);
   SDL_CONTROLLERDEVICEADDED:
     if _controller = nil then
     begin
@@ -695,25 +695,25 @@ begin
     end;
   SDL_CONTROLLERBUTTONUP:
     if _controller <> nil then
-      handle_controllerbutton(ev.cbutton.button, False, @g_sys.input, paused);
+      handle_controllerbutton(ev.cbutton.button, False, @g_sys.player_input, paused);
   SDL_CONTROLLERBUTTONDOWN:
     if _controller <> nil then
-      handle_controllerbutton(ev.cbutton.button, True, @g_sys.input, paused);
+      handle_controllerbutton(ev.cbutton.button, True, @g_sys.player_input, paused);
   SDL_CONTROLLERAXISMOTION:
     if _controller <> nil then
-      handle_controlleraxis(ev.caxis.axis, ev.caxis.value, @g_sys.input);
+      handle_controlleraxis(ev.caxis.axis, ev.caxis.value, @g_sys.player_input);
   SDL_JOYHATMOTION:
     if _joystick <> nil then
-      handle_joystickhatmotion(ev.jhat.value, @g_sys.input);
+      handle_joystickhatmotion(ev.jhat.value, @g_sys.player_input);
   SDL_JOYAXISMOTION:
     if _joystick <> nil then
-      handle_joystickaxismotion(ev.jaxis.axis, ev.jaxis.value, @g_sys.input);
+      handle_joystickaxismotion(ev.jaxis.axis, ev.jaxis.value, @g_sys.player_input);
   SDL_JOYBUTTONUP:
     if _joystick <> nil then
-      handle_joystickbutton(ev.jbutton.button, 0, @g_sys.input);
+      handle_joystickbutton(ev.jbutton.button, 0, @g_sys.player_input);
   SDL_JOYBUTTONDOWN:
     if _joystick <> nil then
-      handle_joystickbutton(ev.jbutton.button, 1, @g_sys.input);
+      handle_joystickbutton(ev.jbutton.button, 1, @g_sys.player_input);
   else
     Result := -1;
     Exit;
@@ -733,7 +733,7 @@ begin
     begin
       prev := paused;
       handle_event(@ev, @paused);
-      if g_sys.input.quit then
+      if g_sys.player_input.quit then
         Break;
       if prev <> paused then
         SDL_PauseAudio(Ord(paused));

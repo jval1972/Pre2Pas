@@ -2436,7 +2436,7 @@ var
   f, dx: int16_t;
 begin
   f := 0;
-  if g_vars.input.key_hdir <> 0 then
+  if g_vars.player_input.key_hdir <> 0 then
     f := g_vars.objects_tbl[1].data.p.hdir shl 4;
   f := f shr g_vars.objects_tbl[1].x_friction;
   dx := g_vars.objects_tbl[1].x_velocity + f;
@@ -2687,7 +2687,7 @@ begin
   begin
     if g_vars.player_moving_counter >= 30 then
     begin
-      if g_vars.input.key_right and g_vars.input.key_left = 0 then
+      if g_vars.player_input.key_right and g_vars.player_input.key_left = 0 then
       begin
         (* player stopped moving, show exhausted animation *)
         g_vars.player_moving_counter := g_vars.player_moving_counter - 3;
@@ -2699,7 +2699,7 @@ begin
     end
     else
     begin
-      if g_vars.input.key_right and g_vars.input.key_left <> 0 then
+      if g_vars.player_input.key_right and g_vars.player_input.key_left <> 0 then
       begin
         anim := level_update_player_anim1_num(19, 38);
         level_update_object_anim(anim);
@@ -2986,7 +2986,7 @@ begin
     g_vars.objects_tbl[1].spr_num := (g_vars.objects_tbl[1].spr_num and $8000) or num;
   end;
   p := @player_flying_anim_data[14];
-  if (g_vars.input.key_up or g_vars.input.key_down = 0) and (g_vars.player_flying_anim_index <> 3) then
+  if (g_vars.player_input.key_up or g_vars.player_input.key_down = 0) and (g_vars.player_flying_anim_index <> 3) then
   begin
     if g_vars.player_flying_anim_index < 3 then
       Inc(g_vars.player_flying_anim_index)
@@ -3065,36 +3065,36 @@ begin
   input_check_ctrl_alt_w;
   if _demo_inputs then
   begin
-    if g_vars.input.demo_offset < g_res.keyblen then
+    if g_vars.player_input.demo_offset < g_res.keyblen then
     begin
-      if g_vars.input.demo_offset = 0 then
+      if g_vars.player_input.demo_offset = 0 then
       begin
         if g_res.keyb[1] = $FF then
-          g_vars.input.demo_offset := g_vars.input.demo_offset + 2;
+          g_vars.player_input.demo_offset := g_vars.player_input.demo_offset + 2;
       end;
-      if g_vars.input.demo_counter = 0 then
+      if g_vars.player_input.demo_counter = 0 then
       begin
-        num := READ_LE_UINT16(@g_res.keyb[g_vars.input.demo_offset]);
-        g_vars.input.demo_offset := g_vars.input.demo_offset + 2;
-        g_vars.input.demo_mask := num and 255;
-        g_vars.input.demo_counter := num shr 8;
+        num := READ_LE_UINT16(@g_res.keyb[g_vars.player_input.demo_offset]);
+        g_vars.player_input.demo_offset := g_vars.player_input.demo_offset + 2;
+        g_vars.player_input.demo_mask := num and 255;
+        g_vars.player_input.demo_counter := num shr 8;
       end
       else
-        Dec(g_vars.input.demo_counter);
-      g_vars.input.key_left := ifByte(g_vars.input.demo_mask and 1 <> 0);
-      g_vars.input.key_right := ifByte(g_vars.input.demo_mask and 2 <> 0);
-      g_vars.input.key_up := ifByte(g_vars.input.demo_mask and 4 <> 0);
-      g_vars.input.key_down := ifByte(g_vars.input.demo_mask and 8 <> 0);
-      g_vars.input.key_space := ifByte(g_vars.input.demo_mask and $10 <> 0);
+        Dec(g_vars.player_input.demo_counter);
+      g_vars.player_input.key_left := ifByte(g_vars.player_input.demo_mask and 1 <> 0);
+      g_vars.player_input.key_right := ifByte(g_vars.player_input.demo_mask and 2 <> 0);
+      g_vars.player_input.key_up := ifByte(g_vars.player_input.demo_mask and 4 <> 0);
+      g_vars.player_input.key_down := ifByte(g_vars.player_input.demo_mask and 8 <> 0);
+      g_vars.player_input.key_space := ifByte(g_vars.player_input.demo_mask and $10 <> 0);
     end
     else
       g_vars.player_death_flag := 1;
   end;
-  g_vars.input.key_vdir := g_vars.input.key_up or g_vars.input.key_down;
-  g_vars.input.key_hdir := g_vars.input.key_left or g_vars.input.key_right;
-  if g_vars.input.key_right <> 0 then
+  g_vars.player_input.key_vdir := g_vars.player_input.key_up or g_vars.player_input.key_down;
+  g_vars.player_input.key_hdir := g_vars.player_input.key_left or g_vars.player_input.key_right;
+  if g_vars.player_input.key_right <> 0 then
   begin
-    if g_vars.input.key_left = 0 then
+    if g_vars.player_input.key_left = 0 then
       if g_vars.objects_tbl[1].data.p.hdir <> 1 then
       begin
         g_vars.objects_tbl[1].data.p.hdir := 1;
@@ -3103,7 +3103,7 @@ begin
   end
   else
   begin
-    if g_vars.input.key_left <> 0 then
+    if g_vars.player_input.key_left <> 0 then
       if g_vars.objects_tbl[1].data.p.hdir <> -1 then
       begin
         g_vars.objects_tbl[1].data.p.hdir := -1;
@@ -3114,18 +3114,18 @@ begin
   mask := 0;
   if g_vars.player_club_anim_duration = 0 then
   begin
-    mask := mask or (g_vars.input.key_right and 1);
+    mask := mask or (g_vars.player_input.key_right and 1);
     mask := mask shl 1;
-    mask := mask or (g_vars.input.key_left and 1);
+    mask := mask or (g_vars.player_input.key_left and 1);
     mask := mask shl 1;
     if g_options.jump_button then
-      mask := mask or (g_vars.input.key_jump and 1)
+      mask := mask or (g_vars.player_input.key_jump and 1)
     else
-      mask := mask or (g_vars.input.key_up and 1);
+      mask := mask or (g_vars.player_input.key_up and 1);
     mask := mask shl 1;
-    mask := mask or (g_vars.input.key_down and 1);
+    mask := mask or (g_vars.player_input.key_down and 1);
     mask := mask shl 1;
-    mask := mask or (g_vars.input.key_space and 1);
+    mask := mask or (g_vars.player_input.key_space and 1);
   end;
   
   dl := g_vars.objects_tbl[1].hit_counter;
@@ -3146,7 +3146,7 @@ begin
     g_vars.player_gravity_flag := g_vars.player_gravity_flag and 1;
     if g_vars.player_gravity_flag <> 0 then
     begin
-      if g_vars.input.key_up <> 0 then
+      if g_vars.player_input.key_up <> 0 then
       begin
         if g_vars.player_flying_anim_index = 6 then
         begin
@@ -3165,7 +3165,7 @@ begin
         end;
       end;
 
-      if g_vars.input.key_down <> 0 then
+      if g_vars.player_input.key_down <> 0 then
       begin
         if g_vars.player_flying_counter <> 0 then
           Dec(g_vars.player_flying_counter);
@@ -3322,12 +3322,12 @@ begin
         
         if g_options.jump_button then
         begin
-          if g_vars.input.key_jump <> 0 then
+          if g_vars.player_input.key_jump <> 0 then
             g_vars.objects_tbl[1].data.p.y_velocity := -224;
         end
         else
         begin
-          if g_vars.input.key_up <> 0 then
+          if g_vars.player_input.key_up <> 0 then
             g_vars.objects_tbl[1].data.p.y_velocity := -64;
         end;
 
@@ -3717,7 +3717,7 @@ begin
   for i := 0 to MAX_LEVEL_GATES - 1 do
   begin
     gate := @g_res.level.gates_tbl[i];
-    if (gate.enter_pos = lpos) and (g_vars.input.key_down <> 0) then
+    if (gate.enter_pos = lpos) and (g_vars.player_input.key_down <> 0) then
     begin
       g_vars.objects_tbl[1].x_velocity := 0;
       g_vars.objects_tbl[1].data.p.y_velocity := 0;
@@ -4549,7 +4549,7 @@ begin
     level_completed_bonuses_animation_draw_score;
     level_draw_objects;
     level_sync;
-    if g_sys.input.quit then
+    if g_sys.player_input.quit then
       Exit;
 
     if not flag then
@@ -4574,7 +4574,7 @@ begin
     level_draw_objects;
     level_sync;
 
-    if g_sys.input.quit then
+    if g_sys.player_input.quit then
       Exit;
 
     g_vars.objects_tbl[2].x_pos := g_vars.objects_tbl[2].x_pos - 3;
@@ -4595,7 +4595,7 @@ begin
       level_completed_bonuses_animation_draw_score;
       level_draw_objects;
       level_sync;
-      if g_sys.input.quit then
+      if g_sys.player_input.quit then
         Exit;
       level_update_player_x_velocity;
       x_velocity := g_vars.objects_tbl[1].x_velocity shr 4;
@@ -4607,7 +4607,7 @@ begin
     di := 0;
     bp := level_completed_bonuses_animation_helper;
     al := 0;
-    while not g_sys.input.quit do
+    while not g_sys.player_input.quit do
     begin
       if di >= 113 then
         di := 0;
@@ -4653,7 +4653,7 @@ begin
     level_completed_bonuses_animation_draw_score;
     level_draw_objects;
     level_sync;
-    if g_sys.input.quit then
+    if g_sys.player_input.quit then
       Exit;
 
     g_vars.objects_tbl[2].x_pos := g_vars.objects_tbl[2].x_pos - 2;
@@ -4727,7 +4727,7 @@ begin
     update_object_demo_animation(@g_vars.objects_tbl[2]);
     level_draw_objects;
     level_sync;
-    if g_sys.input.quit then
+    if g_sys.player_input.quit then
       Exit;
     dx := 5;
     g_vars.objects_tbl[1].x_pos := g_vars.objects_tbl[1].x_pos + dx;
@@ -4767,7 +4767,7 @@ begin
     end;
     level_draw_objects;
     level_sync;
-    if g_sys.input.quit then
+    if g_sys.player_input.quit then
       Exit;
     g_vars.objects_tbl[1].x_pos := g_vars.objects_tbl[1].x_pos - 7;
   until g_vars.objects_tbl[1].x_pos < 0;
@@ -4905,9 +4905,9 @@ begin
     g_sys.update_screen;
     g_sys.render_clear_sprites;
     level_wait;
-    if g_sys.input.quit then
+    if g_sys.player_input.quit then
       Exit;
-  until (timer_counter >= 630) or g_sys.input.space;
+  until (timer_counter >= 630) or g_sys.player_input.space;
 
   video_set_sprite_pos_flags(0);
 end;
@@ -4933,7 +4933,7 @@ begin
   g_vars.monster.type10_dist := 0;
   g_vars.monster.type0_hdir := 0;
   random_reset;
-  while not g_sys.input.quit do
+  while not g_sys.player_input.quit do
   begin
     level_update_objects_hit_animation;
     level_update_objects_axe;

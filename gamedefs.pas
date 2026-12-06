@@ -183,7 +183,7 @@ type
       a, b, c: uint8_t;
       d, e: uint16_t;
     end;
-    input: vars_input_t;
+    player_input: vars_input_t;
 
     level_num: uint8_t;
     score: uint32_t;

@@ -100,12 +100,12 @@ procedure update_input;
 begin
   g_sys.process_events;
 
-  g_vars.input.key_left  := ifByte(g_sys.input.direction and INPUT_DIRECTION_LEFT <> 0);
-  g_vars.input.key_right := ifByte(g_sys.input.direction and INPUT_DIRECTION_RIGHT <> 0);
-  g_vars.input.key_up    := ifByte(g_sys.input.direction and INPUT_DIRECTION_UP <> 0);
-  g_vars.input.key_down  := ifByte(g_sys.input.direction and INPUT_DIRECTION_DOWN <> 0);
-  g_vars.input.key_space := ifByte(g_sys.input.space);
-  g_vars.input.key_jump  := ifByte(g_sys.input.jump);
+  g_vars.player_input.key_left  := ifByte(g_sys.player_input.direction and INPUT_DIRECTION_LEFT <> 0);
+  g_vars.player_input.key_right := ifByte(g_sys.player_input.direction and INPUT_DIRECTION_RIGHT <> 0);
+  g_vars.player_input.key_up    := ifByte(g_sys.player_input.direction and INPUT_DIRECTION_UP <> 0);
+  g_vars.player_input.key_down  := ifByte(g_sys.player_input.direction and INPUT_DIRECTION_DOWN <> 0);
+  g_vars.player_input.key_space := ifByte(g_sys.player_input.space);
+  g_vars.player_input.key_jump  := ifByte(g_sys.player_input.jump);
 end;
 
 procedure wait_input(timeout: Integer);
@@ -116,7 +116,7 @@ begin
   while g_sys.get_timestamp < endTime do
   begin
     g_sys.process_events;
-    if g_sys.input.quit or g_sys.input.space then
+    if g_sys.player_input.quit or g_sys.player_input.space then
       Break;
     g_sys.sleep(20);
   end;
@@ -253,7 +253,7 @@ begin
       update_screen_img(@data[768], 0);
       g_sys.fade_in_palette;
       memcpy(@palette[0], @data[0], 256 * 3);
-      while fade_palettes(@present_palette_data[0], @palette[0]) and not g_sys.input.quit do
+      while fade_palettes(@present_palette_data[0], @palette[0]) and not g_sys.player_input.quit do
       begin
         g_sys.set_screen_palette(@palette[0], 0, 256, 6);
         update_screen_img(@data[768], 1);
@@ -344,16 +344,16 @@ begin
     g_sys.fade_in_palette;
     FreeMem(data);
     start := g_sys.get_timestamp;
-    while not g_sys.input.quit do
+    while not g_sys.player_input.quit do
     begin
       update_input;
-      if g_sys.input.digit1 or g_sys.input.space then
+      if g_sys.player_input.digit1 or g_sys.player_input.space then
       begin
-        g_sys.input.space := False;
+        g_sys.player_input.space := False;
         g_sys.fade_out_palette;
         Break;
       end;
-      if g_sys.input.digit2 or (g_vars.input.key_down <> 0) then
+      if g_sys.player_input.digit2 or (g_vars.player_input.key_down <> 0) then
       begin
         g_sys.fade_out_palette;
         Break;
@@ -475,7 +475,7 @@ begin
   video_convert_tiles(g_res.uniondat, g_res.unionlen);
   g_vars.level_num := uint8_t(g_options.start_level);
   do_programmed_in_1992_screen;
-  if (not g_sys.input.space) and (not g_sys.input.quit) then
+  if (not g_sys.player_input.space) and (not g_sys.player_input.quit) then
   begin
     do_titus_screen;
     play_music(3);
@@ -484,7 +484,7 @@ begin
   g_sys.render_set_sprites_clipping_rect(0, 0, TILEMAP_SCREEN_W, TILEMAP_SCREEN_H);
   g_vars.randomizer.e := $1234;
   g_vars.starttime := g_sys.get_timestamp;
-  while not g_sys.input.quit do
+  while not g_sys.player_input.quit do
   begin
     if True then
     begin
@@ -500,7 +500,7 @@ begin
       begin
         do_menu2;
       end;
-      if g_sys.input.quit then
+      if g_sys.player_input.quit then
       begin
         Break;
       end;

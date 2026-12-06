@@ -113,7 +113,7 @@ begin
     if g_vars.player_jump_monster_flag <> 0 then
     begin
       y_vel := -64;
-      if g_vars.input.key_up <> 0 then
+      if g_vars.player_input.key_up <> 0 then
       begin
         play_sound(3);
         y_vel := -128;
@@ -856,7 +856,7 @@ begin
   begin
     if level_objects_collide(obj_player,@g_vars.objects_tbl[107]) and (g_vars.player_jump_monster_flag <> 0) then
     begin
-      if g_vars.input.key_up <> 0 then
+      if g_vars.player_input.key_up <> 0 then
         obj_player.data.p.y_velocity := -128
       else
         obj_player.data.p.y_velocity := -64;
