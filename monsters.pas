@@ -1018,7 +1018,7 @@ begin
     Exit;
   end;
 
-  if (y and 255) < dx then
+  if y and 255 < dx then
   begin
     Result := False;
     Exit;
@@ -1031,7 +1031,7 @@ begin
     Exit;
   end;
 
-  if (y shr 8) < dy then
+  if y shr 8 < dy then
   begin
     Result := False;
     Exit;
