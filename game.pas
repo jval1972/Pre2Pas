@@ -359,7 +359,7 @@ begin
         Break;
       end;
       g_sys.sleep(30);
-      if (not g_res.dos_demo) and (g_sys.get_timestamp - start >= 15 * 1000) then
+      if not g_res.dos_demo and (g_sys.get_timestamp - start >= 15 * 1000) then
       begin
         g_sys.fade_out_palette;
         Result := True;

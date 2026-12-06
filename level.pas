@@ -582,8 +582,8 @@ begin
       if tilemap_xpos < 0 then
         tilemap_xpos := 0;
     end;
-    g_vars.tilemap.x := (tilemap_xpos shr 4);
-    g_vars.tilemap.scroll_dx := (tilemap_xpos) and (15);
+    g_vars.tilemap.x := tilemap_xpos shr 4;
+    g_vars.tilemap.scroll_dx := tilemap_xpos and 15;
     g_vars.tilemap.scroll_dx := g_vars.tilemap.scroll_dx and not 1;
     g_vars.level_xscroll_center_flag := 0;
     Exit;
