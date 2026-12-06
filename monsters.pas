@@ -68,7 +68,7 @@ begin
   if m.current_tick < UCHAR_MAX then
     Inc(m.current_tick);  
 
-  Result := m.current_tick shr 2 < m.respawn_ticks;
+  Result := m.current_tick div 4 < m.respawn_ticks;
 end;
 
 procedure monster_change_next_anim(const obj: object_p);
@@ -116,7 +116,7 @@ var
   radius: uint8_t;
   r: orb_p;
 begin
-  radius := step shr 2;
+  radius := step div 4;
   for i := 0 to 2 {3 - 1} do
   begin
     r := find_orb;
@@ -126,15 +126,15 @@ begin
       r.y_pos := m.y_pos - 24;
       r.radius := radius;
       r.index_tbl := index;
-      radius := radius + step shr 2;
+      radius := radius + step div 4;
     end;
   end;
 end;
 
 procedure monster_rotate_pos(const obj: object_p; const m: level_monster_p);
 begin
-  obj.x_pos := m.x_pos + (m.type4.radius * (int8_t(cos_tbl[m.type4.angle]) shr 2) shr 4);
-  obj.y_pos := m.y_pos + (m.type4.radius * (int8_t(sin_tbl[m.type4.angle]) shr 2) shr 4);
+  obj.x_pos := m.x_pos + (m.type4.radius * (int8_t(cos_tbl[m.type4.angle]) div 4) div 16);
+  obj.y_pos := m.y_pos + (m.type4.radius * (int8_t(sin_tbl[m.type4.angle]) div 4) div 16);
   monster_add_orb(m, m.type4.angle, m.type4.radius);
 end;
 
@@ -202,7 +202,7 @@ begin
     monster_add_orb(m, 0, obj.y_pos - m.y_pos);
     if state = 0 then
     begin
-      obj.data.m.y_velocity := m.type2.unkE shl 4;
+      obj.data.m.y_velocity := m.type2.unkE * 16;
       dy := obj.y_pos - m.y_pos;
       if m.type2.y_range >= dy then
         Exit;
@@ -212,7 +212,7 @@ begin
     end
     else if state = 1 then
     begin
-      obj.data.m.y_velocity := -(m.type2.unkE shl 4);
+      obj.data.m.y_velocity := -(m.type2.unkE * 16);
       dy := obj.y_pos - m.y_pos;
       if dy >= 0 then
         Exit;
@@ -241,7 +241,7 @@ begin
     if monster_next_tick(m) then
       Exit;
 
-    dx := abs(m.x_pos - g_vars.objects_tbl[1].x_pos) shr 4;
+    dx := abs(m.x_pos - g_vars.objects_tbl[1].x_pos) div 16;
     if m.type3.unkD < dx then
       Exit;
 
@@ -253,7 +253,7 @@ begin
   else if state = 1 then
   begin
     monster_add_orb(m, 0, obj.y_pos - m.y_pos);
-    lpos := ((obj.y_pos shr 4) shl 8) or (obj.x_pos shr 4);
+    lpos := ((obj.y_pos div 16) shl 8) or (obj.x_pos div 16);
     tile_num := level_get_tile(lpos);
     if g_res.level.tile_attributes1[tile_num] = 0 then
       Exit;
@@ -339,16 +339,16 @@ begin
       x_vel := -1;
     obj.data.m.x_velocity := x_vel;
 
-    dx := abs(g_vars.objects_tbl[1].x_pos - obj.x_pos) shr 4;
+    dx := abs(g_vars.objects_tbl[1].x_pos - obj.x_pos) div 16;
     if m.type5.x_range < dx then
       Exit;
 
-    dy := abs(g_vars.objects_tbl[1].y_pos - obj.y_pos) shr 4;
+    dy := abs(g_vars.objects_tbl[1].y_pos - obj.y_pos) div 16;
     if m.type5.y_range < dy then
       Exit;
 
     obj.data.m.state := 10;
-    x := m.type5.unkF shl 4;
+    x := m.type5.unkF * 16;
     obj.data.m.y_velocity := x;
     if obj.data.m.x_velocity < 0 then
       x := -x;
@@ -392,7 +392,7 @@ begin
   state := obj.data.m.state;
   if state = 0 then
   begin
-    dx := abs(g_vars.objects_tbl[1].x_pos - obj.x_pos) shr 4;
+    dx := abs(g_vars.objects_tbl[1].x_pos - obj.x_pos) div 16;
     if m.type6.x_range < dx then
       Exit;
 
@@ -458,12 +458,12 @@ begin
     else
       x_vel := -1;
     obj.data.m.x_velocity := x_vel;
-    dx := abs(g_vars.objects_tbl[1].x_pos - obj.x_pos) shr 4;
+    dx := abs(g_vars.objects_tbl[1].x_pos - obj.x_pos) div 16;
     if m.type7.unkD < dx then
       Exit;
 
     obj.data.m.state := 10;
-    x := m.type7.unkE shl 4;
+    x := m.type7.unkE * 16;
     obj.data.m.y_velocity := x;
     if obj.data.m.x_velocity and $5000 <> 0 then (* typo, should be $8000, eg. < 0 ? *) // SOS
       x := -x;
@@ -478,8 +478,8 @@ procedure monster_func1_type8_helper(const obj: object_p; const m: level_monster
 var
   x_vel: Integer;
 begin
-  obj.data.m.y_velocity := -(m.type8.y_step shl 4);
-  x_vel := m.type8.x_step shl 4;
+  obj.data.m.y_velocity := -(m.type8.y_step * 16);
+  x_vel := m.type8.x_step * 16;
   if g_vars.objects_tbl[1].x_pos <= obj.x_pos then
     x_vel := -x_vel;
   obj.data.m.x_velocity := x_vel;
@@ -513,11 +513,11 @@ begin
       Exit;
 
     dx := abs(g_vars.objects_tbl[1].x_pos - obj.x_pos);
-    if m.type8.x_range < (dx shr 4) then
+    if m.type8.x_range < (dx div 16) then
       Exit;
 
     dy := abs(g_vars.objects_tbl[1].y_pos - obj.y_pos);
-    if m.type8.y_range < (dy shr 4) then
+    if m.type8.y_range < (dy div 16) then
       Exit;
 
     monster_func1_type8_helper(obj, m);
@@ -688,15 +688,15 @@ begin
 
     obj.data.m.state := 1;
     m.flags := m.flags and not $10;
-    x_vel := m.type11.unkD shl 4;
+    x_vel := m.type11.unkD * 16;
     if g_vars.objects_tbl[1].x_pos <= obj.x_pos then
       x_vel := -x_vel;
     obj.data.m.x_velocity := x_vel;
-    obj.data.m.y_velocity := -(m.type11.unkE shl 4);
+    obj.data.m.y_velocity := -(m.type11.unkE * 16);
   end
   else if state = 1 then
   begin
-    if obj.data.m.y_velocity < (m.type11.unkF shl 4) then
+    if obj.data.m.y_velocity < (m.type11.unkF * 16) then
       obj.data.m.y_velocity := obj.data.m.y_velocity + 8;
   end
   else if state = $FF then
@@ -724,7 +724,7 @@ begin
     x_vel := m.type12.unkD;
     if g_vars.objects_tbl[1].x_pos < obj.x_pos then
       x_vel := -x_vel;
-    obj.data.m.x_velocity := x_vel shl 4;
+    obj.data.m.x_velocity := x_vel * 16;
     obj.data.m.state := 1;
   end
   else if state = 1 then
@@ -805,14 +805,14 @@ function monster_is_visible(const x_pos, y_pos: Integer): Boolean;
 var
   dx, dy: Integer;
 begin
-  dx := (x_pos shr 4) - g_vars.tilemap.x;
+  dx := (x_pos div 16) - g_vars.tilemap.x;
   if (dx < -2) or (dx > TILEMAP_SCREEN_W + 2) then
   begin
     Result := False;
     Exit;
   end;
 
-  dy := (y_pos shr 4) - g_vars.tilemap.y;
+  dy := (y_pos div 16) - g_vars.tilemap.y;
   if (dy < -2) or (dy > TILEMAP_SCREEN_H + 2) then
   begin
     Result := False;
@@ -830,7 +830,7 @@ var
 begin
   x := m.x_pos;
   y := m.y_pos;
-  dx := (g_vars.objects_tbl[1].x_pos shr 4) - (x and 255);
+  dx := (g_vars.objects_tbl[1].x_pos div 16) - (x and 255);
   if dx < 0 then
   begin
     Result := False;
@@ -843,7 +843,7 @@ begin
     Exit;
   end;
 
-  dy := (g_vars.objects_tbl[1].y_pos shr 4) - (x shr 8);
+  dy := (g_vars.objects_tbl[1].y_pos div 16) - (x shr 8);
   if dy < 0 then
   begin
     Result := False;
@@ -1003,7 +1003,7 @@ begin
   if m.current_tick < UCHAR_MAX then
     Inc(m.current_tick);
 
-  if m.respawn_ticks > (m.current_tick shr 2) then
+  if m.respawn_ticks > (m.current_tick div 4) then
   begin
     Result := False;
     Exit;
@@ -1011,7 +1011,7 @@ begin
 
   x := m.x_pos;
   y := m.y_pos;
-  dx := (g_vars.objects_tbl[1].x_pos shr 4) - (x and 255);
+  dx := (g_vars.objects_tbl[1].x_pos div 16) - (x and 255);
   if dx < 0 then
   begin
     Result := False;
@@ -1024,7 +1024,7 @@ begin
     Exit;
   end;
 
-  dy := (g_vars.objects_tbl[1].y_pos shr 4) - (x shr 8);
+  dy := (g_vars.objects_tbl[1].y_pos div 16) - (x shr 8);
   if dy < 0 then
   begin
     Result := False;
@@ -1050,8 +1050,8 @@ begin
   obj.x_pos := g_vars.objects_tbl[1].x_pos + dist_tbl[g_vars.monster.type10_dist and 7];
   Inc(g_vars.monster.type10_dist);
   obj.data.m.x_velocity := 0;
-  bh := (g_vars.objects_tbl[1].y_pos shr 4) + 4;
-  bl := obj.x_pos shr 4;
+  bh := (g_vars.objects_tbl[1].y_pos div 16) + 4;
+  bl := obj.x_pos div 16;
   lpos := (bh shl 8) or bl;
   for i := 0 to 9 do 
   begin
@@ -1077,7 +1077,7 @@ begin
       tile_num2 := level_get_tile(lpos - $200);
       if g_res.level.tile_attributes1[tile_num2] = 0 then
       begin
-        obj.y_pos := (lpos shr 8) shl 4;
+        obj.y_pos := (lpos shr 8) * 16;
         obj.spr_num := m.spr_num;
         obj.data.m.ref := m;
         m.flags := $17;
@@ -1100,7 +1100,7 @@ begin
   if m.current_tick < UCHAR_MAX then
     Inc(m.current_tick);
 
-  if (m.respawn_ticks > m.current_tick shr 2) or not monster_func2_type1(m) then
+  if (m.respawn_ticks > m.current_tick div 4) or not monster_func2_type1(m) then
   begin
     Result := False;
     Exit;
@@ -1141,7 +1141,7 @@ begin
   if m.current_tick < UCHAR_MAX then
     Inc(m.current_tick);
 
-  if m.respawn_ticks > m.current_tick shr 2 then
+  if m.respawn_ticks > m.current_tick div 4 then
   begin
     Result := False;
     Exit;

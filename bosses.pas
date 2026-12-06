@@ -371,15 +371,15 @@ begin
   else
     level_update_objects_boss_energy(g_res.level.boss_energy shr 3);
 
-  x := (g_vars.boss.x_velocity shr 4) + g_res.level.boss_x_pos;
+  x := (g_vars.boss.x_velocity div 16) + g_res.level.boss_x_pos;
   if x >= 0 then
     if (g_res.level.boss_xmin <= x) and (g_res.level.boss_xmax >= x) then
       g_res.level.boss_x_pos := x;
 
-  g_res.level.boss_y_pos := g_res.level.boss_y_pos + (g_vars.boss.y_velocity shr 4);
+  g_res.level.boss_y_pos := g_res.level.boss_y_pos + (g_vars.boss.y_velocity div 16);
   if g_vars.boss.y_velocity >= 0 then
   begin
-    p := ((g_res.level.boss_y_pos shr 4) shl 8) or (g_res.level.boss_x_pos shr 4);
+    p := ((g_res.level.boss_y_pos div 16) shl 8) or (g_res.level.boss_x_pos div 16);
     tile_num := level_get_tile(p);
     if g_res.level.tile_attributes1[tile_num] <> 0 then
     begin
@@ -477,7 +477,7 @@ begin
           else
           begin
             y_vel := (y_vel div 14) shl 4;
-            x_vel := y_vel shr 1;
+            x_vel := y_vel div 2;
             y_vel := -y_vel;
           end;
           g_vars.boss.y_velocity := y_vel;
@@ -718,13 +718,13 @@ begin
     end
     else
     begin
-      leaf.y_pos := leaf.y_pos + leaf.y_delta shr 4;
+      leaf.y_pos := leaf.y_pos + leaf.y_delta div 16;
       leaf.x_delta := leaf.x_delta + leaf.dir;
       dx := leaf.x_delta;
       if (dx >= 32) or (dx < -32) then
         leaf.dir := -leaf.dir;
       spr_num := leaf.spr_num;
-      dx := dx shr 4;
+      dx := dx div 16;
       if dx <> 0 then
       begin
         if dx > 0 then
@@ -829,8 +829,8 @@ begin
     Dec(g_vars.boss_level5.idle_counter);
     if g_vars.boss_level5.idle_counter = 0 then
     begin
-      g_vars.boss_level5.idle_counter := (random_get_number and 15) shl 3;
-      g_vars.boss_level5.tick_counter := 64 + ((random_get_number and 15) shl 3);
+      g_vars.boss_level5.idle_counter := (random_get_number and 15) * 8;
+      g_vars.boss_level5.tick_counter := 64 + ((random_get_number and 15) * 8);
       g_vars.boss_level5.unk6 := 0;
     end;
     if g_vars.restart_level_flag = 0 then
@@ -981,7 +981,7 @@ begin
     obj.hit_counter := 0;
     obj.data.t.counter := 132;
     obj.data.t.ref := nil;
-    obj.x_velocity := -((random_get_number and 15) shl 3);
+    obj.x_velocity := -((random_get_number and 15) * 8);
     obj.data.t.y_velocity := 0;
     break;
   end;

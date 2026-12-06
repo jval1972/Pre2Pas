@@ -100,7 +100,7 @@ Conditionals=
 DebugSourceDirs=
 UsePackages=0
 [Parameters]
-RunParams=-datapath .\data -debug 255 -dosscroll
+RunParams=-datapath .\data -debug 255 -dosscroll -level 1
 HostApplication=
 Launcher=
 UseLauncher=0
