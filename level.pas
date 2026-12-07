@@ -3027,7 +3027,7 @@ var
 
   procedure _update_pos;
   var
-    x_pos, end_x: Integer;
+    x_pos, end_x: int16_t;
   begin
     x_pos := (g_vars.objects_tbl[1].x_velocity shr 4) + g_vars.objects_tbl[1].x_pos;
     end_x := (g_res.level.tilemap_w + 20) shl 4;
