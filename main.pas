@@ -25,7 +25,7 @@ begin
   g_options.screen_w := 320;
   g_options.screen_h := 200;
   g_options.dos_scrolling := False;
-  g_options.jump_button := True;
+  g_options.jump_button := False;
   g_options.amiga_copper_bars := True;
   g_options.amiga_colors := True;
   g_options.amiga_status_bar := True;
