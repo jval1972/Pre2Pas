@@ -168,7 +168,7 @@ begin
     dx := -dx;
 
   g_vars.boss.parts[1].x_pos := dx + g_vars.boss.parts[0].x_pos;
-  dy := d shr 8;
+  dy := d div 256;
   g_vars.boss.parts[1].y_pos := dy + g_vars.boss.parts[0].y_pos;
   for i := 2 to 4 do
   begin
@@ -179,7 +179,7 @@ begin
     if g_vars.boss.hdir then
       dx := -dx;
     g_vars.boss.parts[i].x_pos := dx + g_vars.boss.parts[1].x_pos;
-    dy := d shr 8;
+    dy := d div 256;
     g_vars.boss.parts[i].y_pos := dy + g_vars.boss.parts[1].y_pos;
   end;
 

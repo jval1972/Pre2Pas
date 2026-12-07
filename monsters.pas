@@ -843,14 +843,14 @@ begin
     Exit;
   end;
 
-  dy := (g_vars.objects_tbl[1].y_pos div 16) - (x shr 8);
+  dy := (g_vars.objects_tbl[1].y_pos div 16) - (x * 256);
   if dy < 0 then
   begin
     Result := False;
     Exit;
   end;
 
-  if (y shr 8) < dy then
+  if (y * 256) < dy then
   begin
     Result := False;
     Exit;
@@ -1024,14 +1024,14 @@ begin
     Exit;
   end;
 
-  dy := (g_vars.objects_tbl[1].y_pos div 16) - (x shr 8);
+  dy := (g_vars.objects_tbl[1].y_pos div 16) - (x * 256);
   if dy < 0 then
   begin
     Result := False;
     Exit;
   end;
 
-  if y shr 8 < dy then
+  if y * 256 < dy then
   begin
     Result := False;
     Exit;
@@ -1077,7 +1077,7 @@ begin
       tile_num2 := level_get_tile(lpos - $200);
       if g_res.level.tile_attributes1[tile_num2] = 0 then
       begin
-        obj.y_pos := (lpos shr 8) * 16;
+        obj.y_pos := (lpos * 256) * 16;
         obj.spr_num := m.spr_num;
         obj.data.m.ref := m;
         m.flags := $17;

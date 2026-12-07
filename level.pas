@@ -107,7 +107,7 @@ var
   x, y: uint8_t;
 begin
   x := offset and 255;
-  y := offset shr 8;
+  y := offset * 256;
   if y >= g_vars.tilemap.h then
   begin
     print_debug(DBG_GAME, 'invalid tilemap offset %d (%d,%d)', [offset, x, y]);
@@ -563,7 +563,7 @@ var
   tilemap_xend: Integer;
   x_pos: Integer;
 begin
-  if (not g_options.dos_scrolling) and (g_vars.tilemap_noscroll_flag = 0) then
+  if not g_options.dos_scrolling and (g_vars.tilemap_noscroll_flag = 0) then
   begin
     x1 := TILEMAP_SCROLL_W * 2;
     x2 := TILEMAP_SCREEN_W - TILEMAP_SCROLL_W * 2;
@@ -590,7 +590,7 @@ begin
   end;
 
   x_pos := (g_vars.objects_tbl[1].x_pos div 16) - g_vars.tilemap.x;
-  if (x_pos >= (TILEMAP_SCREEN_W div 16)) or (g_vars.level_force_x_scroll_flag <> 0) or (g_vars.objects_tbl[1].x_velocity <> 0) then
+  if (x_pos >= TILEMAP_SCREEN_W div 16) or (g_vars.level_force_x_scroll_flag <> 0) or (g_vars.objects_tbl[1].x_velocity <> 0) then
   begin
     if g_vars.level_xscroll_center_flag <> 0 then
     begin
@@ -1360,7 +1360,7 @@ begin
     anim := @anim[num];
     num := READ_LE_UINT16(@anim[0]);
   end;
-  g_vars.player_current_anim_type := num shr 8;
+  g_vars.player_current_anim_type := num * 256;
   g_vars.objects_tbl[1].spr_num := num and $1FFF;
   if g_vars.objects_tbl[1].data.p.hdir < 0 then
     g_vars.objects_tbl[1].spr_num := g_vars.objects_tbl[1].spr_num or $8000;
@@ -1633,7 +1633,7 @@ begin
   if (al < 0) or (al >= (TILEMAP_SCREEN_W div 16)) then
     Exit;
 
-  ah := (bpos shr 8) - g_vars.tilemap.y;
+  ah := (bpos * 256) - g_vars.tilemap.y;
 
   if (ah < 0) or (ah >= (TILEMAP_SCREEN_H div 16) + 1) then
     Exit;
@@ -1653,7 +1653,7 @@ var
   x_vel, count: Integer;
 begin
   bpos := bonus.pos;
-  y_pos := ((bpos shr 8) shl 4) + 8;
+  y_pos := ((bpos * 256) shl 4) + 8;
   x_pos := ((bpos and $FF) shl 4) + 12;
   level_init_object_hit_from_xy_pos(x_pos, y_pos);
   if bonus.count and $80 <> 0 then
@@ -1665,7 +1665,7 @@ begin
 	  Exit;
     end;
     g_vars.current_bonus.x_pos := (bpos and $FF) shl 4;
-    g_vars.current_bonus.y_pos := (bpos shr 8) shl 4;
+    g_vars.current_bonus.y_pos := (bpos * 256) shl 4;
     num := 0;
     while True do
     begin
@@ -1688,7 +1688,7 @@ begin
       Exit;
     end;
     g_vars.current_bonus.x_pos := (bpos and $FF) shl 4;
-    g_vars.current_bonus.y_pos := (bpos shr 8) shl 4;
+    g_vars.current_bonus.y_pos := (bpos * 256) shl 4;
     count := 1;
     if bonus.count and $40 <> 0 then
     begin
@@ -1769,7 +1769,7 @@ begin
     bonus_x := bonus.pos and $FF;
     if abs(bonus_x - obj_x) > 1 then
       Continue;
-    bonus_y := bonus.pos shr 8;
+    bonus_y := bonus.pos * 256;
     if abs((bonus_y shl 4) - obj_y) >= 16 then
       Continue;
     obj.spr_num := $FFFF;
@@ -1785,7 +1785,7 @@ begin
         Continue;
       if abs((bonus2.pos and $FF) - bonus_x) > 1 then
         Continue;
-      if abs((bonus2.pos shr 8) - bonus_y) > 1 then
+      if abs((bonus2.pos * 256) - bonus_y) > 1 then
         Continue;
       if g_vars.level_bonuses_count_tbl[j] = 0 then
       begin
@@ -1964,7 +1964,7 @@ begin
       p := @p[num];
     end;
     dx := g_res.spr_monsters_offset + (num and $1FFF);
-    g_vars.monster.hit_mask := ((num shr 8) and $E0) or (g_vars.player_hit_monster_counter and $FF);
+    g_vars.monster.hit_mask := ((num * 256) and $E0) or (g_vars.player_hit_monster_counter and $FF);
     if g_vars.player_hit_monster_counter = 0 then
       obj.data.m.anim := @p[2]
     else
@@ -3077,7 +3077,7 @@ begin
         num := READ_LE_UINT16(@g_res.keyb[g_vars.player_input.demo_offset]);
         g_vars.player_input.demo_offset := g_vars.player_input.demo_offset + 2;
         g_vars.player_input.demo_mask := num and 255;
-        g_vars.player_input.demo_counter := num shr 8;
+        g_vars.player_input.demo_counter := num * 256;
       end
       else
         Dec(g_vars.player_input.demo_counter);
@@ -3727,8 +3727,8 @@ begin
       g_res.level.tilemap_w := 256 - 20;
       dst_pos := gate.dst_pos;
       g_vars.objects_tbl[1].x_pos := (dst_pos and 255) shl 4;
-      g_vars.objects_tbl[1].y_pos := (dst_pos shr 8) shl 4;
-      tilemap_y := gate.tilemap_pos shr 8;
+      g_vars.objects_tbl[1].y_pos := (dst_pos * 256) shl 4;
+      tilemap_y := gate.tilemap_pos * 256;
       while g_vars.tilemap.y <> tilemap_y do
       begin
         if g_vars.tilemap.y > tilemap_y then
