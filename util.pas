@@ -34,7 +34,9 @@ function malloc(const size: Integer): Pointer;
 
 function calloc(const nrecs, size: Integer): Pointer;
 
-function RSHIFT(Value: Integer; Shift: Byte): Integer;
+function RSHIFT16(Value: int16_t; Shift: Byte): int16_t;
+
+function RSHIFT32(Value: int32_t; Shift: Byte): int32_t;
 
 implementation
 
@@ -174,7 +176,16 @@ begin
   Result := malloc(nrecs * size);
 end;
 
-function RSHIFT(Value: Integer; Shift: Byte): Integer;
+function RSHIFT16(Value: int16_t; Shift: Byte): int16_6;
+begin
+  Shift := Shift and 15;
+  if Value < 0 then
+    Result := not ((not Value) shr Shift)
+  else
+    Result := Value shr Shift;
+end;
+
+function RSHIFT32(Value: int32_t; Shift: Byte): int32_t;
 {$IFDEF CPUX86}
 asm
   // Value is in EAX, Shift is in DL
