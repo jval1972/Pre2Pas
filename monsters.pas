@@ -116,7 +116,7 @@ var
   radius: uint8_t;
   r: orb_p;
 begin
-  radius := step shr 2;
+  radius := RSHIFT32(step, 2);
   for i := 0 to 2 {3 - 1} do
   begin
     r := find_orb;
@@ -126,7 +126,7 @@ begin
       r.y_pos := m.y_pos - 24;
       r.radius := radius;
       r.index_tbl := index;
-      radius := radius + step shr 2;
+      radius := radius + RSHIFT32(step, 2);
     end;
   end;
 end;
@@ -241,7 +241,10 @@ begin
     if monster_next_tick(m) then
       Exit;
 
-    dx := abs(m.x_pos - g_vars.objects_tbl[1].x_pos) shr 4;
+    dx := m.x_pos - g_vars.objects_tbl[1].x_pos;
+    if dx < 0 then
+      dx := -dx;
+     dx := RSHIFT32(dx, 4);
     if m.type3.unkD < dx then
       Exit;
 
@@ -253,7 +256,7 @@ begin
   else if state = 1 then
   begin
     monster_add_orb(m, 0, obj.y_pos - m.y_pos);
-    lpos := ((obj.y_pos shr 4) shl 8) or (obj.x_pos shr 4);
+    lpos := (RSHIFT16(obj.y_pos, 4) shl 8) or RSHIFT16(obj.x_pos, 4);
     tile_num := level_get_tile(lpos);
     if g_res.level.tile_attributes1[tile_num] = 0 then
       Exit;
@@ -339,11 +342,17 @@ begin
       x_vel := -1;
     obj.data.m.x_velocity := x_vel;
 
-    dx := abs(g_vars.objects_tbl[1].x_pos - obj.x_pos) shr 4;
+    dx := g_vars.objects_tbl[1].x_pos - obj.x_pos;
+    if dx < 0 then
+      dx := -dx;
+    dx := RSHIFT32(dx, 4);
     if m.type5.x_range < dx then
       Exit;
 
-    dy := abs(g_vars.objects_tbl[1].y_pos - obj.y_pos) shr 4;
+    dy := g_vars.objects_tbl[1].y_pos - obj.y_pos;
+    if dy < 0 then
+      dy := -dy;
+    dy := RSHIFT32(dy, 4);
     if m.type5.y_range < dy then
       Exit;
 
@@ -392,7 +401,10 @@ begin
   state := obj.data.m.state;
   if state = 0 then
   begin
-    dx := abs(g_vars.objects_tbl[1].x_pos - obj.x_pos) shr 4;
+    dx := g_vars.objects_tbl[1].x_pos - obj.x_pos;
+    if dx < 0 then
+      dx := -dx;
+    dx := RSHIFT32(dx, 4);
     if m.type6.x_range < dx then
       Exit;
 
@@ -458,7 +470,10 @@ begin
     else
       x_vel := -1;
     obj.data.m.x_velocity := x_vel;
-    dx := abs(g_vars.objects_tbl[1].x_pos - obj.x_pos) shr 4;
+    dx := g_vars.objects_tbl[1].x_pos - obj.x_pos;
+    if dx < 0 then
+      dx := -dx;
+    dx := RSHIFT32(dx, 4);
     if m.type7.unkD < dx then
       Exit;
 
@@ -512,12 +527,18 @@ begin
     if monster_next_tick(m) then
       Exit;
 
-    dx := abs(g_vars.objects_tbl[1].x_pos - obj.x_pos);
-    if m.type8.x_range < (dx shr 4) then
+    dx := g_vars.objects_tbl[1].x_pos - obj.x_pos;
+    if dx < 0 then
+      dx := -dx;
+    dx := RSHIFT32(dx, 4);
+    if m.type8.x_range < dx then
       Exit;
 
-    dy := abs(g_vars.objects_tbl[1].y_pos - obj.y_pos);
-    if m.type8.y_range < (dy shr 4) then
+    dy := g_vars.objects_tbl[1].y_pos - obj.y_pos;
+    if dy < 0 then
+      dy := -dy;
+    dy := RSHIFT32(dy, 4);
+    if m.type8.y_range < dy then
       Exit;
 
     monster_func1_type8_helper(obj, m);
@@ -805,14 +826,14 @@ function monster_is_visible(const x_pos, y_pos: Integer): Boolean;
 var
   dx, dy: Integer;
 begin
-  dx := (x_pos shr 4) - g_vars.tilemap.x;
+  dx := RSHIFT32(x_pos, 4) - g_vars.tilemap.x;
   if (dx < -2) or (dx > TILEMAP_SCREEN_W + 2) then
   begin
     Result := False;
     Exit;
   end;
 
-  dy := (y_pos shr 4) - g_vars.tilemap.y;
+  dy := RSHIFT32(y_pos, 4) - g_vars.tilemap.y;
   if (dy < -2) or (dy > TILEMAP_SCREEN_H + 2) then
   begin
     Result := False;
@@ -830,27 +851,27 @@ var
 begin
   x := m.x_pos;
   y := m.y_pos;
-  dx := (g_vars.objects_tbl[1].x_pos shr 4) - (x and 255);
+  dx := RSHIFT16(g_vars.objects_tbl[1].x_pos, 4) - (x and 255);
   if dx < 0 then
   begin
     Result := False;
     Exit;
   end;
 
-  if (y and 255) < dx then
+  if y and 255 < dx then
   begin
     Result := False;
     Exit;
   end;
 
-  dy := (g_vars.objects_tbl[1].y_pos shr 4) - (x shr 8);
+  dy := RSHIFT16(g_vars.objects_tbl[1].y_pos, 4) - (x shr 8);
   if dy < 0 then
   begin
     Result := False;
     Exit;
   end;
 
-  if (y shr 8) < dy then
+  if y shr 8 < dy then
   begin
     Result := False;
     Exit;
@@ -1011,7 +1032,7 @@ begin
 
   x := m.x_pos;
   y := m.y_pos;
-  dx := (g_vars.objects_tbl[1].x_pos shr 4) - (x and 255);
+  dx := RSHIFT32(g_vars.objects_tbl[1].x_pos, 4) - (x and 255);
   if dx < 0 then
   begin
     Result := False;
@@ -1024,7 +1045,7 @@ begin
     Exit;
   end;
 
-  dy := (g_vars.objects_tbl[1].y_pos shr 4) - (x shr 8);
+  dy := RSHIFT16(g_vars.objects_tbl[1].y_pos, 4) - (x shr 8);
   if dy < 0 then
   begin
     Result := False;
@@ -1050,8 +1071,8 @@ begin
   obj.x_pos := g_vars.objects_tbl[1].x_pos + dist_tbl[g_vars.monster.type10_dist and 7];
   Inc(g_vars.monster.type10_dist);
   obj.data.m.x_velocity := 0;
-  bh := (g_vars.objects_tbl[1].y_pos shr 4) + 4;
-  bl := obj.x_pos shr 4;
+  bh := RSHIFT16(g_vars.objects_tbl[1].y_pos, 4) + 4;
+  bl := RSHIFT16(obj.x_pos, 4);
   lpos := (bh shl 8) or bl;
   for i := 0 to 9 do 
   begin

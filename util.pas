@@ -38,6 +38,8 @@ function RSHIFT16(Value: int16_t; Shift: Byte): int16_t;
 
 function RSHIFT32(Value: int32_t; Shift: Byte): int32_t;
 
+procedure WriteFile(const fn: string; const p: Pointer; const size: Integer);
+
 implementation
 
 // Equivalent of string_lower: converts ASCII 'A'..'Z' to lowercase
@@ -176,7 +178,7 @@ begin
   Result := malloc(nrecs * size);
 end;
 
-function RSHIFT16(Value: int16_t; Shift: Byte): int16_6;
+function RSHIFT16(Value: int16_t; Shift: Byte): int16_t;
 begin
   Shift := Shift and 15;
   if Value < 0 then
@@ -213,5 +215,17 @@ begin
 end;
 {$ENDIF}
 {$ENDIF}
+
+procedure WriteFile(const fn: string; const p: Pointer; const size: Integer);
+var
+  f: TFileStream;
+begin
+  f := TFileStream.Create(fn, fmCreate);
+  try
+    f.Write(p^, size);
+  finally
+    f.Free;
+  end;
+end;
 
 end.
