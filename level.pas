@@ -3281,7 +3281,7 @@ begin
 
       if g_vars.player_hit_monster_counter <> 0 then
       begin
-        level_monster_die(obj, m,@g_vars.objects_tbl[1]);
+        level_monster_die(obj, m, @g_vars.objects_tbl[1]);
         Continue;
       end;
 
