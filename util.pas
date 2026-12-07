@@ -34,6 +34,8 @@ function malloc(const size: Integer): Pointer;
 
 function calloc(const nrecs, size: Integer): Pointer;
 
+function RSHIFT(Value: Integer; Shift: Byte): Integer;
+
 implementation
 
 // Equivalent of string_lower: converts ASCII 'A'..'Z' to lowercase
@@ -171,5 +173,34 @@ function calloc(const nrecs, size: Integer): Pointer;
 begin
   Result := malloc(nrecs * size);
 end;
+
+function RSHIFT(Value: Integer; Shift: Byte): Integer;
+{$IFDEF CPUX86}
+asm
+  // Value is in EAX, Shift is in DL
+  mov cl, dl
+  sar eax, cl
+  // Result is returned in EAX
+end;
+{$ELSE}
+{$IFDEF CPUX64}
+asm
+  // Value is in ECX, Shift is in DL
+  mov eax, ecx
+  mov cl, dl
+  sar eax, cl
+  // Result is returned in EAX
+end;
+{$ELSE}
+// Pure Pascal fallback for non-x86 platforms (e.g., ARM)
+begin
+  Shift := Shift and 31;
+  if Value < 0 then
+    Result := not ((not Value) shr Shift)
+  else
+    Result := Value shr Shift;
+end;
+{$ENDIF}
+{$ENDIF}
 
 end.
