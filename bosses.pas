@@ -9,6 +9,7 @@ implementation
 uses
   basetypes,
   io,
+  util,
   game,
   gamedefs,
   sound,
@@ -168,7 +169,7 @@ begin
     dx := -dx;
 
   g_vars.boss.parts[1].x_pos := dx + g_vars.boss.parts[0].x_pos;
-  dy := d div 256;
+  dy := RSHIFT16(d, 8);
   g_vars.boss.parts[1].y_pos := dy + g_vars.boss.parts[0].y_pos;
   for i := 2 to 4 do
   begin
@@ -179,7 +180,7 @@ begin
     if g_vars.boss.hdir then
       dx := -dx;
     g_vars.boss.parts[i].x_pos := dx + g_vars.boss.parts[1].x_pos;
-    dy := d div 256;
+    dy := RSHIFT16(d, 8);
     g_vars.boss.parts[i].y_pos := dy + g_vars.boss.parts[1].y_pos;
   end;
 
@@ -369,17 +370,17 @@ begin
   if (g_vars.objects_tbl[103].spr_num = $FFFF) or (g_res.level.boss_state = 6) or (g_vars.objects_tbl[103].spr_num and $2000 = 0) then
     level_update_objects_boss_energy(0)
   else
-    level_update_objects_boss_energy(g_res.level.boss_energy shr 3);
+    level_update_objects_boss_energy(RSHIFT16(g_res.level.boss_energy, 3));
 
-  x := (g_vars.boss.x_velocity div 16) + g_res.level.boss_x_pos;
+  x := (RSHIFT16(g_vars.boss.x_velocity, 4)) + g_res.level.boss_x_pos;
   if x >= 0 then
     if (g_res.level.boss_xmin <= x) and (g_res.level.boss_xmax >= x) then
       g_res.level.boss_x_pos := x;
 
-  g_res.level.boss_y_pos := g_res.level.boss_y_pos + (g_vars.boss.y_velocity div 16);
+  g_res.level.boss_y_pos := g_res.level.boss_y_pos + RSHIFT16(g_vars.boss.y_velocity, 4);
   if g_vars.boss.y_velocity >= 0 then
   begin
-    p := ((g_res.level.boss_y_pos div 16) shl 8) or (g_res.level.boss_x_pos div 16);
+    p := (RSHIFT16(g_res.level.boss_y_pos, 4) shl 8) or RSHIFT16(g_res.level.boss_x_pos, 4);
     tile_num := level_get_tile(p);
     if g_res.level.tile_attributes1[tile_num] <> 0 then
     begin
@@ -477,7 +478,7 @@ begin
           else
           begin
             y_vel := (y_vel div 14) shl 4;
-            x_vel := y_vel div 2;
+            x_vel := RSHIFT16(y_vel, 1);
             y_vel := -y_vel;
           end;
           g_vars.boss.y_velocity := y_vel;
@@ -718,13 +719,13 @@ begin
     end
     else
     begin
-      leaf.y_pos := leaf.y_pos + leaf.y_delta div 16;
+      leaf.y_pos := leaf.y_pos + RSHIFT16(leaf.y_delta, 4);
       leaf.x_delta := leaf.x_delta + leaf.dir;
       dx := leaf.x_delta;
       if (dx >= 32) or (dx < -32) then
         leaf.dir := -leaf.dir;
       spr_num := leaf.spr_num;
-      dx := dx div 16;
+      dx := RSHIFT16(dx, 4);
       if dx <> 0 then
       begin
         if dx > 0 then
@@ -1029,7 +1030,7 @@ begin
     g_vars.boss_level9.hit_counter := 3;
   end;
 
-  level_update_objects_boss_energy(g_vars.boss_level9.energy shr 2);
+  level_update_objects_boss_energy(RSHIFT16(g_vars.boss_level9.energy, 2));
   if g_vars.boss_level9.energy = 0 then
   begin
     level_update_boss_minotaur_set_frame(2);

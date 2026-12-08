@@ -34,6 +34,12 @@ function malloc(const size: Integer): Pointer;
 
 function calloc(const nrecs, size: Integer): Pointer;
 
+function RSHIFT16(Value: int16_t; Shift: Byte): int16_t;
+
+function RSHIFT32(Value: int32_t; Shift: Byte): int32_t;
+
+procedure WriteFile(const fn: string; const p: Pointer; const size: Integer);
+
 implementation
 
 // Equivalent of string_lower: converts ASCII 'A'..'Z' to lowercase
@@ -170,6 +176,56 @@ end;
 function calloc(const nrecs, size: Integer): Pointer;
 begin
   Result := malloc(nrecs * size);
+end;
+
+function RSHIFT16(Value: int16_t; Shift: Byte): int16_t;
+begin
+  Shift := Shift and 15;
+  if Value < 0 then
+    Result := not ((not Value) shr Shift)
+  else
+    Result := Value shr Shift;
+end;
+
+function RSHIFT32(Value: int32_t; Shift: Byte): int32_t;
+{$IFDEF CPUX86}
+asm
+  // Value is in EAX, Shift is in DL
+  mov cl, dl
+  sar eax, cl
+  // Result is returned in EAX
+end;
+{$ELSE}
+{$IFDEF CPUX64}
+asm
+  // Value is in ECX, Shift is in DL
+  mov eax, ecx
+  mov cl, dl
+  sar eax, cl
+  // Result is returned in EAX
+end;
+{$ELSE}
+// Pure Pascal fallback for non-x86 platforms (e.g., ARM)
+begin
+  Shift := Shift and 31;
+  if Value < 0 then
+    Result := not ((not Value) shr Shift)
+  else
+    Result := Value shr Shift;
+end;
+{$ENDIF}
+{$ENDIF}
+
+procedure WriteFile(const fn: string; const p: Pointer; const size: Integer);
+var
+  f: TFileStream;
+begin
+  f := TFileStream.Create(fn, fmCreate);
+  try
+    f.Write(p^, size);
+  finally
+    f.Free;
+  end;
 end;
 
 end.

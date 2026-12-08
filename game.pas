@@ -442,7 +442,7 @@ end;
 
 function ror16(x: uint16_t; c: Integer): uint16_t;
 begin
-  Result := uint16_t((x shr c) or (x shl (16 - c)));
+  Result := uint16_t(RSHIFT16(x, c) or (x shl (16 - c)));
 end;
 
 function random_get_number2: uint16_t;
