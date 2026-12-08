@@ -15,8 +15,36 @@ const
   CHEATS_NO_WIND = 8;
 
 const
+  SPRITES_OFFSET = 53;
+  CLUB_OFFSET = 0;
+  CLUB_COUNT = 1;
+  PLAYER_OFFSET = CLUB_OFFSET + CLUB_COUNT; // 1
+  PLAYER_COUNT = 1;
+  AXE_OFFSET = PLAYER_OFFSET + PLAYER_COUNT; // 2
+  AXE_COUNT = 4;
+  CLUBS_OFFSET = AXE_OFFSET + AXE_COUNT; // 6
+  CLUBS_COUNT = 5;
+  MONSTERS_OFFSET = CLUBS_OFFSET + CLUBS_COUNT; // 11
   MONSTERS_COUNT = 12;
-  OBJECTS_COUNT = 116;
+  BONUSES_OFFSET = MONSTERS_OFFSET + MONSTERS_COUNT; // 23
+  BONUSES_COUNT = 32;
+  ITEMS_OFFSET = BONUSES_OFFSET + BONUSES_COUNT; // 55
+  ITEMS_COUNT = 50; // was 20
+  SCORES_OFFSET = ITEMS_OFFSET + ITEMS_COUNT; // 75
+  SCORES_COUNT = 16;
+  DECOR_OFFSET = SCORES_OFFSET + SCORES_COUNT; // 91
+  DECOR_COUNT = 7;
+  TREE_OFFSET = DECOR_OFFSET + DECOR_COUNT; // 98
+  TREE_COUNT = 5;
+  PROJECTILES_OFFSET = TREE_OFFSET + TREE_COUNT; // 103
+  PROJECTILES_COUNT = 5;
+  BARS_OFFSET = PROJECTILES_OFFSET + PROJECTILES_COUNT; // 108
+  BARS_COUNT = 8;
+  OBJECTS_COUNT = BARS_OFFSET + BARS_COUNT; // 116
+
+const
+  MAX_FLY = 20;
+  MAX_ORB = 20;
 (*
  offset count
       0     1 : club
@@ -240,8 +268,8 @@ type
     current_platform_dy: int16_t;
     decor_tile0_offset: uint16_t; { decor tile below the player }
 
-    fly_tbl: packed array[0..19] of fly_t;
-    orb_tbl: packed array[0..19] of orb_t; { spider webs }
+    fly_tbl: packed array[0..MAX_FLY - 1] of fly_t;
+    orb_tbl: packed array[0..MAX_ORB - 1] of orb_t; { spider webs }
     current_hit_object: object_p;
     objects_tbl: packed array[0..OBJECTS_COUNT - 1] of object_t;
 

@@ -22,23 +22,23 @@ var
   obj: object_p;
   i: Integer;
 begin
-  if count > 8 then
-    count := 8;
+  if count > BARS_COUNT then
+    count := BARS_COUNT;
 
   if count <> 0 then
   begin
     play_music(13);
     for i := 0 to count - 1 do
     begin
-      obj := @g_vars.objects_tbl[108 + i];
+      obj := @g_vars.objects_tbl[BARS_OFFSET + i];
       obj.spr_num := $135;
       obj.x_pos := 8 + i * 5;
       obj.y_pos := 170;
     end;
   end;
 
-  for i := count to 7 {8 - 1} do
-    g_vars.objects_tbl[108 + i].spr_num := $FFFF;
+  for i := count to BARS_COUNT - 1 do
+    g_vars.objects_tbl[BARS_OFFSET + i].spr_num := $FFFF;
 end;
 
 procedure level_update_objects_boss_hit_player;
@@ -56,8 +56,8 @@ begin
         level_player_die;
     end;
   end;
-  g_vars.current_bonus.x_pos := g_vars.objects_tbl[1].x_pos;
-  g_vars.current_bonus.y_pos := g_vars.objects_tbl[1].y_pos - 48;
+  g_vars.current_bonus.x_pos := g_vars.objects_tbl[PLAYER_OFFSET].x_pos;
+  g_vars.current_bonus.y_pos := g_vars.objects_tbl[PLAYER_OFFSET].y_pos - 48;
   g_vars.current_bonus.spr_num := $2046; (* bones *)
   if g_vars.bonus_energy_counter and 1 <> 0 then
     x_vel := -48
@@ -92,7 +92,7 @@ begin
   g_vars.player_anim_0x40_flag := 0;
   obj_player.data.p.y_velocity := -128;
   obj_player.x_friction := 3;
-  if g_vars.objects_tbl[1].x_pos >= g_res.level.boss_x_pos then
+  if g_vars.objects_tbl[PLAYER_OFFSET].x_pos >= g_res.level.boss_x_pos then
     obj_player.x_velocity := 128
   else
     obj_player.x_velocity := -128;
@@ -106,10 +106,10 @@ begin
   if g_vars.restart_level_flag <> 0 then
     Exit;
 
-  level_update_boss_gorilla_collide_proj(@g_vars.objects_tbl[1], g_vars.boss.obj2);
-  level_update_boss_gorilla_collide_proj(@g_vars.objects_tbl[1], g_vars.boss.obj1);
+  level_update_boss_gorilla_collide_proj(@g_vars.objects_tbl[PLAYER_OFFSET], g_vars.boss.obj2);
+  level_update_boss_gorilla_collide_proj(@g_vars.objects_tbl[PLAYER_OFFSET], g_vars.boss.obj1);
 
-  if level_objects_collide(@g_vars.objects_tbl[1], g_vars.boss.obj3) then
+  if level_objects_collide(@g_vars.objects_tbl[PLAYER_OFFSET], g_vars.boss.obj3) then
   begin
     if g_vars.player_jump_monster_flag <> 0 then
     begin
@@ -119,7 +119,7 @@ begin
         play_sound(3);
         y_vel := -128;
       end;
-      g_vars.objects_tbl[1].data.p.y_velocity := y_vel;
+      g_vars.objects_tbl[PLAYER_OFFSET].data.p.y_velocity := y_vel;
     end;
   end;
 end;
@@ -196,9 +196,9 @@ begin
     for i := 0 to 4 {5 - 1} do
       g_vars.boss.parts[i].spr_num := g_vars.boss.parts[i].spr_num or $8000;
   end;
-  for i := 0 to 4 {5 - 1} do
+  for i := 0 to PROJECTILES_COUNT - 1 do
   begin
-    obj := @g_vars.objects_tbl[103 + i];
+    obj := @g_vars.objects_tbl[PROJECTILES_OFFSET + i];
     addr := p^;
     Inc(p);
     case addr of
@@ -271,7 +271,7 @@ begin
 
     if g_vars.player_club_power > 20 then
     begin
-      if g_res.level.boss_x_pos >= g_vars.objects_tbl[1].x_pos then
+      if g_res.level.boss_x_pos >= g_vars.objects_tbl[PLAYER_OFFSET].x_pos then
         g_vars.boss.x_velocity := 48
       else
         g_vars.boss.x_velocity := -48;
@@ -367,7 +367,7 @@ var
   pu: uint16_p;
   num: uint8_t;
 begin
-  if (g_vars.objects_tbl[103].spr_num = $FFFF) or (g_res.level.boss_state = 6) or (g_vars.objects_tbl[103].spr_num and $2000 = 0) then
+  if (g_vars.objects_tbl[PROJECTILES_OFFSET].spr_num = $FFFF) or (g_res.level.boss_state = 6) or (g_vars.objects_tbl[PROJECTILES_OFFSET].spr_num and $2000 = 0) then
     level_update_objects_boss_energy(0)
   else
     level_update_objects_boss_energy(RSHIFT16(g_res.level.boss_energy, 3));
@@ -395,11 +395,11 @@ begin
   end
   else if g_vars.boss.y_velocity < 224 then
     g_vars.boss.y_velocity := g_vars.boss.y_velocity + 16;
-  g_vars.boss.hdir := (g_res.level.boss_x_pos < g_vars.objects_tbl[1].x_pos);
-  g_vars.boss.x_dist := abs(g_vars.objects_tbl[1].x_pos - g_res.level.boss_x_pos);
+  g_vars.boss.hdir := (g_res.level.boss_x_pos < g_vars.objects_tbl[PLAYER_OFFSET].x_pos);
+  g_vars.boss.x_dist := abs(g_vars.objects_tbl[PLAYER_OFFSET].x_pos - g_res.level.boss_x_pos);
   if g_vars.boss.x_dist > 400 then
     Exit;
-  if abs(g_vars.objects_tbl[1].y_pos - g_res.level.boss_y_pos) > 250 then
+  if abs(g_vars.objects_tbl[PLAYER_OFFSET].y_pos - g_res.level.boss_y_pos) > 250 then
     Exit;
   if g_res.level.boss_state = 0 then (* waiting player to be near *)
   begin
@@ -470,7 +470,7 @@ begin
         else if g_vars.boss.state_counter = 88 then
         begin
           g_vars.boss.next_anim := @data_st2c[0];
-          dx := g_res.level.boss_x_pos - g_vars.objects_tbl[1].x_pos;
+          dx := g_res.level.boss_x_pos - g_vars.objects_tbl[PLAYER_OFFSET].x_pos;
           x_vel := 48;
           y_vel := abs(dx);
           if y_vel > g_res.level.boss_speed * 80 then
@@ -560,7 +560,7 @@ begin
         else
         begin
           g_vars.boss.y_velocity := -81;
-          if g_vars.objects_tbl[1].x_pos > g_res.level.boss_x_pos then
+          if g_vars.objects_tbl[PLAYER_OFFSET].x_pos > g_res.level.boss_x_pos then
             g_vars.boss.x_velocity := 80
           else
             g_vars.boss.x_velocity := -80;
@@ -605,10 +605,10 @@ begin
     if g_vars.boss.y_velocity >= 0 then
     begin
       g_res.level.boss_state := $FF;
-      for i := 0 to 4 do {5 - 1}
-        g_vars.objects_tbl[103 + i].spr_num := $FFFF;
-      g_vars.current_bonus.x_pos := g_vars.objects_tbl[103].x_pos;
-      g_vars.current_bonus.y_pos := g_vars.objects_tbl[103].y_pos;
+      for i := 0 to PROJECTILES_COUNT - 1 do
+        g_vars.objects_tbl[PROJECTILES_OFFSET + i].spr_num := $FFFF;
+      g_vars.current_bonus.x_pos := g_vars.objects_tbl[PROJECTILES_OFFSET].x_pos;
+      g_vars.current_bonus.y_pos := g_vars.objects_tbl[PROJECTILES_OFFSET].y_pos;
       level_add_bonuses_4x;
       g_vars.current_bonus.x_pos := g_vars.current_bonus.x_pos + 32;
       g_vars.current_bonus.y_pos := g_vars.current_bonus.y_pos + 32;
@@ -634,7 +634,7 @@ begin
       if g_vars.boss.y_velocity = 0 then
       begin
         g_vars.boss.y_velocity := -97;
-        if g_vars.objects_tbl[1].x_pos > g_res.level.boss_x_pos then
+        if g_vars.objects_tbl[PLAYER_OFFSET].x_pos > g_res.level.boss_x_pos then
           g_vars.boss.x_velocity := -48
         else
           g_vars.boss.x_velocity := 48;
@@ -699,13 +699,13 @@ var
   ret: Boolean;
 begin
   level_update_objects_boss_energy((2 - g_vars.boss_level5.state) shl 1);
-  obj_player := @g_vars.objects_tbl[1];
-  for i := 0 to 4 {5 - 1} do
+  obj_player := @g_vars.objects_tbl[PLAYER_OFFSET];
+  for i := 0 to TREE_COUNT - 1 do
   begin
     leaf := @g_vars.boss_level5.leaf_tbl[i];
     if leaf.spr_num = $FFFF then
       Continue;
-    obj := @g_vars.objects_tbl[98 + i];
+    obj := @g_vars.objects_tbl[TREE_OFFSET + i];
     if (g_vars.restart_level_flag = 0) and level_objects_collide(obj_player, obj) then
     begin
       obj_player.hit_counter := 44;
@@ -745,35 +745,35 @@ begin
         obj.spr_num := spr_num;
     end;
   end;
-  g_vars.objects_tbl[105].spr_num := $FFFF;
-  g_vars.objects_tbl[104].spr_num := $FFFF;
+  g_vars.objects_tbl[PROJECTILES_OFFSET + 2].spr_num := $FFFF;
+  g_vars.objects_tbl[PROJECTILES_OFFSET + 1].spr_num := $FFFF;
   if g_vars.boss_level5.state < 2 then
   begin
     p := @pos2_data[g_vars.boss_level5.state * 6];
-    g_vars.objects_tbl[105].x_pos := p[0];
-    g_vars.objects_tbl[105].y_pos := p[1];
-    g_vars.objects_tbl[105].spr_num := p[2];
-    g_vars.objects_tbl[104].x_pos := p[3];
-    g_vars.objects_tbl[104].y_pos := p[4];
-    g_vars.objects_tbl[104].spr_num := p[5];
+    g_vars.objects_tbl[PROJECTILES_OFFSET + 2].x_pos := p[0];
+    g_vars.objects_tbl[PROJECTILES_OFFSET + 2].y_pos := p[1];
+    g_vars.objects_tbl[PROJECTILES_OFFSET + 2].spr_num := p[2];
+    g_vars.objects_tbl[PROJECTILES_OFFSET + 1].x_pos := p[3];
+    g_vars.objects_tbl[PROJECTILES_OFFSET + 1].y_pos := p[4];
+    g_vars.objects_tbl[PROJECTILES_OFFSET + 1].spr_num := p[5];
   end;
 
   p := @pos1_data[g_vars.boss_level5.spr106_pos * 6];
-  g_vars.objects_tbl[107].x_pos := p[0];
-  g_vars.objects_tbl[107].y_pos := p[1];
-  g_vars.objects_tbl[107].spr_num := p[2];
-  g_vars.objects_tbl[106].x_pos := p[3];
-  g_vars.objects_tbl[106].y_pos := p[4];
-  g_vars.objects_tbl[106].spr_num := p[5];
+  g_vars.objects_tbl[PROJECTILES_OFFSET + 4].x_pos := p[0];
+  g_vars.objects_tbl[PROJECTILES_OFFSET + 4].y_pos := p[1];
+  g_vars.objects_tbl[PROJECTILES_OFFSET + 4].spr_num := p[2];
+  g_vars.objects_tbl[PROJECTILES_OFFSET + 3].x_pos := p[3];
+  g_vars.objects_tbl[PROJECTILES_OFFSET + 3].y_pos := p[4];
+  g_vars.objects_tbl[PROJECTILES_OFFSET + 3].spr_num := p[5];
 
   q := @pos3_data[g_vars.boss_level5.spr103_pos * 3];
-  g_vars.objects_tbl[103].x_pos := q[0];
-  g_vars.objects_tbl[103].y_pos := q[1];
+  g_vars.objects_tbl[PROJECTILES_OFFSET].x_pos := q[0];
+  g_vars.objects_tbl[PROJECTILES_OFFSET].y_pos := q[1];
 
   if g_vars.boss_level5.state <> 0 then
-    g_vars.objects_tbl[103].spr_num := $FFFF
+    g_vars.objects_tbl[PROJECTILES_OFFSET].spr_num := $FFFF
   else
-    g_vars.objects_tbl[103].spr_num := q[2];
+    g_vars.objects_tbl[PROJECTILES_OFFSET].spr_num := q[2];
 
   if g_vars.level_draw_counter and 3 = 0 then
   begin
@@ -836,7 +836,7 @@ begin
     end;
     if g_vars.restart_level_flag = 0 then
     begin
-      if level_objects_collide(obj_player, @g_vars.objects_tbl[107]) or level_objects_collide(obj_player, @g_vars.objects_tbl[106]) then
+      if level_objects_collide(obj_player, @g_vars.objects_tbl[PROJECTILES_OFFSET + 4]) or level_objects_collide(obj_player, @g_vars.objects_tbl[PROJECTILES_OFFSET + 3]) then
       begin
         obj_player.data.p.y_velocity := -160;
         if obj_player.y_pos > 1979 then
@@ -855,7 +855,7 @@ begin
   end
   else if g_vars.restart_level_flag = 0 then
   begin
-    if level_objects_collide(obj_player,@g_vars.objects_tbl[107]) and (g_vars.player_jump_monster_flag <> 0) then
+    if level_objects_collide(obj_player,@g_vars.objects_tbl[PROJECTILES_OFFSET + 4]) and (g_vars.player_jump_monster_flag <> 0) then
     begin
       if g_vars.player_input.key_up <> 0 then
         obj_player.data.p.y_velocity := -128
@@ -866,8 +866,8 @@ begin
 
   if g_vars.restart_level_flag = 0 then
   begin
-    _si := @g_vars.objects_tbl[103 + g_vars.boss_level5.state * 2];
-    _si2 := @g_vars.objects_tbl[103 + g_vars.boss_level5.state * 2 - 1];
+    _si := @g_vars.objects_tbl[PROJECTILES_OFFSET + g_vars.boss_level5.state * 2];
+    _si2 := @g_vars.objects_tbl[PROJECTILES_OFFSET + g_vars.boss_level5.state * 2 - 1];
     for i := 0 to 5 {6 - 1} do
     begin
       _di := @g_vars.objects_tbl[i];
@@ -896,8 +896,8 @@ begin
           if g_vars.boss_level5.state = 3 then
           begin
             (* boss defeated *)
-            g_vars.current_bonus.x_pos := g_vars.objects_tbl[103].x_pos - 200;
-            g_vars.current_bonus.y_pos := g_vars.objects_tbl[103].y_pos;
+            g_vars.current_bonus.x_pos := g_vars.objects_tbl[PROJECTILES_OFFSET].x_pos - 200;
+            g_vars.current_bonus.y_pos := g_vars.objects_tbl[PROJECTILES_OFFSET].y_pos;
             level_add_bonuses_4x;
             g_vars.current_bonus.x_pos := g_vars.current_bonus.x_pos + 32;
             g_vars.current_bonus.y_pos := g_vars.current_bonus.y_pos + 32;
@@ -909,11 +909,10 @@ begin
             level_add_bonuses_4x;
             g_vars.current_bonus.spr_num := 99; (* end of level lighter *)
             level_add_object23_bonus(0, 0, 1);
-            for j := 0 to 4 {5 - 1} do
-            begin
-              g_vars.objects_tbl[98 + j].spr_num := $FFFF;
-              g_vars.objects_tbl[103 + j].spr_num := $FFFF;
-            end;
+            for j := 0 to TREE_COUNT - 1 do
+              g_vars.objects_tbl[TREE_OFFSET + j].spr_num := $FFFF;
+            for j := 0 to PROJECTILES_COUNT - 1 do
+              g_vars.objects_tbl[PROJECTILES_OFFSET + j].spr_num := $FFFF;
           end;
         end;
         Break;
@@ -1050,7 +1049,7 @@ begin
 
   for i := 0 to 3 {4 - 1} do
   begin
-    obj := @g_vars.objects_tbl[2 + i];
+    obj := @g_vars.objects_tbl[AXE_OFFSET + i];
     if obj.spr_num = $FFFF then
       Continue;
     if (obj.x_pos >= 235) or (obj.y_pos >= 80) then

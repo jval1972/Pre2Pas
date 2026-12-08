@@ -44,10 +44,10 @@ begin
   if obj.spr_num and $2000 <> 0 then
     Exit;
 
-  dx := abs(x_pos - g_vars.objects_tbl[1].x_pos);
+  dx := abs(x_pos - g_vars.objects_tbl[PLAYER_OFFSET].x_pos);
   if dx <= TILEMAP_SCREEN_W then
   begin
-    dy := abs(y_pos - g_vars.objects_tbl[1].y_pos);
+    dy := abs(y_pos - g_vars.objects_tbl[PLAYER_OFFSET].y_pos);
     if dy <= TILEMAP_SCREEN_H + (300 - 176) then
       Exit;
   end;
@@ -101,7 +101,7 @@ function find_orb: orb_p;
 var
   i: Integer;
 begin
-  for i := 0 to 19 {20 - 1} do
+  for i := 0 to MAX_ORB - 1 do
   begin
     Result := @g_vars.orb_tbl[i];
     if Result.x_pos = $FFFF then
@@ -140,7 +140,7 @@ end;
 
 procedure monster_update_y_velocity(const obj: object_p; const m: level_monster_p);
 begin
-  if (m.flags and 1 <> 0) and ((obj.spr_num and $2000 <> 0) or (g_vars.objects_tbl[1].y_pos >= obj.y_pos)) then
+  if (m.flags and 1 <> 0) and ((obj.spr_num and $2000 <> 0) or (g_vars.objects_tbl[PLAYER_OFFSET].y_pos >= obj.y_pos)) then
   begin
     if obj.data.m.y_velocity < 240 then
       obj.data.m.y_velocity := obj.data.m.y_velocity + 15;
@@ -163,7 +163,7 @@ begin
     if monster_next_tick(m) then
       Exit;
 
-    if obj.y_pos - g_vars.objects_tbl[1].y_pos >= TILEMAP_SCREEN_H then
+    if obj.y_pos - g_vars.objects_tbl[PLAYER_OFFSET].y_pos >= TILEMAP_SCREEN_H then
       monster_reset(obj, m)
     else
     begin
@@ -177,7 +177,7 @@ begin
       Exit;
 
     obj.data.m.state := 2;
-    if obj.x_pos < g_vars.objects_tbl[1].x_pos then
+    if obj.x_pos < g_vars.objects_tbl[PLAYER_OFFSET].x_pos then
       x_vel := 32
     else
       x_vel := -32;
@@ -241,7 +241,7 @@ begin
     if monster_next_tick(m) then
       Exit;
 
-    dx := m.x_pos - g_vars.objects_tbl[1].x_pos;
+    dx := m.x_pos - g_vars.objects_tbl[PLAYER_OFFSET].x_pos;
     if dx < 0 then
       dx := -dx;
      dx := RSHIFT32(dx, 4);
@@ -265,7 +265,7 @@ begin
     obj.data.m.y_velocity := 0;
     obj.data.m.state := 2;
     m.flags := m.flags or $48;
-    if g_vars.objects_tbl[1].x_pos >= obj.x_pos then
+    if g_vars.objects_tbl[PLAYER_OFFSET].x_pos >= obj.x_pos then
       obj.data.m.x_velocity := 48
     else
       obj.data.m.x_velocity := -48;
@@ -336,20 +336,20 @@ begin
   state := obj.data.m.state;
   if state = 0 then
   begin
-    if obj.x_pos <= g_vars.objects_tbl[1].x_pos then
+    if obj.x_pos <= g_vars.objects_tbl[PLAYER_OFFSET].x_pos then
       x_vel := 1
     else
       x_vel := -1;
     obj.data.m.x_velocity := x_vel;
 
-    dx := g_vars.objects_tbl[1].x_pos - obj.x_pos;
+    dx := g_vars.objects_tbl[PLAYER_OFFSET].x_pos - obj.x_pos;
     if dx < 0 then
       dx := -dx;
     dx := RSHIFT32(dx, 4);
     if m.type5.x_range < dx then
       Exit;
 
-    dy := g_vars.objects_tbl[1].y_pos - obj.y_pos;
+    dy := g_vars.objects_tbl[PLAYER_OFFSET].y_pos - obj.y_pos;
     if dy < 0 then
       dy := -dy;
     dy := RSHIFT32(dy, 4);
@@ -365,7 +365,7 @@ begin
   end
   else if state = 10 then
   begin
-    if abs(obj.y_pos - g_vars.objects_tbl[1].y_pos) <= 8 then
+    if abs(obj.y_pos - g_vars.objects_tbl[PLAYER_OFFSET].y_pos) <= 8 then
     begin
       obj.data.m.state := 11;
       obj.data.m.y_velocity := 10;
@@ -393,7 +393,7 @@ var
 begin
   monster_func1_helper(obj, obj.x_pos, obj.y_pos);
   m := obj.data.m.ref;
-  if obj.x_pos <= g_vars.objects_tbl[1].x_pos then
+  if obj.x_pos <= g_vars.objects_tbl[PLAYER_OFFSET].x_pos then
     x_vel := 1
   else
     x_vel := -1;
@@ -401,7 +401,7 @@ begin
   state := obj.data.m.state;
   if state = 0 then
   begin
-    dx := g_vars.objects_tbl[1].x_pos - obj.x_pos;
+    dx := g_vars.objects_tbl[PLAYER_OFFSET].x_pos - obj.x_pos;
     if dx < 0 then
       dx := -dx;
     dx := RSHIFT32(dx, 4);
@@ -416,7 +416,7 @@ begin
     p := m.type6.pos;
     flag := False;
     d := 3;
-    x := g_vars.objects_tbl[1].x_pos + int8_t(p[0]) - obj.x_pos;
+    x := g_vars.objects_tbl[PLAYER_OFFSET].x_pos + int8_t(p[0]) - obj.x_pos;
     if x <= 0 then
     begin
       x := -x;
@@ -430,7 +430,7 @@ begin
     y := int8_t(p[1]);
     if g_vars.player_anim_0x40_flag <> 0 then
       y := y + 5;
-    y := g_vars.objects_tbl[1].y_pos - y - obj.y_pos;
+    y := g_vars.objects_tbl[PLAYER_OFFSET].y_pos - y - obj.y_pos;
     d := 3;
     if y <= 0 then
     begin
@@ -465,12 +465,12 @@ begin
   state := obj.data.m.state;
   if state = 0 then
   begin
-    if obj.x_pos <= g_vars.objects_tbl[1].x_pos then
+    if obj.x_pos <= g_vars.objects_tbl[PLAYER_OFFSET].x_pos then
       x_vel := 1
     else
       x_vel := -1;
     obj.data.m.x_velocity := x_vel;
-    dx := g_vars.objects_tbl[1].x_pos - obj.x_pos;
+    dx := g_vars.objects_tbl[PLAYER_OFFSET].x_pos - obj.x_pos;
     if dx < 0 then
       dx := -dx;
     dx := RSHIFT32(dx, 4);
@@ -495,7 +495,7 @@ var
 begin
   obj.data.m.y_velocity := -(m.type8.y_step * 16);
   x_vel := m.type8.x_step * 16;
-  if g_vars.objects_tbl[1].x_pos <= obj.x_pos then
+  if g_vars.objects_tbl[PLAYER_OFFSET].x_pos <= obj.x_pos then
     x_vel := -x_vel;
   obj.data.m.x_velocity := x_vel;
   obj.data.m.state := 10;
@@ -514,7 +514,7 @@ begin
 
   if obj.data.m.x_velocity = 0 then
   begin
-    if obj.x_pos <= g_vars.objects_tbl[1].x_pos then
+    if obj.x_pos <= g_vars.objects_tbl[PLAYER_OFFSET].x_pos then
       dx := 1
     else
       dx := -1;
@@ -527,14 +527,14 @@ begin
     if monster_next_tick(m) then
       Exit;
 
-    dx := g_vars.objects_tbl[1].x_pos - obj.x_pos;
+    dx := g_vars.objects_tbl[PLAYER_OFFSET].x_pos - obj.x_pos;
     if dx < 0 then
       dx := -dx;
     dx := RSHIFT32(dx, 4);
     if m.type8.x_range < dx then
       Exit;
 
-    dy := g_vars.objects_tbl[1].y_pos - obj.y_pos;
+    dy := g_vars.objects_tbl[PLAYER_OFFSET].y_pos - obj.y_pos;
     if dy < 0 then
       dy := -dy;
     dy := RSHIFT32(dy, 4);
@@ -582,10 +582,10 @@ begin
   m := obj.data.m.ref;
   if (obj.spr_num and $2000 = 0) and (obj.data.m.state <> $FF) then
   begin
-    dy := abs(obj.y_pos - g_vars.objects_tbl[1].y_pos);
+    dy := abs(obj.y_pos - g_vars.objects_tbl[PLAYER_OFFSET].y_pos);
     if (dy >= 190) or
-      ((g_vars.objects_tbl[1].x_pos < m.type9.unkD) and (g_vars.objects_tbl[1].x_pos + 480 < m.type9.unkD)) or
-      ((g_vars.objects_tbl[1].x_pos >= m.type9.unkD) and (m.type9.unkF + 480 <= g_vars.objects_tbl[1].x_pos)) then
+      ((g_vars.objects_tbl[PLAYER_OFFSET].x_pos < m.type9.unkD) and (g_vars.objects_tbl[PLAYER_OFFSET].x_pos + 480 < m.type9.unkD)) or
+      ((g_vars.objects_tbl[PLAYER_OFFSET].x_pos >= m.type9.unkD) and (m.type9.unkF + 480 <= g_vars.objects_tbl[PLAYER_OFFSET].x_pos)) then
     begin
       obj.spr_num := $FFFF;
       m.flags := m.flags and not 4;
@@ -654,7 +654,7 @@ begin
 
       m.flags := $F;
       x_vel := m.type10.unkD;
-      if obj.x_pos >= g_vars.objects_tbl[1].x_pos then
+      if obj.x_pos >= g_vars.objects_tbl[PLAYER_OFFSET].x_pos then
         x_vel := -x_vel;
       obj.data.m.x_velocity := x_vel;
     end;
@@ -683,7 +683,7 @@ begin
   end
   else if state = $FF then
   begin
-    if (m.flags and 1 <> 0) and ((obj.data.m.flags and $20 <> 0) or (g_vars.objects_tbl[1].y_pos >= obj.y_pos)) then
+    if (m.flags and 1 <> 0) and ((obj.data.m.flags and $20 <> 0) or (g_vars.objects_tbl[PLAYER_OFFSET].y_pos >= obj.y_pos)) then
     begin
       if obj.data.m.y_velocity < 240 then
         obj.data.m.y_velocity := obj.data.m.y_velocity + 15;
@@ -710,7 +710,7 @@ begin
     obj.data.m.state := 1;
     m.flags := m.flags and not $10;
     x_vel := m.type11.unkD * 16;
-    if g_vars.objects_tbl[1].x_pos <= obj.x_pos then
+    if g_vars.objects_tbl[PLAYER_OFFSET].x_pos <= obj.x_pos then
       x_vel := -x_vel;
     obj.data.m.x_velocity := x_vel;
     obj.data.m.y_velocity := -(m.type11.unkE * 16);
@@ -722,7 +722,7 @@ begin
   end
   else if state = $FF then
   begin
-    if (obj.data.m.flags and $20 <> 0) or (g_vars.objects_tbl[1].y_pos >= obj.y_pos) then
+    if (obj.data.m.flags and $20 <> 0) or (g_vars.objects_tbl[PLAYER_OFFSET].y_pos >= obj.y_pos) then
     begin
       if obj.data.m.y_velocity < 240 then
         obj.data.m.y_velocity := obj.data.m.y_velocity + 15;
@@ -743,7 +743,7 @@ begin
   if state = 0 then
   begin
     x_vel := m.type12.unkD;
-    if g_vars.objects_tbl[1].x_pos < obj.x_pos then
+    if g_vars.objects_tbl[PLAYER_OFFSET].x_pos < obj.x_pos then
       x_vel := -x_vel;
     obj.data.m.x_velocity := x_vel * 16;
     obj.data.m.state := 1;
@@ -790,7 +790,7 @@ var
 begin
   for i := 0 to MONSTERS_COUNT - 1 do
   begin
-    Result := @g_vars.objects_tbl[11 + i];
+    Result := @g_vars.objects_tbl[MONSTERS_OFFSET + i];
     if Result.spr_num = $FFFF then
       Exit;
   end;
@@ -851,7 +851,7 @@ var
 begin
   x := m.x_pos;
   y := m.y_pos;
-  dx := RSHIFT16(g_vars.objects_tbl[1].x_pos, 4) - (x and 255);
+  dx := RSHIFT16(g_vars.objects_tbl[PLAYER_OFFSET].x_pos, 4) - (x and 255);
   if dx < 0 then
   begin
     Result := False;
@@ -864,7 +864,7 @@ begin
     Exit;
   end;
 
-  dy := RSHIFT16(g_vars.objects_tbl[1].y_pos, 4) - (x shr 8);
+  dy := RSHIFT16(g_vars.objects_tbl[PLAYER_OFFSET].y_pos, 4) - (x shr 8);
   if dy < 0 then
   begin
     Result := False;
@@ -888,10 +888,10 @@ begin
   g_vars.monster.current_object := obj;
   g_vars.monster.type0_hdir := g_vars.monster.type0_hdir xor 1;
   if g_vars.monster.type0_hdir = 0 then
-    obj.x_pos := g_vars.objects_tbl[1].x_pos + 192
+    obj.x_pos := g_vars.objects_tbl[PLAYER_OFFSET].x_pos + 192
   else
-    obj.x_pos := g_vars.objects_tbl[1].x_pos - 192;
-  obj.y_pos := g_vars.objects_tbl[1].y_pos - TILEMAP_SCREEN_H;
+    obj.x_pos := g_vars.objects_tbl[PLAYER_OFFSET].x_pos - 192;
+  obj.y_pos := g_vars.objects_tbl[PLAYER_OFFSET].y_pos - TILEMAP_SCREEN_H;
   obj.spr_num := m.spr_num;
   obj.data.m.ref := m;
   m.flags := 7;
@@ -1032,7 +1032,7 @@ begin
 
   x := m.x_pos;
   y := m.y_pos;
-  dx := RSHIFT32(g_vars.objects_tbl[1].x_pos, 4) - (x and 255);
+  dx := RSHIFT32(g_vars.objects_tbl[PLAYER_OFFSET].x_pos, 4) - (x and 255);
   if dx < 0 then
   begin
     Result := False;
@@ -1045,7 +1045,7 @@ begin
     Exit;
   end;
 
-  dy := RSHIFT16(g_vars.objects_tbl[1].y_pos, 4) - (x shr 8);
+  dy := RSHIFT16(g_vars.objects_tbl[PLAYER_OFFSET].y_pos, 4) - (x shr 8);
   if dy < 0 then
   begin
     Result := False;
@@ -1068,10 +1068,10 @@ begin
   obj.data.m.hit_jump_counter := 0;
   g_vars.monster.current_object := obj;
 
-  obj.x_pos := g_vars.objects_tbl[1].x_pos + dist_tbl[g_vars.monster.type10_dist and 7];
+  obj.x_pos := g_vars.objects_tbl[PLAYER_OFFSET].x_pos + dist_tbl[g_vars.monster.type10_dist and 7];
   Inc(g_vars.monster.type10_dist);
   obj.data.m.x_velocity := 0;
-  bh := RSHIFT16(g_vars.objects_tbl[1].y_pos, 4) + 4;
+  bh := RSHIFT16(g_vars.objects_tbl[PLAYER_OFFSET].y_pos, 4) + 4;
   bl := RSHIFT16(obj.x_pos, 4);
   lpos := (bh shl 8) or bl;
   for i := 0 to 9 do 
@@ -1136,13 +1136,13 @@ function monster_func2_type12(const m: level_monster_p): Boolean;
 var
   dx, dy: Integer;
 begin
-  if g_vars.objects_tbl[1].y_pos <= m.y_pos then
+  if g_vars.objects_tbl[PLAYER_OFFSET].y_pos <= m.y_pos then
   begin
     Result := False;
     Exit;
   end;
 
-  dx := abs(m.x_pos - g_vars.objects_tbl[1].x_pos);
+  dx := abs(m.x_pos - g_vars.objects_tbl[PLAYER_OFFSET].x_pos);
   if dx >= TILEMAP_SCREEN_W * 2 then
   begin
     Result := False;
@@ -1151,7 +1151,7 @@ begin
 
   if dx <= TILEMAP_SCREEN_W then
   begin
-    dy := g_vars.objects_tbl[1].y_pos - m.y_pos;
+    dy := g_vars.objects_tbl[PLAYER_OFFSET].y_pos - m.y_pos;
     if (dy >= 360) or (dy <= 180) then
     begin
       Result := False;

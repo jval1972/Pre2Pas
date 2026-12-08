@@ -417,7 +417,7 @@ begin
     video_copy_img(data); 
     FreeMem(data);
   end;
-  memset(@g_vars.objects_tbl[0], 0, SizeOf(object_t) * OBJECTS_COUNT);
+  memset(@g_vars.objects_tbl[CLUB_OFFSET], 0, SizeOf(object_t) * OBJECTS_COUNT);
   if num < 9 then
     level := Ord('1') + num
   else
@@ -538,7 +538,7 @@ function tilemap_end_xpos: uint16_t;
 var
   x: Integer;
 begin
-  if RSHIFT16(g_vars.objects_tbl[1].x_pos, 4) > g_res.level.tilemap_w + 20 then
+  if RSHIFT16(g_vars.objects_tbl[PLAYER_OFFSET].x_pos, 4) > g_res.level.tilemap_w + 20 then
     x := 256 (* gate *)
   else
     x := g_res.level.tilemap_w + 20;
@@ -569,7 +569,7 @@ begin
     x1 := TILEMAP_SCROLL_W * 2;
     x2 := TILEMAP_SCREEN_W - TILEMAP_SCROLL_W * 2;
     tilemap_xpos := (g_vars.tilemap.x shl 4) + g_vars.tilemap.scroll_dx;
-    player_xpos := g_vars.objects_tbl[1].x_pos - tilemap_xpos;
+    player_xpos := g_vars.objects_tbl[PLAYER_OFFSET].x_pos - tilemap_xpos;
     if player_xpos > x2 then
     begin
       tilemap_xpos := tilemap_xpos + (player_xpos - x2);
@@ -590,8 +590,8 @@ begin
     Exit;
   end;
 
-  x_pos := RSHIFT16(g_vars.objects_tbl[1].x_pos, 4) - g_vars.tilemap.x;
-  if (x_pos >= (TILEMAP_SCREEN_W div 16)) or (g_vars.level_force_x_scroll_flag <> 0) or (g_vars.objects_tbl[1].x_velocity <> 0) then
+  x_pos := RSHIFT16(g_vars.objects_tbl[PLAYER_OFFSET].x_pos, 4) - g_vars.tilemap.x;
+  if (x_pos >= (TILEMAP_SCREEN_W div 16)) or (g_vars.level_force_x_scroll_flag <> 0) or (g_vars.objects_tbl[PLAYER_OFFSET].x_velocity <> 0) then
   begin
     if g_vars.level_xscroll_center_flag <> 0 then
     begin
@@ -611,9 +611,9 @@ begin
     end
     else
     begin
-      if g_vars.objects_tbl[1].x_velocity <> 0 then
+      if g_vars.objects_tbl[PLAYER_OFFSET].x_velocity <> 0 then
       begin
-        if g_vars.objects_tbl[1].x_velocity < 0 then
+        if g_vars.objects_tbl[PLAYER_OFFSET].x_velocity < 0 then
         begin
           if x_pos <= 4 then
             g_vars.level_xscroll_center_flag := 2;
@@ -701,11 +701,11 @@ begin
     Exit;
   end;
 
-  if g_vars.objects_tbl[1].data.p.y_velocity = 0 then
+  if g_vars.objects_tbl[PLAYER_OFFSET].data.p.y_velocity = 0 then
     g_vars.level_yscroll_center_flag := 0;
 
-  player_yorigin_diff := RSHIFT16(g_vars.objects_tbl[1].y_pos, 4) - g_vars.tilemap.y;
-  if g_vars.objects_tbl[1].data.p.y_velocity <> 0 then
+  player_yorigin_diff := RSHIFT16(g_vars.objects_tbl[PLAYER_OFFSET].y_pos, 4) - g_vars.tilemap.y;
+  if g_vars.objects_tbl[PLAYER_OFFSET].data.p.y_velocity <> 0 then
   begin
     if player_yorigin_diff >= 9 then
     begin
@@ -752,7 +752,7 @@ begin
     Exit;
 
   bottom := (g_res.level.scrolling_top + (TILEMAP_SCREEN_H div 16)) shl 4;
-  if (g_vars.objects_tbl[1].y_pos > bottom) or (g_res.level.scrolling_top >= g_vars.tilemap.y - 1) then
+  if (g_vars.objects_tbl[PLAYER_OFFSET].y_pos > bottom) or (g_res.level.scrolling_top >= g_vars.tilemap.y - 1) then
   begin
     if g_vars.level_yscroll_center_flag = 0 then
       Exit;
@@ -763,7 +763,7 @@ begin
     end;
     if g_vars.tilemap_yscroll_diff < player_yorigin_diff then
     begin
-      if (g_vars.objects_tbl[1].y_pos <= bottom) and (g_vars.tilemap.y > g_res.level.scrolling_top) then
+      if (g_vars.objects_tbl[PLAYER_OFFSET].y_pos <= bottom) and (g_vars.tilemap.y > g_res.level.scrolling_top) then
       begin
         g_vars.level_yscroll_center_flag := 0;
         Exit;
@@ -771,7 +771,7 @@ begin
       dl := 16;
       if not g_vars.tilemap_adjust_player_pos_flag then
       begin
-        dy := g_vars.objects_tbl[1].y_pos - g_vars.tilemap.scroll_dy;
+        dy := g_vars.objects_tbl[PLAYER_OFFSET].y_pos - g_vars.tilemap.scroll_dy;
         index := dy - ((g_vars.tilemap.y + g_vars.tilemap_yscroll_diff) shl 4);
         if (index >= 0) and (index < 132) then
           dl := vscroll_offsets_data[index]
@@ -789,7 +789,7 @@ begin
   dl := 16;
   if not g_vars.tilemap_adjust_player_pos_flag then
   begin
-    dy := g_vars.objects_tbl[1].y_pos - g_vars.tilemap.scroll_dy;
+    dy := g_vars.objects_tbl[PLAYER_OFFSET].y_pos - g_vars.tilemap.scroll_dy;
     index := ((g_vars.tilemap.y + g_vars.tilemap_yscroll_diff) shl 4) - dy;
     if (index >= 0) and (index < 132) then
       dl := vscroll_offsets_data[index]
@@ -833,7 +833,7 @@ begin
   print_debug(DBG_GAME, 'init_tilemap x_pos %d y_pos %d scrolling $%x', [g_vars.tilemap.x, g_vars.tilemap.y, g_res.level.scrolling_mask]);
   if g_res.level.scrolling_mask and 2 = 0 then
   begin
-    x := RSHIFT16(g_vars.objects_tbl[1].x_pos, 4) - g_vars.tilemap.x;
+    x := RSHIFT16(g_vars.objects_tbl[PLAYER_OFFSET].x_pos, 4) - g_vars.tilemap.x;
     if x >= 12 then
     begin
       for i := 0 to 9 {10 - 1} do
@@ -868,7 +868,7 @@ begin
 
   g_vars.player_anim2_counter := 0;
   g_vars.player_tile_flags := 2;
-  g_vars.player_prev_y_pos := g_vars.objects_tbl[1].y_pos;
+  g_vars.player_prev_y_pos := g_vars.objects_tbl[PLAYER_OFFSET].y_pos;
 end;
 
 procedure level_init_object_hit_from_player_pos;
@@ -876,12 +876,12 @@ var
   obj: object_p;
 begin
   obj := g_vars.current_hit_object;
-  obj.x_pos := g_vars.objects_tbl[1].x_pos;
-  obj.y_pos := g_vars.objects_tbl[1].y_pos;
+  obj.x_pos := g_vars.objects_tbl[PLAYER_OFFSET].x_pos;
+  obj.y_pos := g_vars.objects_tbl[PLAYER_OFFSET].y_pos;
   obj.spr_num := 53;
   Dec(obj);
-  if CPOINTER(obj) < CPOINTER(@g_vars.objects_tbl[6]) then
-    obj := @g_vars.objects_tbl[10];
+  if CPOINTER(obj) < CPOINTER(@g_vars.objects_tbl[CLUBS_OFFSET]) then
+    obj := @g_vars.objects_tbl[CLUBS_COUNT + CLUBS_OFFSET - 1];
   g_vars.current_hit_object := obj;
 end;
 
@@ -894,8 +894,8 @@ begin
   obj.y_pos := y_pos;
   obj.spr_num := 53;
   Dec(obj);
-  if CPOINTER(obj) < CPOINTER(@g_vars.objects_tbl[6]) then
-    obj := @g_vars.objects_tbl[10];
+  if CPOINTER(obj) < CPOINTER(@g_vars.objects_tbl[CLUBS_OFFSET]) then
+    obj := @g_vars.objects_tbl[CLUBS_COUNT + CLUBS_OFFSET - 1];
   g_vars.current_hit_object := obj;
 end;
 
@@ -922,7 +922,7 @@ begin
     Exit;
   end;
 
-  Result := (g_vars.objects_tbl[1].x_pos and 15) div 3;
+  Result := (g_vars.objects_tbl[PLAYER_OFFSET].x_pos and 15) div 3;
   if attr and $10 <> 0 then
     Result := (attr and 15) + Result
   else
@@ -934,23 +934,23 @@ var
   al: uint8_t;
   bx, dy, ax: Integer;
 begin
-  g_vars.objects_tbl[1].x_friction := 0;
-  if g_vars.objects_tbl[1].data.p.y_velocity < 0 then
+  g_vars.objects_tbl[PLAYER_OFFSET].x_friction := 0;
+  if g_vars.objects_tbl[PLAYER_OFFSET].data.p.y_velocity < 0 then
   begin
     g_vars.player_tile_flags := g_vars.player_tile_flags or 1;
     Exit;
   end;
   g_vars.player_gravity_flag := 0;
-  g_vars.objects_tbl[1].y_pos := g_vars.objects_tbl[1].y_pos and not 15;
+  g_vars.objects_tbl[PLAYER_OFFSET].y_pos := g_vars.objects_tbl[PLAYER_OFFSET].y_pos and not 15;
   al := level_get_tile(offset);
   al := g_res.level.tile_attributes3[al];
   if al <> 0 then
   begin
     dy := level_get_tile_player_offset(al);
-    bx := RSHIFT16(g_vars.objects_tbl[1].data.p.y_velocity, 4);
+    bx := RSHIFT16(g_vars.objects_tbl[PLAYER_OFFSET].data.p.y_velocity, 4);
     if (bx > 0) and (dy >= bx) then
       dy := bx;
-    g_vars.objects_tbl[1].y_pos := g_vars.objects_tbl[1].y_pos + dy;
+    g_vars.objects_tbl[PLAYER_OFFSET].y_pos := g_vars.objects_tbl[PLAYER_OFFSET].y_pos + dy;
   end
   else
   begin
@@ -962,30 +962,30 @@ begin
       if ax < 16 then
       begin
         ax := ax - 16;
-        g_vars.objects_tbl[1].y_pos := g_vars.objects_tbl[1].y_pos + ax;
+        g_vars.objects_tbl[PLAYER_OFFSET].y_pos := g_vars.objects_tbl[PLAYER_OFFSET].y_pos + ax;
       end;
     end;
   end;
   if g_vars.player_jumping_counter > 4 then
   begin
     level_init_object_hit_from_player_pos;
-    dy := g_vars.objects_tbl[1].y_pos - g_vars.player_prev_y_pos;
-    if (dy >= 32) and (g_vars.objects_tbl[1].data.p.y_velocity >= 80) then
+    dy := g_vars.objects_tbl[PLAYER_OFFSET].y_pos - g_vars.player_prev_y_pos;
+    if (dy >= 32) and (g_vars.objects_tbl[PLAYER_OFFSET].data.p.y_velocity >= 80) then
     begin
-      g_vars.player_prev_y_pos := g_vars.objects_tbl[1].y_pos;
-      if (g_vars.player_jumping_counter >= 20) and (g_vars.objects_tbl[1].data.p.y_velocity > 160) then
+      g_vars.player_prev_y_pos := g_vars.objects_tbl[PLAYER_OFFSET].y_pos;
+      if (g_vars.player_jumping_counter >= 20) and (g_vars.objects_tbl[PLAYER_OFFSET].data.p.y_velocity > 160) then
         g_vars.shake_screen_counter := 8;
       if g_vars.player_jumping_counter > 10 then
       begin
         if g_res.level.scrolling_mask and 1 = 0 then
-          g_vars.objects_tbl[1].data.p.y_velocity := -32;
-        g_vars.objects_tbl[1].spr_num := (g_vars.objects_tbl[1].spr_num and $E000) or 12;
+          g_vars.objects_tbl[PLAYER_OFFSET].data.p.y_velocity := -32;
+        g_vars.objects_tbl[PLAYER_OFFSET].spr_num := (g_vars.objects_tbl[PLAYER_OFFSET].spr_num and $E000) or 12;
         g_vars.player_jumping_counter := 0;
         Exit;
       end;
     end;
   end;
-  g_vars.objects_tbl[1].data.p.y_velocity := 0;
+  g_vars.objects_tbl[PLAYER_OFFSET].data.p.y_velocity := 0;
   level_player_reset;
 end;
 
@@ -997,24 +997,24 @@ end;
 procedure level_update_tile_attr1_type_2(const offset: uint16_t);
 begin
   level_update_tile_attr1_helper(offset);
-  g_vars.objects_tbl[1].x_friction := 1;
+  g_vars.objects_tbl[PLAYER_OFFSET].x_friction := 1;
 end;
 
 procedure level_update_tile_attr1_type_3(const offset: uint16_t);
 begin
   level_update_tile_attr1_helper(offset);
-  g_vars.objects_tbl[1].x_friction := 2;
+  g_vars.objects_tbl[PLAYER_OFFSET].x_friction := 2;
 end;
 
 procedure level_update_tile_attr1_type_4(const offset: uint16_t);
 begin
   level_update_tile_attr1_helper(offset);
-  g_vars.objects_tbl[1].x_friction := 3;
+  g_vars.objects_tbl[PLAYER_OFFSET].x_friction := 3;
 end;
 
 procedure level_update_tile_attr1_type_5(const offset: uint16_t);
 begin
-  g_vars.objects_tbl[1].x_friction := 0;
+  g_vars.objects_tbl[PLAYER_OFFSET].x_friction := 0;
   if g_vars.player_action_counter = 0 then
     level_update_tile_attr1_helper(offset)
   else
@@ -1025,12 +1025,12 @@ procedure level_update_tile_attr1_type_0(const offset: uint16_t);
 var
   al: uint8_t;
 begin
-  if g_vars.objects_tbl[1].data.p.y_velocity = 0 then
+  if g_vars.objects_tbl[PLAYER_OFFSET].data.p.y_velocity = 0 then
   begin
     al := g_res.level.tile_attributes3[level_get_tile(offset + $100)];
     if (al <> 0) and (level_get_tile_player_offset(al) < 16) then
     begin
-      g_vars.objects_tbl[1].y_pos := g_vars.objects_tbl[1].y_pos + 16;
+      g_vars.objects_tbl[PLAYER_OFFSET].y_pos := g_vars.objects_tbl[PLAYER_OFFSET].y_pos + 16;
       level_update_tile_attr1_type_1(offset + $100);
       Exit;
     end;
@@ -1051,15 +1051,15 @@ var
   tile_num: uint8_t;
   dx: Integer;
 begin
-  if g_vars.objects_tbl[1].data.p.y_velocity <> 0 then
+  if g_vars.objects_tbl[PLAYER_OFFSET].data.p.y_velocity <> 0 then
   begin
-    g_vars.objects_tbl[1].data.p.y_velocity := 0;
-    g_vars.objects_tbl[1].y_pos := g_vars.objects_tbl[1].y_pos and not 15;
-    g_vars.objects_tbl[1].y_pos := g_vars.objects_tbl[1].y_pos + 16;
+    g_vars.objects_tbl[PLAYER_OFFSET].data.p.y_velocity := 0;
+    g_vars.objects_tbl[PLAYER_OFFSET].y_pos := g_vars.objects_tbl[PLAYER_OFFSET].y_pos and not 15;
+    g_vars.objects_tbl[PLAYER_OFFSET].y_pos := g_vars.objects_tbl[PLAYER_OFFSET].y_pos + 16;
     Exit;
   end;
 
-  spr_num := g_vars.objects_tbl[1].spr_num;
+  spr_num := g_vars.objects_tbl[PLAYER_OFFSET].spr_num;
   if (spr_num = 10) or (spr_num = 21) then
     Exit;
 
@@ -1088,7 +1088,7 @@ var
   al, ah, tmp: uint8_t;
   dx: Integer;
 begin
-  if g_vars.objects_tbl[1].y_pos <= -1 then
+  if g_vars.objects_tbl[PLAYER_OFFSET].y_pos <= -1 then
   begin
     level_update_player_jump;
     g_vars.player_tile_flags := $FF;
@@ -1136,7 +1136,7 @@ begin
     print_warning('Unhandled level_update_tile0 attr1 %d', [attr1]);
   end;
 
-  if (offset < $100) or (g_vars.objects_tbl[1].data.p.y_velocity >= 0) then
+  if (offset < $100) or (g_vars.objects_tbl[PLAYER_OFFSET].data.p.y_velocity >= 0) then
     Exit;
 
   offs:= offset - $100;
@@ -1156,10 +1156,10 @@ begin
     print_warning('Unhandled level_update_tile0 attr2 %d', [al]);
   end;
 
-  if (ah and 1 = 0) or (g_vars.objects_tbl[1].y_pos <= 0) then
+  if (ah and 1 = 0) or (g_vars.objects_tbl[PLAYER_OFFSET].y_pos <= 0) then
     Exit;
 
-  if g_vars.objects_tbl[1].x_velocity > 0 then
+  if g_vars.objects_tbl[PLAYER_OFFSET].x_velocity > 0 then
     dx := -1
    else
     dx := 1;
@@ -1176,7 +1176,7 @@ begin
       Exit;
 
   end;
-  g_vars.objects_tbl[1].x_pos := g_vars.objects_tbl[1].x_pos + 2 * dx;
+  g_vars.objects_tbl[PLAYER_OFFSET].x_pos := g_vars.objects_tbl[PLAYER_OFFSET].x_pos + 2 * dx;
 end;
 
 procedure level_update_tile_type_0(const offset: uint16_t);
@@ -1189,14 +1189,14 @@ begin
   if g_res.level.tile_attributes2[tile_num] and $10 = 0 then
     Exit;
 
-  for i := 0 to 19 {20 - 1} do
+  for i := 0 to MAX_FLY - 1 do
   begin
     p := @g_vars.fly_tbl[i];
     if p.x_pos <> _undefined then
       Continue;
 
-    p.x_pos := g_vars.objects_tbl[1].x_pos * 8;
-    p.y_pos := g_vars.objects_tbl[1].y_pos * 8;
+    p.x_pos := g_vars.objects_tbl[PLAYER_OFFSET].x_pos * 8;
+    p.y_pos := g_vars.objects_tbl[PLAYER_OFFSET].y_pos * 8;
     p.x_delta := 0;
     p.y_delta := 0;
     p.unk7 := 0;
@@ -1206,8 +1206,8 @@ end;
 
 procedure level_update_tile_type_1(const offset: uint16_t);
 begin
-  g_vars.objects_tbl[1].x_pos := g_vars.objects_tbl[1].x_pos - RSHIFT16(g_vars.objects_tbl[1].x_velocity, 4);
-  g_vars.objects_tbl[1].x_velocity := 0;
+  g_vars.objects_tbl[PLAYER_OFFSET].x_pos := g_vars.objects_tbl[PLAYER_OFFSET].x_pos - RSHIFT16(g_vars.objects_tbl[PLAYER_OFFSET].x_velocity, 4);
+  g_vars.objects_tbl[PLAYER_OFFSET].x_velocity := 0;
 end;
 
 procedure level_update_tile1(const offset: uint16_t);
@@ -1247,7 +1247,7 @@ var
   i: Integer;
   obj: object_p;
 begin
-  memset(@g_vars.objects_tbl[1], 0, SizeOf(object_t) * (OBJECTS_COUNT - 1));
+  memset(@g_vars.objects_tbl[PLAYER_OFFSET], 0, SizeOf(object_t) * (OBJECTS_COUNT - 1));
 
   for i := 0 to OBJECTS_COUNT - 1 do
   begin
@@ -1257,14 +1257,14 @@ begin
   end;
 
   if g_options.start_xpos16 < 0 then
-    g_vars.objects_tbl[1].x_pos := g_res.level.start_x_pos
+    g_vars.objects_tbl[PLAYER_OFFSET].x_pos := g_res.level.start_x_pos
   else
-    g_vars.objects_tbl[1].x_pos := g_options.start_xpos16 shl 4;
+    g_vars.objects_tbl[PLAYER_OFFSET].x_pos := g_options.start_xpos16 shl 4;
 
   if g_options.start_ypos16 < 0 then
-    g_vars.objects_tbl[1].y_pos := g_res.level.start_y_pos
+    g_vars.objects_tbl[PLAYER_OFFSET].y_pos := g_res.level.start_y_pos
   else
-    g_vars.objects_tbl[1].y_pos := g_options.start_ypos16 shl 4;
+    g_vars.objects_tbl[PLAYER_OFFSET].y_pos := g_options.start_ypos16 shl 4;
 end;
 
 procedure level_reset;
@@ -1283,9 +1283,9 @@ begin
   g_vars.player_flying_flag := False;
   g_vars.player_gravity_flag := 0;
 
-  g_vars.objects_tbl[1].data.p.special_anim_num := 0;
+  g_vars.objects_tbl[PLAYER_OFFSET].data.p.special_anim_num := 0;
   g_vars.tilemap.prev_x := _undefined;
-  g_vars.current_hit_object := @g_vars.objects_tbl[6];
+  g_vars.current_hit_object := @g_vars.objects_tbl[CLUBS_OFFSET];
   level_reset_objects;
   set_level_palette;
   for i := 0 to 255 {256 - 1} do
@@ -1296,10 +1296,10 @@ begin
     // g_vars.snow.random_tbl[i] := (al shl 8) or al;
     g_vars.snow.random_tbl[i] := (ah shl 8) or al; // SOS -> Changed
   end;
-  for i := 0 to 19 {20 - 1} do
+  for i := 0 to MAX_FLY - 1 do
     g_vars.fly_tbl[i].x_pos := _undefined;
   level_reset_columns_tiles;
-  for i := 0 to 19 {20 - 1} do
+  for i := 0 to MAX_ORB - 1 do
     g_vars.orb_tbl[i].x_pos := $FFFF;
   memset(@g_vars.boss_level5.leaf_tbl, $FF, SizeOf(g_vars.boss_level5.leaf_tbl));
   g_vars.player_energy := 3;
@@ -1313,8 +1313,8 @@ function level_get_player_tile_pos: uint16_t;
 var
   x, y: int16_t;
 begin
-  y := RSHIFT16(g_vars.objects_tbl[1].y_pos, 4);
-  x := RSHIFT16(g_vars.objects_tbl[1].x_pos, 4);
+  y := RSHIFT16(g_vars.objects_tbl[PLAYER_OFFSET].y_pos, 4);
+  x := RSHIFT16(g_vars.objects_tbl[PLAYER_OFFSET].x_pos, 4);
   Result := (y shl 8) or x;
 end;
 
@@ -1328,16 +1328,16 @@ begin
   if (score_index >= 0) and (score_index <= 16) then
     g_vars.score := g_vars.score + score_tbl[score_index];
 
-  for i := 0 to 15 {16 - 1} do
+  for i := 0 to SCORES_COUNT - 1 do
   begin
-    Result := @g_vars.objects_tbl[75 + i];
+    Result := @g_vars.objects_tbl[SCORES_OFFSET + i];
     if Result.spr_num = $FFFF then
     begin
       Result.spr_num := num;
       Result.x_pos := ref_obj.x_pos;
       Result.y_pos := ref_obj.y_pos;
       Result.data.t.counter := 44;
-      if CPOINTER(ref_obj) >= CPOINTER(@g_vars.objects_tbl[23]) then
+      if CPOINTER(ref_obj) >= CPOINTER(@g_vars.objects_tbl[BONUSES_OFFSET]) then
       begin
         item := ref_obj.data.t.ref;
         if item <> nil then
@@ -1363,11 +1363,11 @@ begin
     num := READ_LE_UINT16(@anim[0]);
   end;
   g_vars.player_current_anim_type := RSHIFT16(num, 8);
-  g_vars.objects_tbl[1].spr_num := num and $1FFF;
-  if g_vars.objects_tbl[1].data.p.hdir < 0 then
-    g_vars.objects_tbl[1].spr_num := g_vars.objects_tbl[1].spr_num or $8000;
+  g_vars.objects_tbl[PLAYER_OFFSET].spr_num := num and $1FFF;
+  if g_vars.objects_tbl[PLAYER_OFFSET].data.p.hdir < 0 then
+    g_vars.objects_tbl[PLAYER_OFFSET].spr_num := g_vars.objects_tbl[PLAYER_OFFSET].spr_num or $8000;
   anim := @anim[2];
-  g_vars.objects_tbl[1].data.p.anim := anim;
+  g_vars.objects_tbl[PLAYER_OFFSET].data.p.anim := anim;
 end;
 
 procedure level_update_objects_hit_animation;
@@ -1377,7 +1377,7 @@ var
   num: int16_t;
 begin
   obj := g_vars.current_hit_object;
-  for i := 0 to 4 {5 - 1} do
+  for i := 0 to CLUBS_COUNT - 1 do
   begin
     num := (obj.spr_num and $1FFF) + 1;
     Dec(obj.y_pos);
@@ -1386,8 +1386,8 @@ begin
     else
       obj.spr_num := $FFFF;
     Dec(obj);
-    if CPOINTER(obj) < CPOINTER(@g_vars.objects_tbl[6]) then
-      obj := @g_vars.objects_tbl[10];
+    if CPOINTER(obj) < CPOINTER(@g_vars.objects_tbl[CLUBS_OFFSET]) then
+      obj := @g_vars.objects_tbl[CLUBS_OFFSET + CLUBS_COUNT - 1];
   end;
 end;
 
@@ -1399,7 +1399,7 @@ begin
   counter := 0;
   for i := 0 to 31 {32 - 1} do
   begin
-    obj := @g_vars.objects_tbl[23 + i];
+    obj := @g_vars.objects_tbl[BONUSES_OFFSET + i];
     if obj.spr_num = $FFFF then
     begin
       obj.spr_num := g_vars.current_bonus.spr_num;
@@ -1475,7 +1475,7 @@ begin
   if not g_vars.player_using_club_flag then
   begin
     d := d - a;
-    if (g_vars.objects_tbl[1].data.p.y_velocity >= 128) or ((d <= RSHIFT16(b, 1)) and (si <> @g_vars.objects_tbl[1])) then
+    if (g_vars.objects_tbl[PLAYER_OFFSET].data.p.y_velocity >= 128) or ((d <= RSHIFT16(b, 1)) and (si <> @g_vars.objects_tbl[PLAYER_OFFSET])) then
     begin
       Inc(g_vars.player_jump_monster_flag);
       g_vars.monster.collide_y_dist := d;
@@ -1567,7 +1567,7 @@ var
 begin
   for i := 0 to MONSTERS_COUNT - 1 do
   begin
-    obj := @g_vars.objects_tbl[11 + i];
+    obj := @g_vars.objects_tbl[MONSTERS_OFFSET + i];
     if obj.spr_num = $FFFF then
       Continue;
     if obj.data.m.state = $FF then
@@ -1738,9 +1738,9 @@ begin
     else
       g_vars.current_bonus.spr_num := level_get_random_bonus_spr_num;
     x_vel := 48;
-    if CPOINTER(obj) < CPOINTER(@g_vars.objects_tbl[1]) then
+    if CPOINTER(obj) < CPOINTER(@g_vars.objects_tbl[PLAYER_OFFSET]) then
     begin
-      if g_vars.objects_tbl[1].data.p.hdir >= 0 then
+      if g_vars.objects_tbl[PLAYER_OFFSET].data.p.hdir >= 0 then
         x_vel := -x_vel;
     end
     else if obj.x_velocity >= 0 then
@@ -1816,7 +1816,7 @@ begin
   g_vars.player_using_club_flag := True;
   for i := 0 to 3 {4 - 1} do
   begin
-    obj := @g_vars.objects_tbl[2 + i];
+    obj := @g_vars.objects_tbl[AXE_OFFSET + i];
     if obj.spr_num = $FFFF then
       Continue;
     if level_collide_axe_monsters(obj) or level_collide_axe_bonuses(obj) then
@@ -1824,11 +1824,11 @@ begin
   end;
   if not g_vars.player_flying_flag then
   begin
-    obj := @g_vars.objects_tbl[0];
+    obj := @g_vars.objects_tbl[CLUB_OFFSET];
     if obj.spr_num <> $FFFF then
       if level_collide_axe_monsters(obj) or level_collide_axe_bonuses(obj) then
-        if g_vars.objects_tbl[1].data.p.y_velocity <> 0 then
-          g_vars.objects_tbl[1].data.p.y_velocity := -80;
+        if g_vars.objects_tbl[PLAYER_OFFSET].data.p.y_velocity <> 0 then
+          g_vars.objects_tbl[PLAYER_OFFSET].data.p.y_velocity := -80;
     g_vars.player_using_club_flag := False;
   end;
 end;
@@ -1948,7 +1948,7 @@ begin
   boss_update;
   for i := 0 to MONSTERS_COUNT - 1 do
   begin
-    obj := @g_vars.objects_tbl[11 + i];
+    obj := @g_vars.objects_tbl[MONSTERS_OFFSET + i];
     if obj.spr_num = $FFFF then
       Continue;
 
@@ -2048,7 +2048,7 @@ var
 begin
   for i := 0 to 3 {4 - 1} do
   begin
-    obj := @g_vars.objects_tbl[2 + i];
+    obj := @g_vars.objects_tbl[AXE_OFFSET + i];
     if obj.spr_num = $FFFF then
       Continue;
     if obj.spr_num and $2000 = 0 then
@@ -2092,7 +2092,7 @@ var
 begin
   for i := 0 to 31 {32 - 1} do
   begin
-    obj := @g_vars.objects_tbl[23 + i];
+    obj := @g_vars.objects_tbl[BONUSES_OFFSET + i];
     if obj.spr_num = $FFFF then
       Continue;
     Dec(obj.data.t.counter);
@@ -2172,9 +2172,9 @@ var
   i: Integer;
   obj: object_p;
 begin
-  for i := 0 to 15 {16 - 1} do
+  for i := 0 to SCORES_COUNT - 1 do
   begin
-    obj := @g_vars.objects_tbl[75 + i];
+    obj := @g_vars.objects_tbl[SCORES_OFFSET + i];
     if obj.spr_num <> $FFFF then
     begin
       Dec(obj.y_pos);
@@ -2196,35 +2196,35 @@ begin
     Exit;
   end;
 
-  if obj.y_pos <= g_vars.objects_tbl[1].y_pos then
+  if obj.y_pos <= g_vars.objects_tbl[PLAYER_OFFSET].y_pos then
   begin
     Result := False;
     Exit;
   end;
 
-  prev_y_pos := g_vars.objects_tbl[1].y_pos;
+  prev_y_pos := g_vars.objects_tbl[PLAYER_OFFSET].y_pos;
   if g_vars.current_platform_dy >= 0 then
-    g_vars.objects_tbl[1].y_pos := g_vars.objects_tbl[1].y_pos + g_vars.current_platform_dy;
-  prev_spr_num := g_vars.objects_tbl[1].spr_num;
-  g_vars.objects_tbl[1].spr_num := 7;
-  Result := level_objects_collide(@g_vars.objects_tbl[1], obj);
-  g_vars.objects_tbl[1].y_pos := prev_y_pos;
-  g_vars.objects_tbl[1].spr_num := prev_spr_num;
+    g_vars.objects_tbl[PLAYER_OFFSET].y_pos := g_vars.objects_tbl[PLAYER_OFFSET].y_pos + g_vars.current_platform_dy;
+  prev_spr_num := g_vars.objects_tbl[PLAYER_OFFSET].spr_num;
+  g_vars.objects_tbl[PLAYER_OFFSET].spr_num := 7;
+  Result := level_objects_collide(@g_vars.objects_tbl[PLAYER_OFFSET], obj);
+  g_vars.objects_tbl[PLAYER_OFFSET].y_pos := prev_y_pos;
+  g_vars.objects_tbl[PLAYER_OFFSET].spr_num := prev_spr_num;
   if not Result then
     Exit;
 
   g_vars.level_force_x_scroll_flag := 1;
-  g_vars.objects_tbl[1].x_friction := 0;
-  g_vars.objects_tbl[1].x_pos := g_vars.objects_tbl[1].x_pos + g_vars.current_platform_dx;
+  g_vars.objects_tbl[PLAYER_OFFSET].x_friction := 0;
+  g_vars.objects_tbl[PLAYER_OFFSET].x_pos := g_vars.objects_tbl[PLAYER_OFFSET].x_pos + g_vars.current_platform_dx;
   level_player_reset;
   y := obj.y_pos - spr_size_tbl[(obj.spr_num) and ($1FFF) * 2 + 1];
-  if g_vars.objects_tbl[1].y_pos > y then
+  if g_vars.objects_tbl[PLAYER_OFFSET].y_pos > y then
   begin
-    g_vars.objects_tbl[1].y_pos := y + 1;
-    g_vars.objects_tbl[1].data.p.y_velocity := 1;
+    g_vars.objects_tbl[PLAYER_OFFSET].y_pos := y + 1;
+    g_vars.objects_tbl[PLAYER_OFFSET].data.p.y_velocity := 1;
   end
   else
-    g_vars.objects_tbl[1].data.p.y_velocity := g_vars.current_platform_dy shl 4;
+    g_vars.objects_tbl[PLAYER_OFFSET].data.p.y_velocity := g_vars.current_platform_dy shl 4;
 end;
 
 procedure level_update_objects_decors;
@@ -2249,8 +2249,8 @@ var
 
 begin
   g_vars.level_force_x_scroll_flag := 0;
-  count := 7;
-  obj := @g_vars.objects_tbl[91];
+  count := DECOR_COUNT;
+  obj := @g_vars.objects_tbl[DECOR_OFFSET];
   for i := 0 to MAX_LEVEL_PLATFORMS - 1 do
   begin
     plat := @g_res.level.platforms_tbl[i];
@@ -2392,7 +2392,7 @@ begin
     obj.y_pos := plat.y_pos;
     obj.spr_num := plat.spr_num;
     obj.data.t.ref := plat;
-    if g_vars.objects_tbl[1].data.p.y_velocity > -16 then
+    if g_vars.objects_tbl[PLAYER_OFFSET].data.p.y_velocity > -16 then
     begin
       plat.flags := plat.flags or $40;
       if level_update_objects_decors_helper(obj) then
@@ -2426,18 +2426,18 @@ var
   x_vel: int16_t;
 begin
   isleft := False;
-  x_vel := g_vars.objects_tbl[1].x_velocity;
+  x_vel := g_vars.objects_tbl[PLAYER_OFFSET].x_velocity;
   if x_vel < 0 then
   begin
     x_vel := -x_vel;
     isleft := True;
   end;
-  x_vel := x_vel - (12 shr g_vars.objects_tbl[1].x_friction);
+  x_vel := x_vel - (12 shr g_vars.objects_tbl[PLAYER_OFFSET].x_friction);
   if x_vel < 0 then
     x_vel := 0;
   if isleft then
     x_vel := -x_vel;
-  g_vars.objects_tbl[1].x_velocity := x_vel;
+  g_vars.objects_tbl[PLAYER_OFFSET].x_velocity := x_vel;
 end;
 
 procedure level_update_player_hdir_x_velocity(x_vel: Integer);
@@ -2446,24 +2446,24 @@ var
 begin
   f := 0;
   if g_vars.player_input.key_hdir <> 0 then
-    f := g_vars.objects_tbl[1].data.p.hdir shl 4;
-  f := RSHIFT16(f, g_vars.objects_tbl[1].x_friction);
-  dx := g_vars.objects_tbl[1].x_velocity + f;
+    f := g_vars.objects_tbl[PLAYER_OFFSET].data.p.hdir shl 4;
+  f := RSHIFT16(f, g_vars.objects_tbl[PLAYER_OFFSET].x_friction);
+  dx := g_vars.objects_tbl[PLAYER_OFFSET].x_velocity + f;
   if dx < x_vel then
   begin
     x_vel := -x_vel;
     if dx > x_vel then
       x_vel := dx;
   end;
-  g_vars.objects_tbl[1].x_velocity := x_vel;
+  g_vars.objects_tbl[PLAYER_OFFSET].x_velocity := x_vel;
 end;
 
 procedure level_update_screen_x_velocity;
 begin
   if g_options.cheats and CHEATS_NO_WIND = 0 then
-    g_vars.objects_tbl[1].x_velocity := g_vars.objects_tbl[1].x_velocity - RSHIFT16(g_vars.snow.value, 3);
-  if g_vars.objects_tbl[1].x_velocity < -96 then
-    g_vars.objects_tbl[1].x_velocity := -96;
+    g_vars.objects_tbl[PLAYER_OFFSET].x_velocity := g_vars.objects_tbl[PLAYER_OFFSET].x_velocity - RSHIFT16(g_vars.snow.value, 3);
+  if g_vars.objects_tbl[PLAYER_OFFSET].x_velocity < -96 then
+    g_vars.objects_tbl[PLAYER_OFFSET].x_velocity := -96;
 end;
 
 procedure level_update_player_y_velocity(y_vel: Integer);
@@ -2476,10 +2476,10 @@ begin
     f := 4;
     y_vel := RSHIFT16(y_vel, 3);
   end;
-  y := g_vars.objects_tbl[1].data.p.y_velocity + f;
+  y := g_vars.objects_tbl[PLAYER_OFFSET].data.p.y_velocity + f;
   if y < y_vel then
     y_vel := y;
-  g_vars.objects_tbl[1].data.p.y_velocity := y_vel;
+  g_vars.objects_tbl[PLAYER_OFFSET].data.p.y_velocity := y_vel;
 end;
 
 procedure level_update_player_jump;
@@ -2491,12 +2491,12 @@ begin
   if g_vars.player_flying_flag then
   begin
     num := 45;
-    if g_vars.objects_tbl[1].data.p.y_velocity >= 0 then
+    if g_vars.objects_tbl[PLAYER_OFFSET].data.p.y_velocity >= 0 then
       Inc(num);
   end
   else
   begin
-    if g_vars.objects_tbl[1].data.p.y_velocity <= 0 then
+    if g_vars.objects_tbl[PLAYER_OFFSET].data.p.y_velocity <= 0 then
       Exit;
     g_vars.player_nojump_counter := 6;
     if g_vars.player_anim_0x40_flag <> 0 then
@@ -2505,33 +2505,33 @@ begin
     if g_vars.player_jumping_counter >= 12 then
       Inc(num);
   end;
-  g_vars.objects_tbl[1].spr_num := num;
-  if g_vars.objects_tbl[1].data.p.hdir < 0 then
-    g_vars.objects_tbl[1].spr_num := g_vars.objects_tbl[1].spr_num or $8000;
+  g_vars.objects_tbl[PLAYER_OFFSET].spr_num := num;
+  if g_vars.objects_tbl[PLAYER_OFFSET].data.p.hdir < 0 then
+    g_vars.objects_tbl[PLAYER_OFFSET].spr_num := g_vars.objects_tbl[PLAYER_OFFSET].spr_num or $8000;
 end;
 
 function level_update_player_anim1_num(const num: uint8_t; const anim: uint16_t): uint8_pa;
 begin
   assert(anim and 1 = 0);
   assert(anim = num * 2);
-  if g_vars.objects_tbl[1].data.p.special_anim_num <> num then
+  if g_vars.objects_tbl[PLAYER_OFFSET].data.p.special_anim_num <> num then
   begin
-    g_vars.objects_tbl[1].data.p.special_anim_num := num;
-    g_vars.objects_tbl[1].data.p.anim := object_anim_tbl[anim div 2];
+    g_vars.objects_tbl[PLAYER_OFFSET].data.p.special_anim_num := num;
+    g_vars.objects_tbl[PLAYER_OFFSET].data.p.anim := object_anim_tbl[anim div 2];
   end;
-  Result := g_vars.objects_tbl[1].data.p.anim;
+  Result := g_vars.objects_tbl[PLAYER_OFFSET].data.p.anim;
 end;
 
 function level_update_player_anim2_num(const num: uint8_t; const anim: uint16_t): uint8_pa;
 begin
   assert(anim and 1 = 0);
   assert(anim = num * 2);
-  if g_vars.objects_tbl[1].data.p.current_anim_num <> num then
+  if g_vars.objects_tbl[PLAYER_OFFSET].data.p.current_anim_num <> num then
   begin
-    g_vars.objects_tbl[1].data.p.current_anim_num := num;
-    g_vars.objects_tbl[1].data.p.anim := object_anim_tbl[anim div 2];
+    g_vars.objects_tbl[PLAYER_OFFSET].data.p.current_anim_num := num;
+    g_vars.objects_tbl[PLAYER_OFFSET].data.p.anim := object_anim_tbl[anim div 2];
   end;
-  Result := g_vars.objects_tbl[1].data.p.anim;
+  Result := g_vars.objects_tbl[PLAYER_OFFSET].data.p.anim;
 end;
 
 function level_find_object_club_projectile: object_p;
@@ -2540,7 +2540,7 @@ var
 begin
   for i := 0 to 3 {4 - 1} do
   begin
-    Result := @g_vars.objects_tbl[2 + i];
+    Result := @g_vars.objects_tbl[AXE_OFFSET + i];
     if Result.spr_num = $FFFF then
       Exit;
   end;
@@ -2577,7 +2577,7 @@ begin
     else
       play_sound(10);
     dy := 0;
-    al := g_vars.objects_tbl[1].data.p.current_anim_num;
+    al := g_vars.objects_tbl[PLAYER_OFFSET].data.p.current_anim_num;
     if al <> 6 then
     begin
       dy := -32;
@@ -2590,7 +2590,7 @@ begin
     end;
     if g_vars.level_force_x_scroll_flag = 0 then
       (* off the ground when using the club *)
-      g_vars.objects_tbl[1].data.p.y_velocity := g_vars.objects_tbl[1].data.p.y_velocity + dy;
+      g_vars.objects_tbl[PLAYER_OFFSET].data.p.y_velocity := g_vars.objects_tbl[PLAYER_OFFSET].data.p.y_velocity + dy;
     al := club_anim_tbl[g_vars.player_club_type].c;
     if al and 1 <> 0 then
     begin
@@ -2609,26 +2609,26 @@ begin
         num := READ_LE_UINT16(@p[6]);
 
         obj.data.c.y_velocity := y_vel;
-        if g_vars.objects_tbl[1].data.p.hdir < 0 then
+        if g_vars.objects_tbl[PLAYER_OFFSET].data.p.hdir < 0 then
         begin
           num := num or $8000;
           x_vel := -x_vel;
         end;
         obj.spr_num := num;
         obj.x_velocity := x_vel;
-        obj.x_pos := g_vars.objects_tbl[1].x_pos + RSHIFT16(x_vel, 4);
-        obj.y_pos := g_vars.objects_tbl[1].y_pos + RSHIFT16(y_vel, 4);
-        g_vars.objects_tbl[0].spr_num := $FFFF;
+        obj.x_pos := g_vars.objects_tbl[PLAYER_OFFSET].x_pos + RSHIFT16(x_vel, 4);
+        obj.y_pos := g_vars.objects_tbl[PLAYER_OFFSET].y_pos + RSHIFT16(y_vel, 4);
+        g_vars.objects_tbl[CLUB_OFFSET].spr_num := $FFFF;
         Exit;
       end;
     end;
     if g_vars.player_jumping_counter <> 0 then
     begin
-      g_vars.objects_tbl[0].spr_num := $FFFF;
+      g_vars.objects_tbl[CLUB_OFFSET].spr_num := $FFFF;
       Exit;
     end;
   end;
-  spr_num := g_vars.objects_tbl[1].spr_num;
+  spr_num := g_vars.objects_tbl[PLAYER_OFFSET].spr_num;
   p := club_anim_tbl[g_vars.player_club_type].anim;
   while (READ_LE_UINT16(@p[0]) <> $55AA) do
   begin
@@ -2639,9 +2639,9 @@ begin
       if spr_num and $8000 <> 0 then
         x := -x;
       y := READ_LE_UINT16(@p[6]);
-      g_vars.objects_tbl[0].spr_num := int16_t(num) or (spr_num and $8000);
-      g_vars.objects_tbl[0].x_pos := g_vars.objects_tbl[1].x_pos + RSHIFT16(g_vars.objects_tbl[1].x_velocity, 4) - x;
-      g_vars.objects_tbl[0].y_pos := g_vars.objects_tbl[1].y_pos + RSHIFT16(g_vars.objects_tbl[1].data.p.y_velocity, 4) - y;
+      g_vars.objects_tbl[CLUB_OFFSET].spr_num := int16_t(num) or (spr_num and $8000);
+      g_vars.objects_tbl[CLUB_OFFSET].x_pos := g_vars.objects_tbl[PLAYER_OFFSET].x_pos + RSHIFT16(g_vars.objects_tbl[PLAYER_OFFSET].x_velocity, 4) - x;
+      g_vars.objects_tbl[CLUB_OFFSET].y_pos := g_vars.objects_tbl[PLAYER_OFFSET].y_pos + RSHIFT16(g_vars.objects_tbl[PLAYER_OFFSET].data.p.y_velocity, 4) - y;
       Break;
     end;
     p := @p[8];
@@ -2665,33 +2665,33 @@ var
 begin
   if g_vars.player_anim_0x40_flag <> 0 then
   begin
-    level_update_player_anim_3_6_7(g_vars.objects_tbl[1].data.p.current_anim_num);
+    level_update_player_anim_3_6_7(g_vars.objects_tbl[PLAYER_OFFSET].data.p.current_anim_num);
     Exit;
   end;
 
   g_vars.player_runup_counter := 0;
   level_update_screen_x_velocity;
   level_update_player_x_velocity;
-  if (g_vars.level_force_x_scroll_flag = 0) and (g_vars.objects_tbl[1].data.p.y_velocity <> 0) then
+  if (g_vars.level_force_x_scroll_flag = 0) and (g_vars.objects_tbl[PLAYER_OFFSET].data.p.y_velocity <> 0) then
   begin
     if g_vars.player_anim2_counter > 4 then
       level_update_screen_x_velocity;
     Exit;
   end;
 
-  x_vel := g_vars.objects_tbl[1].x_velocity;
+  x_vel := g_vars.objects_tbl[PLAYER_OFFSET].x_velocity;
   if x_vel < 0 then
     x_vel := -x_vel;
   if x_vel >= 8 then
   begin
-    same_direction := (g_vars.objects_tbl[1].spr_num and $8000 <> 0) and (g_vars.objects_tbl[1].x_velocity < 0);
+    same_direction := (g_vars.objects_tbl[PLAYER_OFFSET].spr_num and $8000 <> 0) and (g_vars.objects_tbl[PLAYER_OFFSET].x_velocity < 0);
     if same_direction then
     begin
       anim := level_update_player_anim1_num(18, 36);
       level_update_object_anim(anim);
       if g_vars.level_draw_counter and 3 = 0 then
         level_init_object_hit_from_player_pos;
-      g_vars.objects_tbl[1].data.p.current_anim_num := 0;
+      g_vars.objects_tbl[PLAYER_OFFSET].data.p.current_anim_num := 0;
       Exit;
     end;
   end
@@ -2705,7 +2705,7 @@ begin
         g_vars.player_moving_counter := g_vars.player_moving_counter - 3;
         anim := level_update_player_anim1_num(16, 32);
         level_update_object_anim(anim);
-        g_vars.objects_tbl[1].data.p.current_anim_num := 0;
+        g_vars.objects_tbl[PLAYER_OFFSET].data.p.current_anim_num := 0;
         Exit;
       end;
     end
@@ -2717,8 +2717,8 @@ begin
         level_update_object_anim(anim);
         if (g_res.level.scrolling_mask and 2 = 0) and (g_vars.tilemap_noscroll_flag = 0) then
         begin
-          dx := RSHIFT16(g_vars.objects_tbl[1].x_pos, 4) - g_vars.tilemap.x;
-          if g_vars.objects_tbl[1].spr_num and $8000 = 0 then
+          dx := RSHIFT16(g_vars.objects_tbl[PLAYER_OFFSET].x_pos, 4) - g_vars.tilemap.x;
+          if g_vars.objects_tbl[PLAYER_OFFSET].spr_num and $8000 = 0 then
           begin
             if dx > 2 then
               level_adjust_hscroll_right;
@@ -2726,7 +2726,7 @@ begin
           else if dx < 17 then
             level_adjust_hscroll_left;
         end;
-        g_vars.objects_tbl[1].data.p.current_anim_num := 0;
+        g_vars.objects_tbl[PLAYER_OFFSET].data.p.current_anim_num := 0;
         Exit;
       end;
       (* show idle animation *)
@@ -2741,7 +2741,7 @@ begin
         begin
           anim := level_update_player_anim1_num(17, 34);
           level_update_object_anim(anim);
-          g_vars.objects_tbl[1].data.p.current_anim_num := 0;
+          g_vars.objects_tbl[PLAYER_OFFSET].data.p.current_anim_num := 0;
           Exit;
         end;
         Inc(offset);
@@ -2749,12 +2749,12 @@ begin
     end;
   end;
   p := object_anim_tbl[al];
-  g_vars.objects_tbl[1].data.p.anim := p;
-  g_vars.objects_tbl[1].spr_num := READ_LE_UINT16(@p[0]);
-  if g_vars.objects_tbl[1].data.p.hdir < 0 then
-    g_vars.objects_tbl[1].spr_num := g_vars.objects_tbl[1].spr_num or $8000;
-  g_vars.objects_tbl[1].data.p.special_anim_num := 0;
-  g_vars.objects_tbl[1].data.p.current_anim_num := 0;
+  g_vars.objects_tbl[PLAYER_OFFSET].data.p.anim := p;
+  g_vars.objects_tbl[PLAYER_OFFSET].spr_num := READ_LE_UINT16(@p[0]);
+  if g_vars.objects_tbl[PLAYER_OFFSET].data.p.hdir < 0 then
+    g_vars.objects_tbl[PLAYER_OFFSET].spr_num := g_vars.objects_tbl[PLAYER_OFFSET].spr_num or $8000;
+  g_vars.objects_tbl[PLAYER_OFFSET].data.p.special_anim_num := 0;
+  g_vars.objects_tbl[PLAYER_OFFSET].data.p.current_anim_num := 0;
 end;
 
 procedure level_update_player_anim_1(const al: uint8_t);
@@ -2764,11 +2764,11 @@ var
 begin
   if g_vars.player_anim_0x40_flag <> 0 then
   begin
-    level_update_player_anim_3_6_7(g_vars.objects_tbl[1].data.p.current_anim_num);
+    level_update_player_anim_3_6_7(g_vars.objects_tbl[PLAYER_OFFSET].data.p.current_anim_num);
     Exit;
   end;
 
-  x_vel := g_vars.objects_tbl[1].x_velocity;
+  x_vel := g_vars.objects_tbl[PLAYER_OFFSET].x_velocity;
   if x_vel < 0 then
     x_vel := -x_vel;
   if (x_vel >= 64) and g_vars.player_flying_flag then
@@ -2804,11 +2804,11 @@ begin
     ax := y_tbl[value];
     if g_vars.player_flying_flag then
       ax := RSHIFT16(ax, 1);
-    g_vars.objects_tbl[1].data.p.y_velocity := g_vars.objects_tbl[1].data.p.y_velocity + ax;
+    g_vars.objects_tbl[PLAYER_OFFSET].data.p.y_velocity := g_vars.objects_tbl[PLAYER_OFFSET].data.p.y_velocity + ax;
   end
   else
     level_update_player_y_velocity(192);
-  if g_vars.objects_tbl[1].x_velocity >= 48 then
+  if g_vars.objects_tbl[PLAYER_OFFSET].x_velocity >= 48 then
     level_update_player_x_velocity
   else
     level_update_player_hdir_x_velocity(48);
@@ -2821,7 +2821,7 @@ end;
 procedure level_update_player_anim_2(const al: uint8_t);
 begin
   if g_vars.player_anim_0x40_flag <> 0 then
-    level_update_player_anim_3_6_7(g_vars.objects_tbl[1].data.p.current_anim_num)
+    level_update_player_anim_3_6_7(g_vars.objects_tbl[PLAYER_OFFSET].data.p.current_anim_num)
   else if g_vars.player_nojump_counter <> 0 then
     level_update_player_anim_0(al)
   else
@@ -2841,13 +2841,13 @@ var
 begin
   if g_vars.player_anim_0x40_flag <> 0 then
   begin
-    level_update_player_anim_3_6_7(g_vars.objects_tbl[1].data.p.current_anim_num);
+    level_update_player_anim_3_6_7(g_vars.objects_tbl[PLAYER_OFFSET].data.p.current_anim_num);
     Exit;
   end;
   g_vars.player_moving_counter := 0;
   g_vars.player_action_counter := 4;
   level_update_player_club_power;
-  x_vel := g_vars.objects_tbl[1].x_velocity;
+  x_vel := g_vars.objects_tbl[PLAYER_OFFSET].x_velocity;
   if x_vel < 0 then
     x_vel := -x_vel;
   if x_vel > 32 then
@@ -2866,7 +2866,7 @@ var
 begin
   if g_vars.player_anim_0x40_flag <> 0 then
   begin
-    level_update_player_anim_3_6_7(g_vars.objects_tbl[1].data.p.current_anim_num);
+    level_update_player_anim_3_6_7(g_vars.objects_tbl[PLAYER_OFFSET].data.p.current_anim_num);
     Exit;
   end;
   g_vars.player_runup_counter := 0;
@@ -2896,7 +2896,7 @@ begin
   begin
     g_vars.player_gravity_flag := 1;
     g_vars.player_flying_counter := 24;
-    g_vars.objects_tbl[1].y_pos := g_vars.objects_tbl[1].y_pos - 3;
+    g_vars.objects_tbl[PLAYER_OFFSET].y_pos := g_vars.objects_tbl[PLAYER_OFFSET].y_pos - 3;
     g_vars.player_runup_counter := 0;
     level_update_screen_x_velocity;
     level_update_screen_x_velocity; // SOS (level_update_player_x_velocity?)
@@ -2911,26 +2911,26 @@ var
   player_xpos_diff, player_ypos_diff: Integer;
   lpos: Integer;
 begin
-  y_pos := RSHIFT16(g_vars.objects_tbl[1].y_pos, 4) - 1;
-  spr_num := g_vars.objects_tbl[1].spr_num and $1FFF;
+  y_pos := RSHIFT16(g_vars.objects_tbl[PLAYER_OFFSET].y_pos, 4) - 1;
+  spr_num := g_vars.objects_tbl[PLAYER_OFFSET].spr_num and $1FFF;
   spr_h := spr_size_tbl[spr_num * 2 + 1];
   dx := 9;
-  if g_vars.objects_tbl[1].x_velocity < 0 then
+  if g_vars.objects_tbl[PLAYER_OFFSET].x_velocity < 0 then
     dx := -9
-  else if g_vars.objects_tbl[1].x_velocity = 0 then
+  else if g_vars.objects_tbl[PLAYER_OFFSET].x_velocity = 0 then
     dx := 0;
-  x_pos := RSHIFT16(g_vars.objects_tbl[1].x_pos, 4);
-  player_ypos_diff := abs(RSHIFT16(g_vars.objects_tbl[1].y_pos, 4) - g_vars.tilemap.y);
+  x_pos := RSHIFT16(g_vars.objects_tbl[PLAYER_OFFSET].x_pos, 4);
+  player_ypos_diff := abs(RSHIFT16(g_vars.objects_tbl[PLAYER_OFFSET].y_pos, 4) - g_vars.tilemap.y);
   if player_ypos_diff > TILEMAP_SCREEN_H div 16 then
     level_update_tile_type_2(0)
   else
   begin
-    player_xpos_diff := abs(RSHIFT16(g_vars.objects_tbl[1].x_pos, 4) - g_vars.tilemap.x);
+    player_xpos_diff := abs(RSHIFT16(g_vars.objects_tbl[PLAYER_OFFSET].x_pos, 4) - g_vars.tilemap.x);
     if player_xpos_diff > TILEMAP_SCREEN_W div 16 then
       level_update_tile_type_2(0)
-    else if (g_res.level.scrolling_mask and 4 <> 0) and (g_vars.objects_tbl[1].y_pos < g_vars.tilemap.y shl 4) then
+    else if (g_res.level.scrolling_mask and 4 <> 0) and (g_vars.objects_tbl[PLAYER_OFFSET].y_pos < g_vars.tilemap.y shl 4) then
       level_update_tile_type_2(0)
-    else if (g_vars.objects_tbl[1].y_pos >= 0) and (g_vars.objects_tbl[1].y_pos > (g_vars.tilemap.h + 1) shl 4) then
+    else if (g_vars.objects_tbl[PLAYER_OFFSET].y_pos >= 0) and (g_vars.objects_tbl[PLAYER_OFFSET].y_pos > (g_vars.tilemap.h + 1) shl 4) then
       level_update_tile_type_2(0);
   end;
   g_vars.player_tile_flags := 0;
@@ -2945,17 +2945,17 @@ begin
     else
     begin
       level_update_player_jump;
-      if g_vars.objects_tbl[1].data.p.y_velocity > 0 then
+      if g_vars.objects_tbl[PLAYER_OFFSET].data.p.y_velocity > 0 then
         Inc(g_vars.player_jumping_counter);
     end;
   end
   else
     g_vars.player_jumping_counter := 0;
 
-  if g_vars.objects_tbl[1].y_pos <= 0 then
+  if g_vars.objects_tbl[PLAYER_OFFSET].y_pos <= 0 then
     Exit;
 
-  lpos := (y_pos shl 8) or RSHIFT16(dx + g_vars.objects_tbl[1].x_pos, 4);
+  lpos := (y_pos shl 8) or RSHIFT16(dx + g_vars.objects_tbl[PLAYER_OFFSET].x_pos, 4);
   level_update_tile1(lpos);
   while True do
   begin
@@ -2990,7 +2990,7 @@ begin
 
   if g_vars.player_gravity_flag <> 0 then
   begin
-    x_vel := g_vars.objects_tbl[1].x_velocity;
+    x_vel := g_vars.objects_tbl[PLAYER_OFFSET].x_velocity;
     if x_vel < 0 then
       x_vel := -x_vel;
     num := 48;
@@ -3002,7 +3002,7 @@ begin
     end;
     if g_vars.player_flying_anim_index < 3 then
       num := 51 - g_vars.player_flying_anim_index;
-    g_vars.objects_tbl[1].spr_num := (g_vars.objects_tbl[1].spr_num and $8000) or num;
+    g_vars.objects_tbl[PLAYER_OFFSET].spr_num := (g_vars.objects_tbl[PLAYER_OFFSET].spr_num and $8000) or num;
   end;
   p := @player_flying_anim_data[14];
   if (g_vars.player_input.key_up or g_vars.player_input.key_down = 0) and (g_vars.player_flying_anim_index <> 3) then
@@ -3012,7 +3012,7 @@ begin
     else
       Dec(g_vars.player_flying_anim_index);
   end;
-  player_spr_num := g_vars.objects_tbl[1].spr_num;
+  player_spr_num := g_vars.objects_tbl[PLAYER_OFFSET].spr_num;
   while _get_num <> 0 do
   begin
     if num <> player_spr_num and $1FFF then
@@ -3031,9 +3031,9 @@ begin
     end;
     if (g_vars.player_runup_counter > 24) and (spr_num and $1FFF < 121) then
       Inc(spr_num);
-    g_vars.objects_tbl[0].spr_num := spr_num;
-    g_vars.objects_tbl[0].x_pos := g_vars.objects_tbl[1].x_pos + x_delta;
-    g_vars.objects_tbl[0].y_pos := g_vars.objects_tbl[1].y_pos + int8_t(p[5]);
+    g_vars.objects_tbl[CLUB_OFFSET].spr_num := spr_num;
+    g_vars.objects_tbl[CLUB_OFFSET].x_pos := g_vars.objects_tbl[PLAYER_OFFSET].x_pos + x_delta;
+    g_vars.objects_tbl[CLUB_OFFSET].y_pos := g_vars.objects_tbl[PLAYER_OFFSET].y_pos + int8_t(p[5]);
     Exit;
   end;
 end;
@@ -3048,11 +3048,11 @@ var
   var
     x_pos, end_x: int16_t;
   begin
-    x_pos := RSHIFT16(g_vars.objects_tbl[1].x_velocity, 4) + g_vars.objects_tbl[1].x_pos;
+    x_pos := RSHIFT16(g_vars.objects_tbl[PLAYER_OFFSET].x_velocity, 4) + g_vars.objects_tbl[PLAYER_OFFSET].x_pos;
     end_x := (g_res.level.tilemap_w + 20) shl 4;
     if (end_x > x_pos) and (x_pos >= 8) and (x_pos < 511 * 8) then
-      g_vars.objects_tbl[1].x_pos := x_pos;
-    g_vars.objects_tbl[1].y_pos := g_vars.objects_tbl[1].y_pos + RSHIFT16(g_vars.objects_tbl[1].data.p.y_velocity, 4);
+      g_vars.objects_tbl[PLAYER_OFFSET].x_pos := x_pos;
+    g_vars.objects_tbl[PLAYER_OFFSET].y_pos := g_vars.objects_tbl[PLAYER_OFFSET].y_pos + RSHIFT16(g_vars.objects_tbl[PLAYER_OFFSET].data.p.y_velocity, 4);
 
     level_update_player_decor;
     level_update_player_flying;
@@ -3080,7 +3080,7 @@ var
   end;
 
 begin
-  g_vars.objects_tbl[0].spr_num := $FFFF;
+  g_vars.objects_tbl[CLUB_OFFSET].spr_num := $FFFF;
   input_check_ctrl_alt_w;
   if _demo_inputs then
   begin
@@ -3114,18 +3114,18 @@ begin
   if g_vars.player_input.key_right <> 0 then
   begin
     if g_vars.player_input.key_left = 0 then
-      if g_vars.objects_tbl[1].data.p.hdir <> 1 then
+      if g_vars.objects_tbl[PLAYER_OFFSET].data.p.hdir <> 1 then
       begin
-        g_vars.objects_tbl[1].data.p.hdir := 1;
+        g_vars.objects_tbl[PLAYER_OFFSET].data.p.hdir := 1;
         g_vars.player_update_counter := 0;
       end;
   end
   else
   begin
     if g_vars.player_input.key_left <> 0 then
-      if g_vars.objects_tbl[1].data.p.hdir <> -1 then
+      if g_vars.objects_tbl[PLAYER_OFFSET].data.p.hdir <> -1 then
       begin
-        g_vars.objects_tbl[1].data.p.hdir := -1;
+        g_vars.objects_tbl[PLAYER_OFFSET].data.p.hdir := -1;
         g_vars.player_update_counter := 0;
       end;
   end;
@@ -3147,15 +3147,15 @@ begin
     mask := mask or (g_vars.player_input.key_space and 1);
   end;
   
-  dl := g_vars.objects_tbl[1].hit_counter;
-  g_vars.objects_tbl[0].hit_counter := dl;
+  dl := g_vars.objects_tbl[PLAYER_OFFSET].hit_counter;
+  g_vars.objects_tbl[CLUB_OFFSET].hit_counter := dl;
   al := player_anim_lut[mask];
   if dl >= 22 then
     al := 8;
-  if g_vars.objects_tbl[1].data.p.current_anim_num <> al then
+  if g_vars.objects_tbl[PLAYER_OFFSET].data.p.current_anim_num <> al then
   begin
     g_vars.player_update_counter := 0;
-    g_vars.objects_tbl[1].data.p.special_anim_num := 0;
+    g_vars.objects_tbl[PLAYER_OFFSET].data.p.special_anim_num := 0;
   end;
   if g_vars.player_update_counter < USHRT_MAX then
     Inc(g_vars.player_update_counter);
@@ -3169,7 +3169,7 @@ begin
       begin
         if g_vars.player_flying_anim_index = 6 then
         begin
-          if g_vars.objects_tbl[1].data.p.y_velocity > 16 then
+          if g_vars.objects_tbl[PLAYER_OFFSET].data.p.y_velocity > 16 then
             g_vars.player_gravity_flag := g_vars.player_gravity_flag or 2;
         end
         else
@@ -3178,7 +3178,7 @@ begin
         begin
           Dec(g_vars.player_flying_counter);
           if g_vars.player_flying_anim_index >= 4 then
-            g_vars.objects_tbl[1].data.p.y_velocity := -64;
+            g_vars.objects_tbl[PLAYER_OFFSET].data.p.y_velocity := -64;
           _update_pos;
           Exit;
         end;
@@ -3198,7 +3198,7 @@ begin
         g_vars.player_gravity_flag := g_vars.player_gravity_flag or 2;
         if g_vars.player_flying_anim_index <= 1 then
         begin
-          x := g_vars.objects_tbl[1].x_velocity div 16;
+          x := g_vars.objects_tbl[PLAYER_OFFSET].x_velocity div 16;
           if x < 0 then
             x := -x;
           if g_vars.player_flying_counter < x * 5 then
@@ -3211,7 +3211,7 @@ begin
     end
     else
     begin
-      if g_vars.objects_tbl[1].data.p.y_velocity > 160 then
+      if g_vars.objects_tbl[PLAYER_OFFSET].data.p.y_velocity > 160 then
         g_vars.player_gravity_flag := 1;
     end;
   end;
@@ -3238,8 +3238,8 @@ procedure level_add_object23_bones;
 var
   count: Integer;
 begin
-  g_vars.current_bonus.x_pos := g_vars.objects_tbl[1].x_pos;
-  g_vars.current_bonus.y_pos := g_vars.objects_tbl[1].y_pos - 48;
+  g_vars.current_bonus.x_pos := g_vars.objects_tbl[PLAYER_OFFSET].x_pos;
+  g_vars.current_bonus.y_pos := g_vars.objects_tbl[PLAYER_OFFSET].y_pos - 48;
   count := g_vars.player_energy * 6 + g_vars.bonus_energy_counter;
   if count <> 0 then
   begin
@@ -3277,13 +3277,13 @@ var
   idx, x: Integer;
   energy: uint8_t;
 begin
-  obj_player := @g_vars.objects_tbl[1];
+  obj_player := @g_vars.objects_tbl[PLAYER_OFFSET];
   (* monsters *)
-  if g_vars.objects_tbl[1].hit_counter = 0 then
+  if g_vars.objects_tbl[PLAYER_OFFSET].hit_counter = 0 then
   begin
     for i := 0 to MONSTERS_COUNT - 1 do
     begin
-      obj := @g_vars.objects_tbl[11 + i];
+      obj := @g_vars.objects_tbl[MONSTERS_OFFSET + i];
       if (obj.spr_num = $FFFF) or (obj.spr_num and $2000 = 0) then
         Continue;
 
@@ -3302,18 +3302,18 @@ begin
 
       if g_vars.player_hit_monster_counter <> 0 then
       begin
-        level_monster_die(obj, m, @g_vars.objects_tbl[1]);
+        level_monster_die(obj, m, @g_vars.objects_tbl[PLAYER_OFFSET]);
         Continue;
       end;
 
-      if (g_vars.player_jump_monster_flag = 0) or (g_vars.objects_tbl[1].data.p.y_velocity < 0) then
+      if (g_vars.player_jump_monster_flag = 0) or (g_vars.objects_tbl[PLAYER_OFFSET].data.p.y_velocity < 0) then
       begin
         play_sound(9);
         m.flags := m.flags and not 1;
-        g_vars.objects_tbl[1].hit_counter := 44;
+        g_vars.objects_tbl[PLAYER_OFFSET].hit_counter := 44;
         g_vars.player_anim_0x40_flag := 0;
-        g_vars.objects_tbl[1].data.p.y_velocity := -128;
-        g_vars.objects_tbl[1].x_velocity := -(g_vars.objects_tbl[1].x_velocity shl 2);
+        g_vars.objects_tbl[PLAYER_OFFSET].data.p.y_velocity := -128;
+        g_vars.objects_tbl[PLAYER_OFFSET].x_velocity := -(g_vars.objects_tbl[PLAYER_OFFSET].x_velocity shl 2);
         g_vars.player_gravity_flag := 0;
         if g_vars.player_flying_flag then
           g_vars.player_flying_flag := False
@@ -3344,22 +3344,22 @@ begin
         if g_options.jump_button then
         begin
           if g_vars.player_input.key_jump <> 0 then
-            g_vars.objects_tbl[1].data.p.y_velocity := -224;
+            g_vars.objects_tbl[PLAYER_OFFSET].data.p.y_velocity := -224;
         end
         else
         begin
           if g_vars.player_input.key_up <> 0 then
-            g_vars.objects_tbl[1].data.p.y_velocity := -64;
+            g_vars.objects_tbl[PLAYER_OFFSET].data.p.y_velocity := -64;
         end;
 
         g_vars.player_jumping_counter := 0;
-        g_vars.objects_tbl[1].y_pos := g_vars.objects_tbl[1].y_pos - g_vars.monster.collide_y_dist;
+        g_vars.objects_tbl[PLAYER_OFFSET].y_pos := g_vars.objects_tbl[PLAYER_OFFSET].y_pos - g_vars.monster.collide_y_dist;
       end
-      else if g_vars.objects_tbl[1].data.p.y_velocity <= 32 then
+      else if g_vars.objects_tbl[PLAYER_OFFSET].data.p.y_velocity <= 32 then
       begin
-        g_vars.objects_tbl[1].data.p.y_velocity := -96;
+        g_vars.objects_tbl[PLAYER_OFFSET].data.p.y_velocity := -96;
         g_vars.player_jumping_counter := 0;
-        g_vars.objects_tbl[1].y_pos := g_vars.objects_tbl[1].y_pos - g_vars.monster.collide_y_dist;
+        g_vars.objects_tbl[PLAYER_OFFSET].y_pos := g_vars.objects_tbl[PLAYER_OFFSET].y_pos - g_vars.monster.collide_y_dist;
       end
       else
       begin
@@ -3372,19 +3372,19 @@ begin
           level_monster_update_anim(obj);
           m.flags := m.flags and not 8;
           obj.data.m.y_velocity := -200;
-          delta := g_vars.objects_tbl[1].data.p.y_velocity;
+          delta := g_vars.objects_tbl[PLAYER_OFFSET].data.p.y_velocity;
           if delta < 0 then
             delta := -delta;
-          if obj.x_pos <= g_vars.objects_tbl[1].x_pos then
+          if obj.x_pos <= g_vars.objects_tbl[PLAYER_OFFSET].x_pos then
             delta := -delta;
           obj.data.m.x_velocity := delta * 3;
         end
         else
         begin
           Inc(obj.data.m.hit_jump_counter);
-          g_vars.objects_tbl[1].data.p.y_velocity := -96;
+          g_vars.objects_tbl[PLAYER_OFFSET].data.p.y_velocity := -96;
           g_vars.player_jumping_counter := 0;
-          g_vars.objects_tbl[1].y_pos := g_vars.objects_tbl[1].y_pos - g_vars.monster.collide_y_dist;
+          g_vars.objects_tbl[PLAYER_OFFSET].y_pos := g_vars.objects_tbl[PLAYER_OFFSET].y_pos - g_vars.monster.collide_y_dist;
         end;
       end;
       Exit;
@@ -3393,7 +3393,7 @@ begin
   (* bonuses *)
   for i := 0 to 51 {52 - 1} do
   begin
-    obj := @g_vars.objects_tbl[23 + i];
+    obj := @g_vars.objects_tbl[BONUSES_OFFSET + i];
     if (obj.spr_num = $FFFF) or (obj.spr_num and $2000 = 0) then
       Continue;
 
@@ -3426,8 +3426,8 @@ begin
     end
     else if num = 228 then  (* checkpoint *)
     begin
-      g_vars.tilemap_start_x_pos := g_vars.objects_tbl[1].x_pos;
-      g_vars.tilemap_start_y_pos := g_vars.objects_tbl[1].y_pos;
+      g_vars.tilemap_start_x_pos := g_vars.objects_tbl[PLAYER_OFFSET].x_pos;
+      g_vars.tilemap_start_y_pos := g_vars.objects_tbl[PLAYER_OFFSET].y_pos;
       for j := 0 to MAX_LEVEL_ITEMS - 1 do
       begin
         item := @g_res.level.items_tbl[j];
@@ -3445,7 +3445,7 @@ begin
     begin
       Inc(g_vars.player_lifes);
       play_sound(4);
-      level_add_object75_score(@g_vars.objects_tbl[1], 227);
+      level_add_object75_score(@g_vars.objects_tbl[PLAYER_OFFSET], 227);
       level_clear_item(obj);
     end
     else if num = 13 then
@@ -3543,7 +3543,7 @@ begin
       if not g_vars.player_flying_flag then
       begin
         g_vars.player_flying_flag := True;
-        g_vars.objects_tbl[1].data.p.current_anim_num := $FF;
+        g_vars.objects_tbl[PLAYER_OFFSET].data.p.current_anim_num := $FF;
         level_clear_item(obj);
       end;
     end
@@ -3551,7 +3551,7 @@ begin
     begin
       play_sound(8);
       if num = 145 then (* tap *)
-        for j := 0 to 19 {20 - 1} do
+        for j := 0 to MAX_FLY - 1 do
           g_vars.fly_tbl[j].x_pos := _undefined;
       idx := num - 57;
       Inc(g_vars.level_items_count_tbl[idx]);
@@ -3561,9 +3561,9 @@ begin
     else if (num = 167) or (num = 168) then
     begin
       play_sound(1);
-      g_vars.objects_tbl[1].hit_counter := 44;
-      g_vars.objects_tbl[1].data.p.special_anim_num := 0;
-      g_vars.objects_tbl[1].data.p.current_anim_num := 8;
+      g_vars.objects_tbl[PLAYER_OFFSET].hit_counter := 44;
+      g_vars.objects_tbl[PLAYER_OFFSET].data.p.special_anim_num := 0;
+      g_vars.objects_tbl[PLAYER_OFFSET].data.p.current_anim_num := 8;
       level_add_object23_bones;
       g_vars.shake_screen_counter := 7;
       level_clear_item(obj);
@@ -3583,7 +3583,7 @@ begin
       play_sound(0);
       for j := 0 to MONSTERS_COUNT - 1 do
       begin
-        obj := @g_vars.objects_tbl[11 + j];
+        obj := @g_vars.objects_tbl[MONSTERS_OFFSET + j];
         if obj.spr_num = $FFFF then
           Continue;
 
@@ -3605,7 +3605,7 @@ begin
       play_sound(0);
       for j := 0 to MONSTERS_COUNT - 1 do
       begin
-        obj := @g_vars.objects_tbl[11 + j];
+        obj := @g_vars.objects_tbl[MONSTERS_OFFSET + j];
         if obj.spr_num = $FFFF then
           Continue;
 
@@ -3657,9 +3657,9 @@ begin
       else
       begin
         play_sound(1);
-        g_vars.objects_tbl[1].hit_counter := 44;
-        g_vars.objects_tbl[1].data.p.special_anim_num := 0;
-        g_vars.objects_tbl[1].data.p.current_anim_num := 8;
+        g_vars.objects_tbl[PLAYER_OFFSET].hit_counter := 44;
+        g_vars.objects_tbl[PLAYER_OFFSET].data.p.special_anim_num := 0;
+        g_vars.objects_tbl[PLAYER_OFFSET].data.p.current_anim_num := 8;
         Dec(g_vars.player_energy);
         energy := g_vars.player_energy;
         g_vars.player_energy := 1;
@@ -3677,8 +3677,8 @@ var
   level_item: level_item_p;
   x, y, dy_pos: int16_t;
 begin
-  obj := @g_vars.objects_tbl[55];
-  count := 20;
+  obj := @g_vars.objects_tbl[ITEMS_OFFSET];
+  count := ITEMS_COUNT;
   for i := 0 to MAX_LEVEL_ITEMS - 1 do
   begin
     level_item := @g_res.level.items_tbl[i];
@@ -3742,15 +3742,15 @@ begin
     gate := @g_res.level.gates_tbl[i];
     if (gate.enter_pos = lpos) and (g_vars.player_input.key_down <> 0) then
     begin
-      g_vars.objects_tbl[1].x_velocity := 0;
-      g_vars.objects_tbl[1].data.p.y_velocity := 0;
+      g_vars.objects_tbl[PLAYER_OFFSET].x_velocity := 0;
+      g_vars.objects_tbl[PLAYER_OFFSET].data.p.y_velocity := 0;
       video_transition_close;
       g_vars.tilemap.scroll_dy := 0;
       tmp := g_res.level.tilemap_w;
       g_res.level.tilemap_w := 256 - 20;
       dst_pos := gate.dst_pos;
-      g_vars.objects_tbl[1].x_pos := (dst_pos and 255) shl 4;
-      g_vars.objects_tbl[1].y_pos := (dst_pos shr 8) shl 4;
+      g_vars.objects_tbl[PLAYER_OFFSET].x_pos := (dst_pos and 255) shl 4;
+      g_vars.objects_tbl[PLAYER_OFFSET].y_pos := (dst_pos shr 8) shl 4;
       tilemap_y := gate.tilemap_pos shr 8;
       while g_vars.tilemap.y <> tilemap_y do
       begin
@@ -3782,7 +3782,7 @@ begin
         g_vars.boss_level5.unk6 := 0;
         g_vars.boss_level5.tick_counter := 110;
         g_vars.boss_level5.idle_counter := 8;
-        memset(@g_vars.objects_tbl[91], $FF, SizeOf(object_t) * 6);
+        memset(@g_vars.objects_tbl[DECOR_OFFSET], $FF, SizeOf(object_t) * (DECOR_COUNT - 1));
       end;
       level_update_objects_decors;
       level_update_objects_items;
@@ -3929,8 +3929,8 @@ begin
           g_vars.level_bonuses_count_tbl[i] := 0;
 
       level_reset;
-      g_vars.objects_tbl[1].x_pos := g_vars.tilemap_start_x_pos;
-      g_vars.objects_tbl[1].y_pos := g_vars.tilemap_start_y_pos;
+      g_vars.objects_tbl[PLAYER_OFFSET].x_pos := g_vars.tilemap_start_x_pos;
+      g_vars.objects_tbl[PLAYER_OFFSET].y_pos := g_vars.tilemap_start_y_pos;
       level_init_tilemap;
 
       for i := 0 to MAX_LEVEL_ITEMS - 1 do
@@ -3970,7 +3970,7 @@ begin
   play_music(17);
   if not g_res.dos_demo then
     do_gameover_screen;
-  g_vars.objects_tbl[1].spr_num := 13;
+  g_vars.objects_tbl[PLAYER_OFFSET].spr_num := 13;
   g_vars.level_num := 0;
   g_vars.score := 0;
   g_vars.score_extra_life := 0;
@@ -4069,7 +4069,7 @@ begin
   begin
     g_vars.score_extra_life := g_vars.score_extra_life + count;
     g_vars.player_lifes := g_vars.player_lifes + count;
-    level_add_object75_score(@g_vars.objects_tbl[1], 227);
+    level_add_object75_score(@g_vars.objects_tbl[PLAYER_OFFSET], 227);
   end;
   level_draw_panel;
 end;
@@ -4198,7 +4198,7 @@ var
   rx, ry: int16_t;
   x_pos, y_pos: int16_t;
 begin
-  for i := 0 to 19 {20 - 1} do
+  for i := 0 to MAX_ORB - 1 do
   begin
     p := @g_vars.orb_tbl[i];
     if p.x_pos = $FFFF then
@@ -4227,7 +4227,7 @@ var
   i, x_vel, y_vel: Integer;
   x_pos, y_pos: Integer;
 begin
-  for i := 0 to 19 {20 - 1} do
+  for i := 0 to MAX_FLY - 1 do
   begin
     p := @g_vars.fly_tbl[i];
     if p.x_pos = _undefined then
@@ -4238,14 +4238,14 @@ begin
       p.unk6 := (random_get_number2 and 7) + 3;
 
     x_vel := random_get_number and 15;
-    if g_vars.objects_tbl[1].x_pos < RSHIFT16(p.x_pos, 3) then
+    if g_vars.objects_tbl[PLAYER_OFFSET].x_pos < RSHIFT16(p.x_pos, 3) then
       x_vel := -x_vel;
 
     if p.unk7 and 7 <> 0 then
       x_vel := -x_vel;
 
     y_vel := random_get_number and 15;
-    if g_vars.objects_tbl[1].y_pos < RSHIFT16(p.y_pos, 3) then
+    if g_vars.objects_tbl[PLAYER_OFFSET].y_pos < RSHIFT16(p.y_pos, 3) then
       y_vel := -y_vel;
 
     if p.unk7 and 7 <> 0 then
@@ -4339,8 +4339,8 @@ procedure level_update_player_bonuses;
 begin
   if g_vars.player_bonus_letters_mask = $1F then (* found the 5 bonuses *)
   begin
-    g_vars.current_bonus.x_pos := g_vars.objects_tbl[1].x_pos;
-    g_vars.current_bonus.y_pos := g_vars.objects_tbl[1].y_pos - 112;
+    g_vars.current_bonus.x_pos := g_vars.objects_tbl[PLAYER_OFFSET].x_pos;
+    g_vars.current_bonus.y_pos := g_vars.objects_tbl[PLAYER_OFFSET].y_pos - 112;
     g_vars.current_bonus.spr_num := 110;
     level_add_object23_bonus(0, 0, 1);
     g_vars.player_bonus_letters_mask := 0;
@@ -4364,8 +4364,8 @@ begin
     g_vars.shake_screen_voffset := 0
   else
   begin
-    if (g_vars.objects_tbl[1].data.p.current_anim_num <> 5) and (g_vars.objects_tbl[1].data.p.current_anim_num <> 32) then
-      g_vars.objects_tbl[1].y_pos := g_vars.objects_tbl[1].y_pos - 12;
+    if (g_vars.objects_tbl[PLAYER_OFFSET].data.p.current_anim_num <> 5) and (g_vars.objects_tbl[PLAYER_OFFSET].data.p.current_anim_num <> 32) then
+      g_vars.objects_tbl[PLAYER_OFFSET].y_pos := g_vars.objects_tbl[PLAYER_OFFSET].y_pos - 12;
     Inc(g_vars.shake_screen_counter);
     g_vars.shake_screen_voffset := g_vars.shake_screen_counter;
   end;
@@ -4378,16 +4378,16 @@ var
   y_velocity: int16_t;
 begin
   play_sound(7);
-  g_vars.objects_tbl[1].hit_counter := 0;
-  g_vars.objects_tbl[1].spr_num := 33;
-  g_vars.objects_tbl[1].data.p.y_velocity := 15;
-  if g_vars.objects_tbl[1].x_pos < (g_vars.tilemap.x + 10) shl 4 then
-    g_vars.objects_tbl[1].x_velocity := 5
+  g_vars.objects_tbl[PLAYER_OFFSET].hit_counter := 0;
+  g_vars.objects_tbl[PLAYER_OFFSET].spr_num := 33;
+  g_vars.objects_tbl[PLAYER_OFFSET].data.p.y_velocity := 15;
+  if g_vars.objects_tbl[PLAYER_OFFSET].x_pos < (g_vars.tilemap.x + 10) shl 4 then
+    g_vars.objects_tbl[PLAYER_OFFSET].x_velocity := 5
   else
-    g_vars.objects_tbl[1].x_velocity := -5;  
+    g_vars.objects_tbl[PLAYER_OFFSET].x_velocity := -5;  
   for i := 0 to 59 {60 - 1} do
   begin
-    g_vars.objects_tbl[0].spr_num := $FFFF;
+    g_vars.objects_tbl[CLUB_OFFSET].spr_num := $FFFF;
     level_update_objects_hit_animation;
     level_update_objects_monsters;
     level_update_objects_club_projectiles;
@@ -4401,10 +4401,10 @@ begin
     level_draw_flies;
     level_draw_snow;
     level_sync;
-    g_vars.objects_tbl[1].x_pos := g_vars.objects_tbl[1].x_pos + g_vars.objects_tbl[1].x_velocity;
-    y_velocity := MaxI(g_vars.objects_tbl[1].data.p.y_velocity - 1, -16);
-    g_vars.objects_tbl[1].y_pos := g_vars.objects_tbl[1].y_pos - y_velocity;
-    g_vars.objects_tbl[1].data.p.y_velocity := y_velocity;
+    g_vars.objects_tbl[PLAYER_OFFSET].x_pos := g_vars.objects_tbl[PLAYER_OFFSET].x_pos + g_vars.objects_tbl[PLAYER_OFFSET].x_velocity;
+    y_velocity := MaxI(g_vars.objects_tbl[PLAYER_OFFSET].data.p.y_velocity - 1, -16);
+    g_vars.objects_tbl[PLAYER_OFFSET].y_pos := g_vars.objects_tbl[PLAYER_OFFSET].y_pos - y_velocity;
+    g_vars.objects_tbl[PLAYER_OFFSET].data.p.y_velocity := y_velocity;
   end;
   video_transition_close;
 end;
@@ -4461,11 +4461,11 @@ begin
   if g_vars.level_draw_counter and 3 <> 0 then
     Exit;
 
-  spr_num := (g_vars.objects_tbl[4].spr_num and $1FFF) + 1;
+  spr_num := (g_vars.objects_tbl[AXE_OFFSET + 2].spr_num and $1FFF) + 1;
   if spr_num >= 110 then
     spr_num := 104;
 
-  g_vars.objects_tbl[4].spr_num := spr_num;
+  g_vars.objects_tbl[AXE_OFFSET + 2].spr_num := spr_num;
 end;
 
 function level_completed_bonuses_animation_helper: Integer;
@@ -4477,15 +4477,15 @@ var
 begin
   Result := 0;
   repeat
-    level_update_object_anim(g_vars.objects_tbl[1].data.p.anim);
+    level_update_object_anim(g_vars.objects_tbl[PLAYER_OFFSET].data.p.anim);
     video_clear;
     level_completed_bonuses_animation_fixup_object4_spr_num;
     level_draw_objects;
     level_completed_bonuses_animation_draw_score;
     level_sync;
-    for i := 0 to 19 {20 - 1} do
+    for i := 0 to ITEMS_COUNT - 1 do
     begin
-      obj := @g_vars.objects_tbl[55 + i];
+      obj := @g_vars.objects_tbl[ITEMS_OFFSET + i];
       if obj.spr_num = $FFFF then
         Continue;
 
@@ -4529,46 +4529,46 @@ begin
     g_vars.light.palette_counter := 0;
   end;
   play_music(15);
-  g_vars.objects_tbl[1].y_pos := g_vars.objects_tbl[1].y_pos - g_vars.tilemap.y shl 4;
-  g_vars.objects_tbl[1].x_pos := g_vars.objects_tbl[1].x_pos - g_vars.tilemap.x shl 4;
+  g_vars.objects_tbl[PLAYER_OFFSET].y_pos := g_vars.objects_tbl[PLAYER_OFFSET].y_pos - g_vars.tilemap.y shl 4;
+  g_vars.objects_tbl[PLAYER_OFFSET].x_pos := g_vars.objects_tbl[PLAYER_OFFSET].x_pos - g_vars.tilemap.x shl 4;
   g_vars.tilemap.y := 0;
   g_vars.tilemap.x := 0;
-  g_vars.objects_tbl[1].data.p.hdir := 0;
-  g_vars.objects_tbl[1].x_velocity := 0;
+  g_vars.objects_tbl[PLAYER_OFFSET].data.p.hdir := 0;
+  g_vars.objects_tbl[PLAYER_OFFSET].x_velocity := 0;
   level_completed_bonuses_animation_draw_score;
   g_vars.player_flying_flag := False;
-  g_vars.objects_tbl[1].data.p.anim := object_anim_tbl[1];
+  g_vars.objects_tbl[PLAYER_OFFSET].data.p.anim := object_anim_tbl[1];
   while True do
   begin
-    level_update_object_anim(g_vars.objects_tbl[1].data.p.anim);
+    level_update_object_anim(g_vars.objects_tbl[PLAYER_OFFSET].data.p.anim);
 
     flag := False;
 
     x_pos := 60;
     x_offs := 2;
 
-    dx := g_vars.objects_tbl[1].x_pos - x_pos;
+    dx := g_vars.objects_tbl[PLAYER_OFFSET].x_pos - x_pos;
     if dx < 0 then
       x_offs := -x_offs;
     if dx >= 2 then
     begin
-      x_pos := g_vars.objects_tbl[1].x_pos - x_offs;
+      x_pos := g_vars.objects_tbl[PLAYER_OFFSET].x_pos - x_offs;
       flag := True;
     end;
-    g_vars.objects_tbl[1].x_pos := x_pos;
+    g_vars.objects_tbl[PLAYER_OFFSET].x_pos := x_pos;
 
     y_pos := 175;
     y_offs := 2;
 
-    dy := g_vars.objects_tbl[1].y_pos - y_pos;
+    dy := g_vars.objects_tbl[PLAYER_OFFSET].y_pos - y_pos;
     if dy < 0 then
       y_offs := -y_offs;
     if dy >= 2 then
     begin
-      y_pos := g_vars.objects_tbl[1].y_pos - y_offs;
+      y_pos := g_vars.objects_tbl[PLAYER_OFFSET].y_pos - y_offs;
       flag := True;
     end;
-    g_vars.objects_tbl[1].y_pos := y_pos;
+    g_vars.objects_tbl[PLAYER_OFFSET].y_pos := y_pos;
 
     video_clear;
     level_completed_bonuses_animation_draw_score;
@@ -4581,18 +4581,18 @@ begin
       Break;
   end;
   
-  g_vars.objects_tbl[2].x_pos := 360;
-  g_vars.objects_tbl[2].y_pos := 175;
-  g_vars.objects_tbl[2].spr_num := 100;
-  g_vars.objects_tbl[3].x_pos := 360;
-  g_vars.objects_tbl[3].y_pos := 148;
-  g_vars.objects_tbl[3].spr_num := 98;
-  g_vars.objects_tbl[4].x_pos := 360;
-  g_vars.objects_tbl[4].y_pos := 155;
-  g_vars.objects_tbl[4].spr_num := 104;
+  g_vars.objects_tbl[AXE_OFFSET].x_pos := 360;
+  g_vars.objects_tbl[AXE_OFFSET].y_pos := 175;
+  g_vars.objects_tbl[AXE_OFFSET].spr_num := 100;
+  g_vars.objects_tbl[AXE_OFFSET + 1].x_pos := 360;
+  g_vars.objects_tbl[AXE_OFFSET + 1].y_pos := 148;
+  g_vars.objects_tbl[AXE_OFFSET + 1].spr_num := 98;
+  g_vars.objects_tbl[AXE_OFFSET + 2].x_pos := 360;
+  g_vars.objects_tbl[AXE_OFFSET + 2].y_pos := 155;
+  g_vars.objects_tbl[AXE_OFFSET + 2].spr_num := 104;
 
   repeat;
-    level_update_object_anim(g_vars.objects_tbl[1].data.p.anim);
+    level_update_object_anim(g_vars.objects_tbl[PLAYER_OFFSET].data.p.anim);
     video_clear;
     level_completed_bonuses_animation_fixup_object4_spr_num;
     level_completed_bonuses_animation_draw_score;
@@ -4602,19 +4602,19 @@ begin
     if g_sys.player_input.quit then
       Exit;
 
-    g_vars.objects_tbl[2].x_pos := g_vars.objects_tbl[2].x_pos - 3;
-    g_vars.objects_tbl[3].x_pos := g_vars.objects_tbl[3].x_pos - 3;
-    g_vars.objects_tbl[4].x_pos := g_vars.objects_tbl[4].x_pos - 3;
-  until g_vars.objects_tbl[2].x_pos <= 155;
+    g_vars.objects_tbl[AXE_OFFSET].x_pos := g_vars.objects_tbl[AXE_OFFSET].x_pos - 3;
+    g_vars.objects_tbl[AXE_OFFSET + 1].x_pos := g_vars.objects_tbl[AXE_OFFSET + 1].x_pos - 3;
+    g_vars.objects_tbl[AXE_OFFSET + 2].x_pos := g_vars.objects_tbl[AXE_OFFSET + 2].x_pos - 3;
+  until g_vars.objects_tbl[AXE_OFFSET].x_pos <= 155;
 
   if g_vars.level_items_total_count <> 0 then
   begin
-    g_vars.objects_tbl[1].data.p.anim := object_anim_tbl[18];
-    g_vars.objects_tbl[1].x_velocity := 64;
-    g_vars.objects_tbl[1].x_friction := 2;
+    g_vars.objects_tbl[PLAYER_OFFSET].data.p.anim := object_anim_tbl[18];
+    g_vars.objects_tbl[PLAYER_OFFSET].x_velocity := 64;
+    g_vars.objects_tbl[PLAYER_OFFSET].x_friction := 2;
     while True do
     begin
-      level_update_object_anim(g_vars.objects_tbl[1].data.p.anim);
+      level_update_object_anim(g_vars.objects_tbl[PLAYER_OFFSET].data.p.anim);
       video_clear;
       level_completed_bonuses_animation_fixup_object4_spr_num;
       level_completed_bonuses_animation_draw_score;
@@ -4623,12 +4623,12 @@ begin
       if g_sys.player_input.quit then
         Exit;
       level_update_player_x_velocity;
-      x_velocity := RSHIFT16(g_vars.objects_tbl[1].x_velocity, 4);
-      g_vars.objects_tbl[1].x_pos := g_vars.objects_tbl[1].x_pos + x_velocity;
+      x_velocity := RSHIFT16(g_vars.objects_tbl[PLAYER_OFFSET].x_velocity, 4);
+      g_vars.objects_tbl[PLAYER_OFFSET].x_pos := g_vars.objects_tbl[PLAYER_OFFSET].x_pos + x_velocity;
       if x_velocity = 0 then
         Break;
     end;
-    g_vars.objects_tbl[1].data.p.anim := object_anim_tbl[17];
+    g_vars.objects_tbl[PLAYER_OFFSET].data.p.anim := object_anim_tbl[17];
     di := 0;
     bp := level_completed_bonuses_animation_helper;
     al := 0;
@@ -4638,9 +4638,9 @@ begin
         di := 0;
       if g_vars.level_items_count_tbl[di] <> 0 then
       begin
-        for i := 0 to 19 {20 - 1} do
+        for i := 0 to ITEMS_COUNT - 1 do
         begin
-          obj := @g_vars.objects_tbl[55 + i];
+          obj := @g_vars.objects_tbl[ITEMS_OFFSET + i];
           if obj.spr_num = $FFFF then
           begin
             obj.spr_num := 110 + di;
@@ -4669,10 +4669,10 @@ begin
     end;
   end;
 
-  g_vars.objects_tbl[1].data.p.anim := object_anim_tbl[1];
+  g_vars.objects_tbl[PLAYER_OFFSET].data.p.anim := object_anim_tbl[1];
 
   repeat
-    level_update_object_anim(g_vars.objects_tbl[1].data.p.anim);
+    level_update_object_anim(g_vars.objects_tbl[PLAYER_OFFSET].data.p.anim);
     video_clear;
     level_completed_bonuses_animation_fixup_object4_spr_num;
     level_completed_bonuses_animation_draw_score;
@@ -4681,14 +4681,14 @@ begin
     if g_sys.player_input.quit then
       Exit;
 
-    g_vars.objects_tbl[2].x_pos := g_vars.objects_tbl[2].x_pos - 2;
-    g_vars.objects_tbl[3].x_pos := g_vars.objects_tbl[3].x_pos - 2;
-    g_vars.objects_tbl[4].x_pos := g_vars.objects_tbl[4].x_pos - 2;
-    if g_vars.objects_tbl[4].x_pos < 0 then
-      g_vars.objects_tbl[1].x_pos := g_vars.objects_tbl[1].x_pos + 3
+    g_vars.objects_tbl[AXE_OFFSET].x_pos := g_vars.objects_tbl[AXE_OFFSET].x_pos - 2;
+    g_vars.objects_tbl[AXE_OFFSET + 1].x_pos := g_vars.objects_tbl[AXE_OFFSET + 1].x_pos - 2;
+    g_vars.objects_tbl[AXE_OFFSET + 2].x_pos := g_vars.objects_tbl[AXE_OFFSET + 2].x_pos - 2;
+    if g_vars.objects_tbl[AXE_OFFSET + 2].x_pos < 0 then
+      g_vars.objects_tbl[PLAYER_OFFSET].x_pos := g_vars.objects_tbl[PLAYER_OFFSET].x_pos + 3
     else
-      g_vars.objects_tbl[1].x_pos := g_vars.objects_tbl[1].x_pos + 2;
-  until g_vars.objects_tbl[2].x_pos <= -52;
+      g_vars.objects_tbl[PLAYER_OFFSET].x_pos := g_vars.objects_tbl[PLAYER_OFFSET].x_pos + 2;
+  until g_vars.objects_tbl[AXE_OFFSET].x_pos <= -52;
 
   video_set_sprite_pos_flags(0);
 end;
@@ -4721,7 +4721,7 @@ var
   counter: Integer;
   dx: Integer;
 begin
-  memset(@g_vars.objects_tbl[0], 0, SizeOf(object_t) * OBJECTS_COUNT);
+  memset(@g_vars.objects_tbl[CLUB_OFFSET], 0, SizeOf(object_t) * OBJECTS_COUNT);
   for i := 0 to OBJECTS_COUNT - 1 do
   begin
     obj := @g_vars.objects_tbl[i];
@@ -4733,56 +4733,56 @@ begin
   g_vars.tilemap.scroll_dx := 0;
   g_vars.tilemap.y := 0;
   g_vars.tilemap.scroll_dy := 0;
-  g_vars.objects_tbl[1].x_pos := 0;
-  g_vars.objects_tbl[1].y_pos := 169;
-  g_vars.objects_tbl[1].data.p.hdir := 0;
-  g_vars.objects_tbl[1].x_velocity := 0;
-  g_vars.objects_tbl[1].data.p.anim := @demo_anim_data[0];
-  g_vars.objects_tbl[2].x_pos := 48;
-  g_vars.objects_tbl[2].y_pos := 169;
-  g_vars.objects_tbl[2].data.m.x_velocity := 0;
-  g_vars.objects_tbl[2].data.m.y_velocity := 0;
-  g_vars.objects_tbl[2].data.m.anim := @monster_anim_tbl[$2EA];
+  g_vars.objects_tbl[PLAYER_OFFSET].x_pos := 0;
+  g_vars.objects_tbl[PLAYER_OFFSET].y_pos := 169;
+  g_vars.objects_tbl[PLAYER_OFFSET].data.p.hdir := 0;
+  g_vars.objects_tbl[PLAYER_OFFSET].x_velocity := 0;
+  g_vars.objects_tbl[PLAYER_OFFSET].data.p.anim := @demo_anim_data[0];
+  g_vars.objects_tbl[AXE_OFFSET].x_pos := 48;
+  g_vars.objects_tbl[AXE_OFFSET].y_pos := 169;
+  g_vars.objects_tbl[AXE_OFFSET].data.m.x_velocity := 0;
+  g_vars.objects_tbl[AXE_OFFSET].data.m.y_velocity := 0;
+  g_vars.objects_tbl[AXE_OFFSET].data.m.anim := @monster_anim_tbl[$2EA];
   g_vars.player_flying_flag := False;
 
   counter := 0;
   repeat
     Inc(counter);
-    level_update_object_anim(g_vars.objects_tbl[1].data.p.anim);
-    update_object_demo_animation(@g_vars.objects_tbl[2]);
+    level_update_object_anim(g_vars.objects_tbl[PLAYER_OFFSET].data.p.anim);
+    update_object_demo_animation(@g_vars.objects_tbl[AXE_OFFSET]);
     level_draw_objects;
     level_sync;
     if g_sys.player_input.quit then
       Exit;
     dx := 5;
-    g_vars.objects_tbl[1].x_pos := g_vars.objects_tbl[1].x_pos + dx;
+    g_vars.objects_tbl[PLAYER_OFFSET].x_pos := g_vars.objects_tbl[PLAYER_OFFSET].x_pos + dx;
     if counter and 3 = 0 then
       Dec(dx);
-    g_vars.objects_tbl[2].x_pos := g_vars.objects_tbl[2].x_pos + dx;
-  until g_vars.objects_tbl[1].spr_num and $2000 = 0;
+    g_vars.objects_tbl[AXE_OFFSET].x_pos := g_vars.objects_tbl[AXE_OFFSET].x_pos + dx;
+  until g_vars.objects_tbl[PLAYER_OFFSET].spr_num and $2000 = 0;
 
-  g_vars.objects_tbl[1].data.p.hdir := -1;
-  g_vars.objects_tbl[2].data.m.x_velocity := -1;
-  g_vars.objects_tbl[2].data.m.y_velocity := 0;
+  g_vars.objects_tbl[PLAYER_OFFSET].data.p.hdir := -1;
+  g_vars.objects_tbl[AXE_OFFSET].data.m.x_velocity := -1;
+  g_vars.objects_tbl[AXE_OFFSET].data.m.y_velocity := 0;
 
   for i := 1 to 2 {3 - 1} do
   begin
-    obj := @g_vars.objects_tbl[2 + i];
-    obj^ := g_vars.objects_tbl[2];
+    obj := @g_vars.objects_tbl[AXE_OFFSET + i];
+    obj^ := g_vars.objects_tbl[AXE_OFFSET];
   end;
 
   for i := 0 to 2 {3 - 1} do
   begin
-    obj := @g_vars.objects_tbl[2 + i];
-    obj.x_pos := g_vars.objects_tbl[1].x_pos + i * 30;
-    obj.y_pos := g_vars.objects_tbl[1].y_pos - i * 3;
+    obj := @g_vars.objects_tbl[AXE_OFFSET + i];
+    obj.x_pos := g_vars.objects_tbl[PLAYER_OFFSET].x_pos + i * 30;
+    obj.y_pos := g_vars.objects_tbl[PLAYER_OFFSET].y_pos - i * 3;
   end;
 
   repeat
-    level_update_object_anim(g_vars.objects_tbl[1].data.p.anim);
+    level_update_object_anim(g_vars.objects_tbl[PLAYER_OFFSET].data.p.anim);
     for i := 0 to 2 {3 - 1} do
     begin
-      obj := @g_vars.objects_tbl[2 + i];
+      obj := @g_vars.objects_tbl[AXE_OFFSET + i];
       obj.x_pos := obj.x_pos - 5;
       update_object_demo_animation(obj);
       if obj.y_pos > 169 then
@@ -4794,8 +4794,8 @@ begin
     level_sync;
     if g_sys.player_input.quit then
       Exit;
-    g_vars.objects_tbl[1].x_pos := g_vars.objects_tbl[1].x_pos - 7;
-  until g_vars.objects_tbl[1].x_pos < 0;
+    g_vars.objects_tbl[PLAYER_OFFSET].x_pos := g_vars.objects_tbl[PLAYER_OFFSET].x_pos - 7;
+  until g_vars.objects_tbl[PLAYER_OFFSET].x_pos < 0;
 end;
 
 const
@@ -4858,7 +4858,7 @@ begin
 
   for i := 0 to 1 {2 - 1} do
   begin
-    di := @g_vars.objects_tbl[11 + i];
+    di := @g_vars.objects_tbl[MONSTERS_OFFSET + i];
     si := @g_vars.objects_tbl[31 + i];
     if si.y_pos >= 309 - GAMEOVER_Y_OFFSET then
     begin
@@ -4876,7 +4876,7 @@ var
   timer_counter: Integer;
   obj: object_p;
 begin
-  memset(@g_vars.objects_tbl[0], 0, SizeOf(object_t) * OBJECTS_COUNT);
+  memset(@g_vars.objects_tbl, 0, SizeOf(object_t) * OBJECTS_COUNT);
 
   for i := 0 to OBJECTS_COUNT - 1 do
     g_vars.objects_tbl[i].spr_num := $FFFF;
