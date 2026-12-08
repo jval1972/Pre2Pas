@@ -9,10 +9,10 @@ const
   { intern.h macros and constants }
   PANEL_H = 24;
   TILEMAP_SCROLL_W = 64;
-  CHEATS_NO_HIT = 1 shl 0;
-  CHEATS_UNLIMITED_LIFES = 1 shl 1;
-  CHEATS_UNLIMITED_ENERGY = 1 shl 2;
-  CHEATS_NO_WIND = 1 shl 3;
+  CHEATS_NO_HIT = 1;
+  CHEATS_UNLIMITED_LIFES = 2;
+  CHEATS_UNLIMITED_ENERGY = 4;
+  CHEATS_NO_WIND = 8;
 
 const
   MONSTERS_COUNT = 12;

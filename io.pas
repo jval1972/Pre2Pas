@@ -26,13 +26,13 @@ function fmt(const msg: string; const args: array of const): string;
 
 const
   DBG_GAME = 1;
-  DBG_FILEIO = 1 shl 1;
-  DBG_RESOURCE = 1 shl 2;
-  DBG_MIXER = 1 shl 3;
-  DBG_SYSTEM = 1 shl 4;
-  DBG_UNPACK = 1 shl 5;
-  DBG_SCREEN = 1 shl 6;
-  DBG_SOUND = 1 shl 7;
+  DBG_FILEIO = 2;
+  DBG_RESOURCE = 4;
+  DBG_MIXER = 8;
+  DBG_SYSTEM = 16;
+  DBG_UNPACK = 32;
+  DBG_SCREEN = 64;
+  DBG_SOUND = 128;
 
 var
   g_debug_mask: int32_t = 0;

@@ -108,7 +108,7 @@ var
   x, y: uint8_t;
 begin
   x := offset and 255;
-  y := offset shr 8;
+  y := offset * 256;
   if y >= g_vars.tilemap.h then
   begin
     print_debug(DBG_GAME, 'invalid tilemap offset %d (%d,%d)', [offset, x, y]);
@@ -564,7 +564,7 @@ var
   tilemap_xend: int16_t;
   x_pos: int16_t;
 begin
-  if (not g_options.dos_scrolling) and (g_vars.tilemap_noscroll_flag = 0) then
+  if not g_options.dos_scrolling and (g_vars.tilemap_noscroll_flag = 0) then
   begin
     x1 := TILEMAP_SCROLL_W * 2;
     x2 := TILEMAP_SCREEN_W - TILEMAP_SCROLL_W * 2;
@@ -1195,8 +1195,8 @@ begin
     if p.x_pos <> _undefined then
       Continue;
 
-    p.x_pos := g_vars.objects_tbl[1].x_pos shl 3;
-    p.y_pos := g_vars.objects_tbl[1].y_pos shl 3;
+    p.x_pos := g_vars.objects_tbl[1].x_pos * 8;
+    p.y_pos := g_vars.objects_tbl[1].y_pos * 8;
     p.x_delta := 0;
     p.y_delta := 0;
     p.unk7 := 0;
@@ -1523,7 +1523,7 @@ var
 begin
   num := m.score + 74;
 
-  count := data[(obj.data.m.hit_jump_counter shr 3) and 7];
+  count := data[(obj.data.m.hit_jump_counter div 8) and 7];
   x_pos := obj.x_pos;
   y_pos := obj.y_pos;
   repeat
@@ -1550,7 +1550,7 @@ begin
     if m.flags and not $37 <> $88 then
       m.flags := m.flags and not 8;
     dy := MinI(g_vars.player_club_power, 25);
-    dy := (-dy) shl 3;
+    dy := -dy * 8;
     obj.data.m.y_velocity := dy;
     dx := RSHIFT16(dy, 1);
     if obj_player.spr_num and $8000 = 0 then
@@ -1638,7 +1638,7 @@ begin
   if (al < 0) or (al >= (TILEMAP_SCREEN_W div 16)) then
     Exit;
 
-  ah := (bpos shr 8) - g_vars.tilemap.y;
+  ah := (bpos * 256) - g_vars.tilemap.y;
 
   if (ah < 0) or (ah >= (TILEMAP_SCREEN_H div 16) + 1) then
     Exit;
@@ -1658,7 +1658,7 @@ var
   x_vel, count: Integer;
 begin
   bpos := bonus.pos;
-  y_pos := ((bpos shr 8) shl 4) + 8;
+  y_pos := ((bpos * 256) shl 4) + 8;
   x_pos := ((bpos and $FF) shl 4) + 12;
   level_init_object_hit_from_xy_pos(x_pos, y_pos);
   if bonus.count and $80 <> 0 then
@@ -1670,7 +1670,7 @@ begin
 	  Exit;
     end;
     g_vars.current_bonus.x_pos := (bpos and $FF) shl 4;
-    g_vars.current_bonus.y_pos := (bpos shr 8) shl 4;
+    g_vars.current_bonus.y_pos := (bpos * 256) shl 4;
     num := 0;
     while True do
     begin
@@ -1693,7 +1693,7 @@ begin
       Exit;
     end;
     g_vars.current_bonus.x_pos := (bpos and $FF) shl 4;
-    g_vars.current_bonus.y_pos := (bpos shr 8) shl 4;
+    g_vars.current_bonus.y_pos := (bpos * 256) shl 4;
     count := 1;
     if bonus.count and $40 <> 0 then
     begin
@@ -1774,7 +1774,7 @@ begin
     bonus_x := bonus.pos and $FF;
     if abs(bonus_x - obj_x) > 1 then
       Continue;
-    bonus_y := bonus.pos shr 8;
+    bonus_y := bonus.pos * 256;
     if abs((bonus_y shl 4) - obj_y) >= 16 then
       Continue;
     obj.spr_num := $FFFF;
@@ -1790,7 +1790,7 @@ begin
         Continue;
       if abs((bonus2.pos and $FF) - bonus_x) > 1 then
         Continue;
-      if abs((bonus2.pos shr 8) - bonus_y) > 1 then
+      if abs((bonus2.pos * 256) - bonus_y) > 1 then
         Continue;
       if g_vars.level_bonuses_count_tbl[j] = 0 then
       begin
@@ -2284,11 +2284,11 @@ begin
         y := plat.type8.y_velocity;
         if y < 192 then
           plat.type8.y_velocity := plat.type8.y_velocity + 8;
-        y := y shr 4;
+        y := y div 16;
         g_vars.current_platform_dy := y;
         plat.type8.y_delta := plat.type8.y_delta + y;
-        tile_x :=  plat.x_pos shr 4;
-        tile_y := (plat.y_pos + plat.type8.y_delta) shr 4;
+        tile_x :=  plat.x_pos div 16;
+        tile_y := (plat.y_pos + plat.type8.y_delta) div 16;
         y2 := g_vars.tilemap.h - 1 - tile_y;
         if y2 < 0 then
         begin
@@ -2598,7 +2598,7 @@ begin
       obj := level_find_object_club_projectile;
       if obj <> nil then
       begin
-        obj.x_friction := (al shr 1) and 3;
+        obj.x_friction := (al div 2) and 3;
         p := club_anim_tbl[g_vars.player_club_type].anim;
         repeat
           p := @p[2];
@@ -3096,7 +3096,7 @@ begin
         num := READ_LE_UINT16(@g_res.keyb[g_vars.player_input.demo_offset]);
         g_vars.player_input.demo_offset := g_vars.player_input.demo_offset + 2;
         g_vars.player_input.demo_mask := num and 255;
-        g_vars.player_input.demo_counter := num shr 8;
+        g_vars.player_input.demo_counter := num * 256;
       end
       else
         Dec(g_vars.player_input.demo_counter);
@@ -3332,7 +3332,7 @@ begin
       begin
         (* jumping on a monster *)
         play_sound(3);
-        num := obj.data.m.hit_jump_counter shr 2;
+        num := obj.data.m.hit_jump_counter div 4;
         if num <> 11 then
         begin
           obj.data.m.hit_jump_counter := obj.data.m.hit_jump_counter + 4;
@@ -3750,8 +3750,8 @@ begin
       g_res.level.tilemap_w := 256 - 20;
       dst_pos := gate.dst_pos;
       g_vars.objects_tbl[1].x_pos := (dst_pos and 255) shl 4;
-      g_vars.objects_tbl[1].y_pos := (dst_pos shr 8) shl 4;
-      tilemap_y := gate.tilemap_pos shr 8;
+      g_vars.objects_tbl[1].y_pos := (dst_pos * 256) shl 4;
+      tilemap_y := gate.tilemap_pos * 256;
       while g_vars.tilemap.y <> tilemap_y do
       begin
         if g_vars.tilemap.y > tilemap_y then
@@ -4258,7 +4258,7 @@ begin
     if x_vel = 0 then
       p.y_delta := 2
     else
-      p.y_delta := MinI((abs(y_vel) shl 3) div abs(x_vel), 32);
+      p.y_delta := MinI((abs(y_vel) * 8) div abs(x_vel), 32);
 
     if y_vel < 0 then
       p.y_delta := -p.y_delta;

@@ -830,8 +830,8 @@ begin
     Dec(g_vars.boss_level5.idle_counter);
     if g_vars.boss_level5.idle_counter = 0 then
     begin
-      g_vars.boss_level5.idle_counter := (random_get_number and 15) shl 3;
-      g_vars.boss_level5.tick_counter := 64 + ((random_get_number and 15) shl 3);
+      g_vars.boss_level5.idle_counter := (random_get_number and 15) * 8;
+      g_vars.boss_level5.tick_counter := 64 + ((random_get_number and 15) * 8);
       g_vars.boss_level5.unk6 := 0;
     end;
     if g_vars.restart_level_flag = 0 then
@@ -982,7 +982,7 @@ begin
     obj.hit_counter := 0;
     obj.data.t.counter := 132;
     obj.data.t.ref := nil;
-    obj.x_velocity := -((random_get_number and 15) shl 3);
+    obj.x_velocity := -((random_get_number and 15) * 8);
     obj.data.t.y_velocity := 0;
     break;
   end;
