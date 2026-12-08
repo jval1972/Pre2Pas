@@ -108,7 +108,7 @@ var
   x, y: uint8_t;
 begin
   x := offset and 255;
-  y := offset * 256;
+  y := offset shr 8;
   if y >= g_vars.tilemap.h then
   begin
     print_debug(DBG_GAME, 'invalid tilemap offset %d (%d,%d)', [offset, x, y]);
