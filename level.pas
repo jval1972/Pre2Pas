@@ -3328,7 +3328,7 @@ begin
         end;
         Exit;
       end;
-      if not g_vars.player_gravity_flag <> 0 then
+      if g_vars.player_gravity_flag <> 0 then
       begin
         (* jumping on a monster *)
         play_sound(3);
