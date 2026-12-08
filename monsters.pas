@@ -68,7 +68,7 @@ begin
   if m.current_tick < UCHAR_MAX then
     Inc(m.current_tick);  
 
-  Result := m.current_tick div 4 < m.respawn_ticks;
+  Result := m.current_tick shr 2 < m.respawn_ticks;
 end;
 
 procedure monster_change_next_anim(const obj: object_p);
@@ -133,8 +133,8 @@ end;
 
 procedure monster_rotate_pos(const obj: object_p; const m: level_monster_p);
 begin
-  obj.x_pos := m.x_pos + (m.type4.radius * (int8_t(cos_tbl[m.type4.angle]) div 4) div 16);
-  obj.y_pos := m.y_pos + (m.type4.radius * (int8_t(sin_tbl[m.type4.angle]) div 4) div 16);
+  obj.x_pos := m.x_pos + RSHIFT16(m.type4.radius * RSHIFT16(int8_t(cos_tbl[m.type4.angle]), 2), 4);
+  obj.y_pos := m.y_pos + RSHIFT16(m.type4.radius * RSHIFT16(int8_t(sin_tbl[m.type4.angle]), 2), 4);
   monster_add_orb(m, m.type4.angle, m.type4.radius);
 end;
 
@@ -1052,7 +1052,7 @@ begin
     Exit;
   end;
 
-  if y * 256 < dy then
+  if RSHIFT32(y, 8) < dy then
   begin
     Result := False;
     Exit;
@@ -1098,7 +1098,7 @@ begin
       tile_num2 := level_get_tile(lpos - $200);
       if g_res.level.tile_attributes1[tile_num2] = 0 then
       begin
-        obj.y_pos := (lpos * 256) * 16;
+        obj.y_pos := RSHIFT32(lpos, 8) * 16;
         obj.spr_num := m.spr_num;
         obj.data.m.ref := m;
         m.flags := $17;
@@ -1121,7 +1121,7 @@ begin
   if m.current_tick < UCHAR_MAX then
     Inc(m.current_tick);
 
-  if (m.respawn_ticks > m.current_tick div 4) or not monster_func2_type1(m) then
+  if (m.respawn_ticks > m.current_tick shr 2) or not monster_func2_type1(m) then
   begin
     Result := False;
     Exit;
@@ -1162,7 +1162,7 @@ begin
   if m.current_tick < UCHAR_MAX then
     Inc(m.current_tick);
 
-  if m.respawn_ticks > m.current_tick div 4 then
+  if m.respawn_ticks > m.current_tick shr 2 then
   begin
     Result := False;
     Exit;
