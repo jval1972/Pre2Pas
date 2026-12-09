@@ -6,77 +6,77 @@ uses
   basetypes, gamedefs;
 
 const
-  palette_data_2df0: packed array[0..47] of uint8_t = (
+  palette_data_level_0: packed array[0..47] of uint8_t = (
     $00, $00, $00, $38, $28, $20, $28, $18, $10, $20, $10, $08, $24, $28, $3C,
     $28, $00, $08, $04, $04, $04, $38, $30, $08, $00, $18, $10, $08, $20, $0C,
     $08, $30, $18, $14, $10, $0C, $1C, $18, $14, $24, $20, $1C, $2C, $28, $24,
     $3C, $38, $34
   );
 
-  palette_data_2e50: packed array[0..47] of uint8_t = (
+  palette_data_level_1: packed array[0..47] of uint8_t = (
     $00, $00, $00, $38, $28, $20, $28, $18, $10, $20, $10, $08, $10, $28, $38,
     $28, $00, $08, $00, $00, $00, $38, $30, $08, $00, $18, $10, $08, $20, $0C,
     $08, $30, $18, $10, $10, $10, $18, $18, $18, $20, $20, $20, $28, $28, $28,
     $38, $38, $38
   );
 
-  palette_data_2dc0: packed array[0..47] of uint8_t = (
+  palette_data_level_2: packed array[0..47] of uint8_t = (
     $00, $00, $00, $38, $28, $20, $28, $18, $10, $20, $10, $08, $28, $34, $3C,
     $28, $00, $08, $04, $04, $04, $38, $30, $08, $00, $14, $18, $00, $20, $1C,
     $00, $30, $28, $08, $14, $0C, $14, $1C, $14, $20, $28, $20, $28, $30, $28,
     $38, $3C, $38
   );
 
-  palette_data_2d90: packed array[0..47] of uint8_t = (
+  palette_data_level_3: packed array[0..47] of uint8_t = (
     $00, $00, $00, $38, $28, $20, $28, $18, $10, $20, $10, $08, $10, $28, $38,
     $28, $00, $08, $04, $04, $04, $38, $30, $08, $00, $14, $14, $00, $20, $14,
     $08, $30, $1C, $34, $20, $14, $04, $08, $1C, $10, $14, $30, $14, $24, $38,
     $2C, $34, $3C
   );
 
-  palette_data_2d00: packed array[0..47] of uint8_t = (
+  palette_data_level_4: packed array[0..47] of uint8_t = (
     $00, $00, $00, $38, $28, $20, $28, $18, $10, $20, $10, $08, $10, $28, $38,
     $28, $00, $08, $04, $04, $00, $38, $30, $08, $18, $00, $00, $28, $04, $00,
     $3C, $14, $00, $34, $20, $14, $20, $14, $24, $28, $1C, $3C, $2C, $2C, $3C,
     $34, $38, $3C
   );
 
-  palette_data_2d60: packed array[0..47] of uint8_t = (
+  palette_data_level_5: packed array[0..47] of uint8_t = (
     $00, $00, $00, $3C, $24, $14, $2C, $0C, $00, $1C, $08, $04, $3C, $30, $28,
     $28, $00, $08, $04, $04, $04, $3C, $2C, $08, $08, $18, $00, $18, $20, $0C,
     $28, $2C, $10, $34, $18, $10, $24, $08, $18, $2C, $18, $24, $34, $24, $30,
     $3C, $34, $38
   );
 
-  palette_data_2ca0: packed array[0..47] of uint8_t = (
+  palette_data_level_6_15: packed array[0..47] of uint8_t = (
     $00, $00, $00, $38, $28, $20, $28, $18, $10, $20, $10, $08, $18, $18, $24,
     $28, $00, $08, $00, $00, $00, $38, $30, $08, $18, $1C, $2C, $18, $24, $2C,
     $28, $30, $38, $34, $20, $14, $00, $18, $14, $00, $24, $1C, $14, $34, $2C,
     $3C, $3C, $38
   );
 
-  palette_data_2d30: packed array[0..47] of uint8_t = (
+  palette_data_level_7: packed array[0..47] of uint8_t = (
     $00, $00, $00, $38, $28, $20, $28, $18, $10, $20, $10, $08, $10, $28, $38,
     $28, $00, $08, $04, $04, $04, $38, $30, $08, $00, $10, $10, $00, $20, $10,
     $08, $30, $08, $14, $08, $00, $00, $18, $14, $00, $24, $1C, $14, $34, $2C,
     $3C, $3C, $3C
   );
 
-  palette_data_2cd0: packed array[0..47] of uint8_t = (
+  palette_data_level_8_9_14: packed array[0..47] of uint8_t = (
     $00, $00, $00, $38, $28, $20, $28, $18, $10, $20, $10, $08, $0C, $08, $14,
     $28, $00, $08, $00, $00, $00, $38, $30, $08, $00, $0E, $00, $00, $14, $00,
     $00, $1A, $00, $0C, $0A, $02, $14, $18, $14, $1C, $20, $20, $2C, $28, $2C,
     $3C, $3C, $38
   );
 
-  palette_data_2e80: packed array[0..47] of uint8_t = (
+  palette_data_level_10_11_12: packed array[0..47] of uint8_t = (
     $00, $00, $00, $38, $28, $20, $28, $18, $10, $20, $10, $08, $10, $28, $38,
     $28, $00, $08, $00, $00, $00, $38, $30, $08, $00, $14, $00, $00, $20, $00,
     $08, $30, $08, $34, $20, $14, $1C, $08, $08, $28, $14, $14, $3C, $28, $28,
     $38, $38, $38
   );
 
-  palette_data_2eb0: packed array[0..47] of uint8_t = (
+  palette_data_level_13: packed array[0..47] of uint8_t = (
     $00, $00, $00, $38, $28, $20, $28, $18, $10, $20, $10, $08, $10, $28, $38,
     $28, $00, $08, $00, $00, $00, $38, $30, $08, $00, $14, $00, $00, $20, $00,
     $08, $30, $08, $34, $20, $14, $14, $18, $1C, $1C, $20, $24, $28, $28, $2C,
@@ -648,22 +648,22 @@ implementation
 
 procedure InitPalettes;
 begin
-  palettes_tbl[0] := @palette_data_2df0;
-  palettes_tbl[1] := @palette_data_2e50;
-  palettes_tbl[2] := @palette_data_2dc0;
-  palettes_tbl[3] := @palette_data_2d90;
-  palettes_tbl[4] := @palette_data_2d00;
-  palettes_tbl[5] := @palette_data_2d60;
-  palettes_tbl[6] := @palette_data_2ca0;
-  palettes_tbl[7] := @palette_data_2d30;
-  palettes_tbl[8] := @palette_data_2cd0;
-  palettes_tbl[9] := @palette_data_2cd0;
-  palettes_tbl[10] := @palette_data_2e80;
-  palettes_tbl[11] := @palette_data_2e80;
-  palettes_tbl[12] := @palette_data_2e80;
-  palettes_tbl[13] := @palette_data_2eb0;
-  palettes_tbl[14] := @palette_data_2cd0;
-  palettes_tbl[15] := @palette_data_2ca0;
+  palettes_tbl[0] := @palette_data_level_0;
+  palettes_tbl[1] := @palette_data_level_1;
+  palettes_tbl[2] := @palette_data_level_2;
+  palettes_tbl[3] := @palette_data_level_3;
+  palettes_tbl[4] := @palette_data_level_4;
+  palettes_tbl[5] := @palette_data_level_5;
+  palettes_tbl[6] := @palette_data_level_6_15;
+  palettes_tbl[7] := @palette_data_level_7;
+  palettes_tbl[8] := @palette_data_level_8_9_14;
+  palettes_tbl[9] := @palette_data_level_8_9_14;
+  palettes_tbl[10] := @palette_data_level_10_11_12;
+  palettes_tbl[11] := @palette_data_level_10_11_12;
+  palettes_tbl[12] := @palette_data_level_10_11_12;
+  palettes_tbl[13] := @palette_data_level_13;
+  palettes_tbl[14] := @palette_data_level_8_9_14;
+  palettes_tbl[15] := @palette_data_level_6_15;
 end;
 
 procedure InitAnimTables;
