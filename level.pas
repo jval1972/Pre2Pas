@@ -223,13 +223,13 @@ begin
   begin
     num := g_res.level.items_tbl[i].spr_num;
     if num <> $FFFF then
-      g_res.level.items_tbl[i].spr_num := num - offset + 53;
+      g_res.level.items_tbl[i].spr_num := num - offset + SPRITES_OFFSET;
   end;
   for i := 0 to MAX_LEVEL_PLATFORMS - 1 do
   begin
     num := g_res.level.platforms_tbl[i].spr_num;
     if num <> $FFFF then
-      g_res.level.platforms_tbl[i].spr_num := num - offset + 53;
+      g_res.level.platforms_tbl[i].spr_num := num - offset + SPRITES_OFFSET;
   end;
 end;
 
@@ -254,13 +254,13 @@ begin
         else if num >= g_res.level.items_spr_num_offset then
         begin
           num := num - g_res.level.items_spr_num_offset;
-          num := num + 53;
+          num := num + SPRITES_OFFSET;
           g_res.level.monsters_tbl[i].spr_num := num;
         end;
       end;
     end;
   end;
-  g_res.level.items_spr_num_offset := 53;
+  g_res.level.items_spr_num_offset := SPRITES_OFFSET;
   g_res.level.monsters_spr_num_offset := g_res.spr_monsters_offset;
 end;
 
@@ -878,7 +878,7 @@ begin
   obj := g_vars.current_hit_object;
   obj.x_pos := g_vars.objects_tbl[PLAYER_OFFSET].x_pos;
   obj.y_pos := g_vars.objects_tbl[PLAYER_OFFSET].y_pos;
-  obj.spr_num := 53;
+  obj.spr_num := SPRITES_OFFSET;
   Dec(obj);
   if CPOINTER(obj) < CPOINTER(@g_vars.objects_tbl[CLUBS_OFFSET]) then
     obj := @g_vars.objects_tbl[CLUBS_COUNT + CLUBS_OFFSET - 1];
@@ -892,7 +892,7 @@ begin
   obj := g_vars.current_hit_object;
   obj.x_pos := x_pos;
   obj.y_pos := y_pos;
-  obj.spr_num := 53;
+  obj.spr_num := SPRITES_OFFSET;
   Dec(obj);
   if CPOINTER(obj) < CPOINTER(@g_vars.objects_tbl[CLUBS_OFFSET]) then
     obj := @g_vars.objects_tbl[CLUBS_COUNT + CLUBS_OFFSET - 1];
@@ -1780,7 +1780,7 @@ begin
     obj.spr_num := $FFFF;
     if level_handle_bonuses_found(obj, bonus) then
       Continue;
-    memset(@g_vars.level_bonuses_count_tbl[0], 0, 80);
+    memset(@g_vars.level_bonuses_count_tbl[0], 0, MAX_LEVEL_BONUSES);
     count := 0;
     bpos := bonus.pos;
     for j := 0 to MAX_LEVEL_BONUSES - 1 do
@@ -1989,7 +1989,7 @@ begin
         end;
         if dx <= q[1] then
         begin
-          dx := q[2] + 53;
+          dx := q[2] + SPRITES_OFFSET;
           Break;
         end;
         q := @q[3];
@@ -3391,7 +3391,7 @@ begin
     end;
   end;
   (* bonuses *)
-  for i := 0 to 51 {52 - 1} do
+  for i := 0 to BONUSES_COUNT + ITEMS_COUNT - 1 do
   begin
     obj := @g_vars.objects_tbl[BONUSES_OFFSET + i];
     if (obj.spr_num = $FFFF) or (obj.spr_num and $2000 = 0) then
@@ -3404,7 +3404,7 @@ begin
       Continue;
 
     g_vars.current_bonus.spr_num := obj.spr_num;
-    num := (obj.spr_num and $1FFF) - 53;
+    num := (obj.spr_num and $1FFF) - SPRITES_OFFSET;
     obj.spr_num := $FFFF;
     if num = 226 then (* end of level semaphore *)
     begin
@@ -3936,7 +3936,7 @@ begin
       for i := 0 to MAX_LEVEL_ITEMS - 1 do
       begin
         spr_num := spr_num_tbl[i];
-        num := spr_num - 53;
+        num := spr_num - SPRITES_OFFSET;
         if (num = 13) or (num = 44) or (num = 65) or (num = 169) or (num = 170) or (num = 182) or (num = 224) then
           Continue;
 
