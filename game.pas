@@ -456,7 +456,7 @@ end;
 
 function rol16(x: uint16_t; c: Integer): uint16_t;
 begin
-  Result := uint16_t((x shl c) or (x shr (16 - c)));
+  Result := uint16_t((x shl c) or RSHIFT32(x, (16 - c)));
 end;
 
 { original code returns a machine specific value, based on BIOS and CPU }
