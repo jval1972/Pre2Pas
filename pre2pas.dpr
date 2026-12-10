@@ -1,7 +1,5 @@
 program pre2pas;
 
-{$R pre2pas_icon.res}
-
 uses
   util in 'util.pas',
   basetypes in 'basetypes.pas',
@@ -27,7 +25,8 @@ uses
   sdl2_mixer in 'sdl2\sdl2_mixer.pas',
   sdl2_net in 'sdl2\sdl2_net.pas',
   sdl2_ttf in 'sdl2\sdl2_ttf.pas',
-  sdl2_arrays in 'sdl2\sdl2_arrays.pas';
+  sdl2_arrays in 'sdl2\sdl2_arrays.pas',
+  pre2pas_icon in 'pre2pas_icon.pas';
 
 begin
   Pre2main;
