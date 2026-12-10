@@ -4832,7 +4832,7 @@ begin
 
   for i := 0 to 2 {3 - 1} do
   begin
-    obj := @g_vars.objects_tbl[31 + i];
+    obj := @g_vars.objects_tbl[BONUSES_OFFSET + 8 + i];
     idx := -20;
     object_pa(obj)[idx].spr_num := $FFFF;
     rx := RSHIFT16(int8_t(cos_tbl[obj.x_friction]) * 65, 6);
@@ -4846,8 +4846,8 @@ begin
 
   for i := 0 to 1 {2 - 1} do
   begin
-    si := @g_vars.objects_tbl[31 + i];
-    di := @g_vars.objects_tbl[32 + i];
+    si := @g_vars.objects_tbl[BONUSES_OFFSET + 8 + i];
+    di := @g_vars.objects_tbl[BONUSES_OFFSET + 9 + i];
     if di.y_pos >= si.x_pos then
     begin
       obj_tmp := si^;
@@ -4859,7 +4859,7 @@ begin
   for i := 0 to 1 {2 - 1} do
   begin
     di := @g_vars.objects_tbl[MONSTERS_OFFSET + i];
-    si := @g_vars.objects_tbl[31 + i];
+    si := @g_vars.objects_tbl[BONUSES_OFFSET + 8 + i];
     if si.y_pos >= 309 - GAMEOVER_Y_OFFSET then
     begin
       di^ := si^;
@@ -4905,24 +4905,24 @@ begin
       x_pos := x_pos + 48;
   end;
 
-  g_vars.objects_tbl[19].x_pos := 150;
-  g_vars.objects_tbl[19].y_pos := 309 - GAMEOVER_Y_OFFSET;
-  g_vars.objects_tbl[19].spr_num := $64;
-  g_vars.objects_tbl[20].x_pos := 151;
-  g_vars.objects_tbl[20].y_pos := 264 - GAMEOVER_Y_OFFSET;
-  g_vars.objects_tbl[20].spr_num := $1C4;
-  g_vars.objects_tbl[21].x_pos := 150;
-  g_vars.objects_tbl[21].y_pos := 289 - GAMEOVER_Y_OFFSET;
-  g_vars.objects_tbl[21].spr_num := $68;
-  g_vars.objects_tbl[22].x_pos := 150;
-  g_vars.objects_tbl[22].y_pos := 281 - GAMEOVER_Y_OFFSET;
-  g_vars.objects_tbl[22].spr_num := $62;
-  g_vars.objects_tbl[31].x_friction := 0;
-  g_vars.objects_tbl[31].data.m.anim := @gameover_anim1_data[0];
-  g_vars.objects_tbl[32].x_friction := 85;
-  g_vars.objects_tbl[32].data.m.anim := @gameover_anim3_data[0];
-  g_vars.objects_tbl[33].x_friction := 170;
-  g_vars.objects_tbl[33].data.m.anim := @gameover_anim3_data[0];
+  g_vars.objects_tbl[MONSTERS_OFFSET + 8].x_pos := 150;
+  g_vars.objects_tbl[MONSTERS_OFFSET + 8].y_pos := 309 - GAMEOVER_Y_OFFSET;
+  g_vars.objects_tbl[MONSTERS_OFFSET + 8].spr_num := $64;
+  g_vars.objects_tbl[MONSTERS_OFFSET + 9].x_pos := 151;
+  g_vars.objects_tbl[MONSTERS_OFFSET + 9].y_pos := 264 - GAMEOVER_Y_OFFSET;
+  g_vars.objects_tbl[MONSTERS_OFFSET + 9].spr_num := $1C4;
+  g_vars.objects_tbl[MONSTERS_OFFSET + 10].x_pos := 150;
+  g_vars.objects_tbl[MONSTERS_OFFSET + 10].y_pos := 289 - GAMEOVER_Y_OFFSET;
+  g_vars.objects_tbl[MONSTERS_OFFSET + 10].spr_num := $68;
+  g_vars.objects_tbl[MONSTERS_OFFSET + 11].x_pos := 150;
+  g_vars.objects_tbl[MONSTERS_OFFSET + 11].y_pos := 281 - GAMEOVER_Y_OFFSET;
+  g_vars.objects_tbl[MONSTERS_OFFSET + 11].spr_num := $62;
+  g_vars.objects_tbl[BONUSES_OFFSET + 8].x_friction := 0;
+  g_vars.objects_tbl[BONUSES_OFFSET + 8].data.m.anim := @gameover_anim1_data[0];
+  g_vars.objects_tbl[BONUSES_OFFSET + 9].x_friction := 85;
+  g_vars.objects_tbl[BONUSES_OFFSET + 9].data.m.anim := @gameover_anim3_data[0];
+  g_vars.objects_tbl[BONUSES_OFFSET + 10].x_friction := 170;
+  g_vars.objects_tbl[BONUSES_OFFSET + 10].data.m.anim := @gameover_anim3_data[0];
   timer_counter := 0;
 
   repeat
