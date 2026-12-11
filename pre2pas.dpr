@@ -13,7 +13,7 @@ uses
   mixer in 'mixer.pas',
   monsters in 'monsters.pas',
   screen in 'screen.pas',
-  Sound in 'sound.pas',
+  sound in 'sound.pas',
   sys_h in 'sys_h.pas',
   sys_sdl2 in 'sys_sdl2.pas',
   unpacklib in 'unpacklib.pas',

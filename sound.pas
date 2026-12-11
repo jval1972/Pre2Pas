@@ -1,4 +1,4 @@
-unit Sound;
+unit sound;
 
 interface
 
