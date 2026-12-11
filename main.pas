@@ -72,6 +72,8 @@ begin
   g_sys.stop_audio := sdl2_stop_audio;
   g_sys.lock_audio := sdl2_lock_audio;
   g_sys.unlock_audio := sdl2_unlock_audio;
+  g_sys.sound_pause := sound_pause;
+  g_sys.sound_resume := sound_resume;
   g_sys.render_load_sprites := render_load_sprites;
   g_sys.render_unload_sprites := render_unload_sprites;
   g_sys.render_add_sprite := render_add_sprite;

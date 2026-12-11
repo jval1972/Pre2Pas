@@ -7,17 +7,23 @@ const
 
 procedure sound_init;
 procedure sound_done;
+procedure sound_pause;
+procedure sound_resume;
 procedure play_sound(num: Integer);
 procedure play_music(num: Integer);
+procedure update_sound;
 
 implementation
 
 uses
+  SysUtils,
   basetypes,
   io,
   game,
   resources,
-//  mixer,
+  sys_sdl2,
+  mikmod,
+  timer,
   util;
 
 const
@@ -50,6 +56,7 @@ const
 var
   _music_num: Integer;
   sound_offsets_tbl: array[0..MAX_SOUNDS - 1] of Word;
+  ev_sound: LongWord;
 
 procedure sound_init;
 var
@@ -63,10 +70,16 @@ begin
     offset := offset + sound_sizes_tbl[i];
   end;
   _music_num := -1;
+  MikWin_LoadLibrary;
+  MikWin_Init(44100, True, True, True, sdl2_get_window_handle, 0);
+  ev_sound := pStartTimer(update_sound, 100);
 end;
 
 procedure sound_done;
 begin
+  pStopTimer(ev_sound);
+  MikWin_Free;
+  MikWin_FreeLibrary;
 end;
 
 procedure play_sound(num: Integer);
@@ -89,9 +102,13 @@ begin
 //  g_mix.play_sound(g_res.samples + sample_offset, sample_size, 8000, 0);
 end;
 
+var
+  music_track_playing: string;
+
 procedure play_music(num: Integer);
 var
   filename: string;
+  path: string;
   data: uint8_pa;
 begin
   if g_res.dos_demo then
@@ -102,17 +119,57 @@ begin
   if _music_num = num then
     Exit;
   filename := trk_names_tbl[num];
-  if filename <> '' then
+  if (filename <> '') and (filename <> music_track_playing) then
   begin
+    music_track_playing := filename;
     print_debug(DBG_SOUND, 'play_music ''%s''', [filename]);
     data := load_file(filename);
     if data <> nil then
     begin
-//      g_mix.play_music(data, g_uncompressed_size);
+      path := BaseDafault + 'data\';
+      if not DirectoryExists(path) then
+        MkDir(path);
+      path := path + 'music\';
+      if not DirectoryExists(path) then
+        MkDir(path);
+      path := path + filename + '.UNCOMPRESSED';
+      WriteFile(path, data, g_uncompressed_size);
+      if FileExists(path) then
+      begin
+        MikWin_Stop;
+        if not MikWin_Load(PAnsiChar(path)) then
+          print_error('Can not load %s: %s', [filename, StrPas(MikWin_GetErrorText)])
+        else
+        begin
+          MikWin_Play(True);
+          sound_resume;
+        end;
+      end;
       FreeMem(data);
       _music_num := num;
     end;
   end;
+end;
+
+procedure sound_pause;
+begin
+  if not MikWin_Paused then
+    MikWin_Pause;
+end;
+
+procedure sound_resume;
+begin
+  if MikWin_Paused then
+    MikWin_Pause;
+end;
+
+procedure update_sound;
+begin
+//  if g_sys.player_input.paused <> MikWin_Paused then
+//    MikWin_Pause;
+
+  if not MikWin_Paused then
+    MikWin_Update;
 end;
 
 end.

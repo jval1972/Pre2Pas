@@ -26,7 +26,12 @@ uses
   sdl2_net in 'sdl2\sdl2_net.pas',
   sdl2_ttf in 'sdl2\sdl2_ttf.pas',
   sdl2_arrays in 'sdl2\sdl2_arrays.pas',
-  pre2pas_icon in 'pre2pas_icon.pas';
+  mikmod in 'mikmod.pas',
+  mikmodlib in 'mikmodlib.pas',
+  BTMemoryModule in 'BTMemoryModule.pas',
+  DirectX in 'DirectX.pas',
+  pre2pas_icon in 'pre2pas_icon.pas',
+  timer in 'timer.pas';
 
 begin
   Pre2main;

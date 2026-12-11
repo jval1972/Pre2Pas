@@ -60,6 +60,8 @@ procedure sdl2_init;
 
 procedure sdl2_done;
 
+function sdl2_get_window_handle: THandle;
+
 procedure sdl2_set_screen_size(w, h: Integer; const caption: string; scale: Integer; const filter: string; fullscreen: Boolean);
 
 procedure sdl2_set_palette_amiga(const colors: uint16_pa; offset: Integer);
@@ -193,6 +195,15 @@ begin
   SDL_Quit;
 end;
 
+function sdl2_get_window_handle: THandle;
+var
+  sysinf: TSDL_SysWMinfo;
+begin
+  SDL_VERSION(sysinf.version);
+  SDL_GetWindowWMInfo(_window, @sysinf);
+  Result := sysinf.win.window;
+end;
+
 procedure sdl2_set_screen_size(w, h: Integer; const caption: string; scale: Integer; const filter: string; fullscreen: Boolean);
 var
   window_w, window_h, flags: Integer;
@@ -321,7 +332,7 @@ begin
     palette_colors[i].g := g;
     palette_colors[i].b := b;
   end;
-  for i := 0 to RENDER_SPR_COUNT - 1 do // i < ARRAYSIZE(_spritesheets)
+  for i := 0 to RENDER_SPR_COUNT - 1 do 
   begin
     sheet := @_spritesheets[i];
     if sheet.surface <> nil then
@@ -552,7 +563,13 @@ begin
     player_input.digit3 := keydown;
   SDLK_p:
     if not keydown then
+    begin
       paused^ :=  not paused^;
+      if paused^ then
+        g_sys.sound_pause
+      else
+        g_sys.sound_resume;
+    end;
   end;
 end;
 
@@ -673,7 +690,13 @@ begin
     case ev.window.event of
     SDL_WINDOWEVENT_FOCUS_GAINED,
     SDL_WINDOWEVENT_FOCUS_LOST:
-      paused^ := (ev.window.event = SDL_WINDOWEVENT_FOCUS_LOST);
+      begin
+        paused^ := (ev.window.event = SDL_WINDOWEVENT_FOCUS_LOST);
+        if paused^ then
+          g_sys.sound_pause
+        else
+          g_sys.sound_resume;
+      end;
     end;
   SDL_KEYUP:
     handle_keyevent(ev.key.keysym.sym, False, @g_sys.player_input, paused);
@@ -761,7 +784,7 @@ begin
   memset(@desired, 0, SizeOf(desired));
   desired.freq := SYS_AUDIO_FREQ;
   desired.format := AUDIO_S16;
-  desired.channels := 1;
+  desired.channels := 2;
   desired.samples := 2048;
   desired.callback := TSDL_AudioCallback(callback);
   desired.userdata := param;

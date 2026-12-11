@@ -72,6 +72,8 @@ type
     stop_audio: procedure;
     lock_audio: procedure;
     unlock_audio: procedure;
+    sound_pause: procedure;
+    sound_resume: procedure;
     render_load_sprites: procedure (spr_type, count: Integer; const r: sys_rect_pa; const data: uint8_pa; w, h: Integer; color_key: uint8_t; update_pal: Boolean);
     render_unload_sprites: procedure (spr_type: Integer);
     render_add_sprite: procedure (spr_type, frame, x, y: Integer; xflip: Boolean);
