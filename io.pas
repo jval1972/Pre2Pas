@@ -50,6 +50,7 @@ function CheckParamOpt(const parm: string; const split: Char; var Value1, Value2
 implementation
 
 uses
+  Windows,
   SysUtils,
   util;
 
@@ -63,6 +64,7 @@ end;
 procedure print_error(const msg: string; const args: array of const);
 begin
   WriteLn(_std_err, 'Error: ', Format(msg, args));
+  MessageBox(GetFocus, PChar(Format(msg, args)), 'Error', MB_OK or MB_ICONHAND);
   Halt(1);
 end;
 
