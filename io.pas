@@ -52,6 +52,7 @@ implementation
 uses
   Windows,
   SysUtils,
+  sys_win,
   util;
 
 procedure print_debug(const debug_channel: int32_t; const msg: string;
@@ -64,7 +65,7 @@ end;
 procedure print_error(const msg: string; const args: array of const);
 begin
   WriteLn(_std_err, 'Error: ', Format(msg, args));
-  MessageBox(GetFocus, PChar(Format(msg, args)), 'Error', MB_OK or MB_ICONHAND);
+  ShowMessageBox(Format(msg, args), 'Error', MB_OK or MB_ICONHAND);
   Halt(1);
 end;
 
