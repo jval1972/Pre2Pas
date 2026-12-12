@@ -234,4 +234,5 @@ function BaseDafault: string;
 begin
   Result := IncludeTrailingPathDelimiter(ExtractFilePath(ParamStr(0)));
 end;
+
 end.
