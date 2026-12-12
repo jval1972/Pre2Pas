@@ -75,7 +75,7 @@ end;
 
 procedure print_info(const msg: string; const args: array of const);
 begin
-  WriteLn(_std_err, Format(msg, args));
+  WriteLn(_std_out, Format(msg, args));
 end;
 
 function fmt(const msg: string; const args: array of const): string;
