@@ -3300,7 +3300,7 @@ begin
       if not level_objects_collide(obj_player, obj) then
         Continue;
 
-      if g_vars.player_hit_monster_counter <> 0 then
+      if g_vars.player_hit_monster_counter > 0 then
       begin
         level_monster_die(obj, m, @g_vars.objects_tbl[PLAYER_OFFSET]);
         Continue;
