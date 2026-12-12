@@ -12,6 +12,7 @@ uses
   sys_sdl2,
   sys_win,
   io,
+  detect,
   game,
   gamedefs,
   resources,
@@ -145,7 +146,9 @@ var
   fullscreen: Boolean;
   game: game_p;
 begin
-  data_path := DEFAULT_DATA_PATH;
+  data_path := GetPrehistorik2Directory;
+  if data_path = '' then
+    data_path := DEFAULT_DATA_PATH;
   scale_factor := DEFAULT_SCALE_FACTOR;
   scale_filter := DEFAULT_SCALE_FILTER;
   fullscreen := False;

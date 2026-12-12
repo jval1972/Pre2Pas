@@ -391,6 +391,7 @@ end;
 procedure res_init(const path: string; vgaSize: Integer);
 begin
   datapath := path;
+  
 
   detectDosDemo;
 

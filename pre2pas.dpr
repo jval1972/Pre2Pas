@@ -32,7 +32,8 @@ uses
   pre2pas_icon in 'pre2pas_icon.pas',
   timer in 'timer.pas',
   sfx in 'sfx.pas',
-  sys_win in 'sys_win.pas';
+  sys_win in 'sys_win.pas',
+  detect in 'detect.pas';
 
 begin
   Pre2main;
