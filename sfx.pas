@@ -120,7 +120,7 @@ begin
   SampleFormat.wFormatTag := WAVE_FORMAT_PCM;
   SampleFormat.nChannels := 1;
   SampleFormat.cbSize := 0;
-  SampleFormat.nBlockAlign := 1;
+  SampleFormat.nBlockAlign := 2;
   SampleFormat.nSamplesPerSec := 11025;
   SampleFormat.nAvgBytesPerSec := 22050;
   SampleFormat.wBitsPerSample := 16;
