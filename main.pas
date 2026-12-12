@@ -83,7 +83,7 @@ end;
 
 procedure InitGame;
 begin
-  game_p2.name := 'Prehistorik 2';
+  game_p2.name := S_GAME_NAME;
   game_p2.res_init := res_init;
   game_p2.res_done := res_done;
   game_p2.snd_init := sound_init;

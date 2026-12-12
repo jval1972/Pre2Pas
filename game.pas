@@ -61,6 +61,9 @@ procedure do_gameover_screen;
 
 procedure update_input;
 
+const
+  S_GAME_NAME = 'Prehistorik 2';
+
 implementation
 
 uses
