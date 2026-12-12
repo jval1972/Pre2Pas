@@ -554,7 +554,7 @@ begin
     player_input.jump := keydown;
   SDLK_ESCAPE:
     if keydown then
-      g_sys.player_input.quit := True;
+      g_sys.player_input.quit_request := True;
   SDLK_1:
     player_input.digit1 := keydown;
   SDLK_2:
@@ -685,7 +685,7 @@ function handle_event(const ev: PSDL_Event; paused: PBoolean): Integer; // stati
 begin
   case ev.type_ of
   SDL_QUITEV:
-    g_sys.player_input.quit := True;
+    g_sys.player_input.quit_request := True;
   SDL_WINDOWEVENT:
     case ev.window.event of
     SDL_WINDOWEVENT_FOCUS_GAINED,
@@ -756,7 +756,7 @@ begin
     begin
       prev := paused;
       handle_event(@ev, @paused);
-      if g_sys.player_input.quit then
+      if g_sys.player_input.quit_request then
         Break;
       if prev <> paused then
         SDL_PauseAudio(Ord(paused));

@@ -7,8 +7,10 @@ procedure Pre2main;
 implementation
 
 uses
+  Windows,
   SysUtils,
   sys_sdl2,
+  sys_win,
   io,
   game,
   gamedefs,
@@ -43,15 +45,35 @@ begin
   memset(@g_res, 0, SizeOf(resource_t));
 end;
 
+function confirm_quit: Boolean;
+begin
+  Result := False;
+  if not g_sys.player_input.quit_request then
+    Exit;
+
+  if g_sys.player_input.quit_comfirmed then
+    Result := True
+  else if ShowMessageBox('Do you really want to quit?', S_GAME_NAME, MB_YESNO or MB_ICONQUESTION or MB_DEFBUTTON2) = ID_YES then
+  begin
+    Result := True;
+    g_sys.player_input.quit_comfirmed := True;
+  end
+  else
+    g_sys.player_input.quit_request := False;
+end;
+
+
 procedure InitSys;
 begin
   g_sys.player_input.direction := 0;
-  g_sys.player_input.quit := False;
+  g_sys.player_input.quit_request := False;
+  g_sys.player_input.quit_comfirmed := False;
   g_sys.player_input.space := False;
   g_sys.player_input.jump := False;
   g_sys.player_input.digit1 := False;
   g_sys.player_input.digit2 := False;
   g_sys.player_input.digit3 := False;
+  g_sys.player_input.quit := confirm_quit;
   g_sys.init := sdl2_init;
   g_sys.done := sdl2_done;
   g_sys.set_screen_size := sdl2_set_screen_size;

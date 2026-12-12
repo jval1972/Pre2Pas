@@ -23,12 +23,14 @@ const
 type
   player_input_t = packed record
     direction: uint8_t;
-    quit: Boolean;
+    quit_request: Boolean;
+    quit_comfirmed: Boolean;
     space: Boolean;
     jump: Boolean;
     digit1: Boolean;
     digit2: Boolean;
     digit3: Boolean;
+    quit: function: Boolean;
   end;
   player_input_p = ^player_input_t;
 

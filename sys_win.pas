@@ -2,7 +2,12 @@ unit sys_win;
 
 interface
 
+uses
+  Windows;
+
 procedure ClearInterface(var Dest: IInterface);
+
+function ShowMessageBox(lpText, lpCaption: string; uType: UINT): Integer;
 
 implementation
 
@@ -16,6 +21,11 @@ begin
     Pointer(Dest) := nil;
     IInterface(P)._Release;
   end;
+end;
+
+function ShowMessageBox(lpText, lpCaption: string; uType: UINT): Integer;
+begin
+  Result := MessageBox(GetFocus, PChar(lpText), PChar(lpCaption), uType);
 end;
 
 end.
