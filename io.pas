@@ -50,7 +50,8 @@ function CheckParamOpt(const parm: string; const split: Char; var Value1, Value2
 implementation
 
 uses
-  SysUtils;
+  SysUtils,
+  util;
 
 procedure print_debug(const debug_channel: int32_t; const msg: string;
   const args: array of const);
@@ -172,13 +173,23 @@ begin
   Result := -1;
 end;
 
+var
+  path: string;
+
 initialization
 
-  AssignFile(_std_out, s_out);
+  path := BaseDafault + 'data\';
+  if not DirectoryExists(path) then
+    MkDir(path);
+  path := path + 'logs\';
+  if not DirectoryExists(path) then
+    MkDir(path);
+
+  AssignFile(_std_out, path + s_out);
   Rewrite(_std_out);
-  AssignFile(_std_err, s_err);
+  AssignFile(_std_err, path + s_err);
   Rewrite(_std_err);
-  AssignFile(_std_debug, s_debug);
+  AssignFile(_std_debug, path + s_debug);
   Rewrite(_std_debug);
 
   {$IFDEF DEBUG}
