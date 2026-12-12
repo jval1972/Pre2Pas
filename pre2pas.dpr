@@ -31,7 +31,9 @@ uses
   BTMemoryModule in 'BTMemoryModule.pas',
   DirectX in 'DirectX.pas',
   pre2pas_icon in 'pre2pas_icon.pas',
-  timer in 'timer.pas';
+  timer in 'timer.pas',
+  sfx in 'sfx.pas',
+  sys_win in 'sys_win.pas';
 
 begin
   Pre2main;

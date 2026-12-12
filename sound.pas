@@ -2,9 +2,6 @@ unit sound;
 
 interface
 
-const
-  MAX_SOUNDS = 11;
-
 procedure sound_init;
 procedure sound_done;
 procedure sound_pause;
@@ -23,15 +20,11 @@ uses
   resources,
   sys_sdl2,
   mikmod,
+  sfx,
   timer,
   util;
 
 const
-  sound_sizes_tbl: array[0..MAX_SOUNDS - 1] of Word = (
-    $188E, $1C80, $235E, $19E6, $0AB2, $0912, $0000, $35D2,
-    $06C4, $1C86, $0E2E
-  );
-
   trk_names_tbl: array[0..17] of string = (
     'PRES.TRK',
     'CODE.TRK',
@@ -55,20 +48,11 @@ const
 
 var
   _music_num: Integer;
-  sound_offsets_tbl: array[0..MAX_SOUNDS - 1] of Word;
   ev_sound: LongWord;
 
 procedure sound_init;
-var
-  offset: Word;
-  i: Integer;
 begin
-  offset := 0;
-  for i := 0 to MAX_SOUNDS - 1 do
-  begin
-    sound_offsets_tbl[i] := offset;
-    offset := offset + sound_sizes_tbl[i];
-  end;
+  sfx_init;
   _music_num := -1;
   MikWin_LoadLibrary;
   MikWin_Init(44100, True, True, True, sdl2_get_window_handle, 0);
@@ -77,6 +61,7 @@ end;
 
 procedure sound_done;
 begin
+  sfx_done;
   pStopTimer(ev_sound);
   MikWin_Free;
   MikWin_FreeLibrary;
@@ -99,6 +84,7 @@ begin
   print_debug(DBG_SOUND, 'sample num %d offset 0x%x size %d', [num, sample_offset, sample_size]);
   if sample_size = 0 then
     Exit;
+  sfx_start_sound(num, 0, 0);
 //  g_mix.play_sound(g_res.samples + sample_offset, sample_size, 8000, 0);
 end;
 
