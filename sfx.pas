@@ -122,8 +122,8 @@ begin
   SampleFormat.cbSize := 0;
   SampleFormat.nBlockAlign := 1;
   SampleFormat.nSamplesPerSec := 11025;
-  SampleFormat.nAvgBytesPerSec := 11025;
-  SampleFormat.wBitsPerSample := 8;
+  SampleFormat.nAvgBytesPerSec := 22050;
+  SampleFormat.wBitsPerSample := 16;
 
   memset(@dsbd, 0, SizeOf(DSBUFFERDESC));
   dsbd.dwSize := SizeOf(DSBUFFERDESC);
