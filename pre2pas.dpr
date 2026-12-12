@@ -10,7 +10,6 @@ uses
   game in 'game.pas',
   level in 'level.pas',
   main in 'main.pas',
-  mixer in 'mixer.pas',
   monsters in 'monsters.pas',
   screen in 'screen.pas',
   sound in 'sound.pas',
