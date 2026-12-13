@@ -2,7 +2,9 @@ unit detect;
 
 interface
 
-function GetPrehistorik2Directory: string;
+function get_p2_directory_steam: string;
+
+function get_p2_directory_gog: string;
 
 implementation
 
@@ -16,10 +18,13 @@ const
   KEY_WOW64_64KEY = $100;
   KEY_WOW64_32KEY = $200;
 
-function GetPrehistorik2Directory: string;
 const
-  APP_ID = '749140';
+  CHECK_FILE = 'ALLFONTS.SQZ';
   GAME_FOLDER = 'Prehistorik 2';
+
+function get_p2_directory_steam: string;
+const
+  PREHISTORIK2_STEAM_ID = '749140';
 var
   Reg: TRegistry;
   SteamPath, VdfPath, Line, LibPath, CandidatePath: string;
@@ -31,13 +36,13 @@ begin
   try
     // 1. Direct check via Windows Uninstall Registry Key
     Reg.RootKey := HKEY_LOCAL_MACHINE;
-    if Reg.OpenKeyReadOnly('\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Steam App ' + APP_ID) then
+    if Reg.OpenKeyReadOnly('\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Steam App ' + PREHISTORIK2_STEAM_ID) then
     begin
       if Reg.ValueExists('InstallLocation') then
       begin
         CandidatePath := Reg.ReadString('InstallLocation');
         if DirectoryExists(CandidatePath) then
-          if FileExists(IncludeTrailingPathDelimiter(CandidatePath) + 'ALLFONTS.SQZ') then
+          if FileExists(IncludeTrailingPathDelimiter(CandidatePath) + CHECK_FILE) then
           begin
             Result := IncludeTrailingPathDelimiter(CandidatePath);
             Exit;
@@ -73,7 +78,7 @@ begin
     // Check default Steam library first
     CandidatePath := IncludeTrailingPathDelimiter(SteamPath) + 'steamapps\common\' + GAME_FOLDER;
     if DirectoryExists(CandidatePath) then
-      if FileExists(IncludeTrailingPathDelimiter(CandidatePath) + 'ALLFONTS.SQZ') then
+      if FileExists(IncludeTrailingPathDelimiter(CandidatePath) + CHECK_FILE) then
       begin
         Result := IncludeTrailingPathDelimiter(CandidatePath);
         Exit;
@@ -104,11 +109,11 @@ begin
                 // Unescape VDF double backslashes
                 LibPath := StringReplace(LibPath, '\\', '\', [rfReplaceAll]);
                 CandidatePath := IncludeTrailingPathDelimiter(LibPath) + 'steamapps\common\' + GAME_FOLDER;
-                
+
                 // Verify both the folder and appmanifest exist
-                if DirectoryExists(CandidatePath) and 
-                   FileExists(IncludeTrailingPathDelimiter(LibPath) + 'steamapps\appmanifest_' + APP_ID + '.acf') then
-                  if FileExists(IncludeTrailingPathDelimiter(CandidatePath) + 'ALLFONTS.SQZ') then
+                if DirectoryExists(CandidatePath) and
+                   FileExists(IncludeTrailingPathDelimiter(LibPath) + 'steamapps\appmanifest_' + PREHISTORIK2_STEAM_ID + '.acf') then
+                  if FileExists(IncludeTrailingPathDelimiter(CandidatePath) + CHECK_FILE) then
                   begin
                     Result := IncludeTrailingPathDelimiter(CandidatePath);
                     Exit;
@@ -119,6 +124,55 @@ begin
         end;
       finally
         VdfLines.Free;
+      end;
+    end;
+  finally
+    Reg.Free;
+  end;
+end;
+
+function get_p2_directory_gog: string;
+const
+  PREHISTORIK2_GOG_ID = '1430913246';
+var
+  Reg: TRegistry;
+  RegKeyPath: string;
+  CandidatePath: string;
+begin
+  Result := '';
+
+  RegKeyPath := '\SOFTWARE\GOG.com\Games\' + PREHISTORIK2_GOG_ID;
+
+  // KEY_WOW64_32KEY ensures 64-bit apps read WOW6432Node automatically
+  Reg := TRegistry.Create(KEY_READ or KEY_WOW64_32KEY);
+  try
+    Reg.RootKey := HKEY_LOCAL_MACHINE;
+    if Reg.OpenKeyReadOnly(RegKeyPath) then
+    begin
+      try
+        if Reg.ValueExists('path') then
+        begin
+          CandidatePath := Reg.ReadString('path');
+          if DirectoryExists(CandidatePath) then
+            if FileExists(IncludeTrailingPathDelimiter(CandidatePath) + CHECK_FILE) then
+            begin
+              Result := IncludeTrailingPathDelimiter(CandidatePath);
+              Exit;
+            end;
+
+          if Reg.ValueExists('exe') then
+            CandidatePath := Reg.ReadString('exe');
+
+          if DirectoryExists(CandidatePath) then
+            if FileExists(IncludeTrailingPathDelimiter(CandidatePath) + CHECK_FILE) then
+            begin
+              Result := IncludeTrailingPathDelimiter(CandidatePath);
+              Exit;
+            end;
+
+        end;
+      finally
+        Reg.CloseKey;
       end;
     end;
   finally

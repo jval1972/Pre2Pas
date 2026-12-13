@@ -146,7 +146,9 @@ var
   fullscreen: Boolean;
   game: game_p;
 begin
-  data_path := GetPrehistorik2Directory;
+  data_path := get_p2_directory_steam;
+  if data_path = '' then
+    data_path := get_p2_directory_gog;
   if data_path = '' then
     data_path := DEFAULT_DATA_PATH;
   scale_factor := DEFAULT_SCALE_FACTOR;
