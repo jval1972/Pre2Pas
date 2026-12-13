@@ -325,7 +325,7 @@ begin
     video_copy_img(data);
     video_copy_background;
     g_sys.set_screen_palette(@data[32000], 0, 16, 6);
-    g_sys.copy_bitmap(g_res.vga, game_screen_w, GAME_SCREEN_H);
+    g_sys.copy_bitmap(g_res.vga, GAME_SCREEN_W, GAME_SCREEN_H);
     g_sys.fade_in_palette;
     do_demo_animation;
     g_sys.fade_out_palette;
