@@ -256,7 +256,7 @@ begin
 
     play_sound(8);
     g_vars.boss.draw_counter := g_vars.level_draw_counter;
-    for j := 103 to 107 do
+    for j := PROJECTILES_OFFSET to PROJECTILES_OFFSET + PROJECTILES_COUNT - 1 do
       g_vars.objects_tbl[j].spr_num := g_vars.objects_tbl[j].spr_num or $4000;
 
     g_vars.player_flying_flag := False;
