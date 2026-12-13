@@ -181,7 +181,7 @@ var
 
 initialization
 
-  path := BaseDafault + 'data\';
+  path := BaseDefault + 'data\';
   if not DirectoryExists(path) then
     MkDir(path);
   path := path + 'logs\';

@@ -112,7 +112,7 @@ begin
     data := load_file(filename);
     if data <> nil then
     begin
-      path := BaseDafault + 'data\';
+      path := BaseDefault + 'data\';
       if not DirectoryExists(path) then
         MkDir(path);
       path := path + 'music\';

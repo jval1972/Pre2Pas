@@ -40,7 +40,9 @@ function RSHIFT32(Value: int32_t; Shift: Byte): int32_t;
 
 procedure WriteFile(const fn: string; const p: Pointer; const size: Integer);
 
-function BaseDafault: string;
+function BaseDefault: string;
+
+function pOp(const p: pointer; const offs: integer): pointer;
 
 implementation
 
@@ -230,7 +232,7 @@ begin
   end;
 end;
 
-function BaseDafault: string;
+function BaseDefault: string;
 begin
   Result := IncludeTrailingPathDelimiter(ExtractFilePath(ParamStr(0)));
 end;
