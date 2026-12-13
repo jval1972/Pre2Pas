@@ -182,14 +182,6 @@ begin
     ClearInterface(IInterface(pDS));
 end;
 
-procedure SetSfxFormat(const sfxid: integer);
-begin
-  SFX_PARMS[sfxid].len := sound_sizes_tbl[sfxid];
-  SFX_PARMS[sfxid].freq := 8000;
-  SFX_PARMS[sfxid].samples := 8;
-  SFX_PARMS[sfxid].data := @g_res.samples[sound_offsets_tbl[sfxid]];
-end;
-
 function sfx_is_channel_playing(channel: integer): boolean;
 var
   status: LongWord;
@@ -232,9 +224,9 @@ const
 
 function sfx_adjust_pan(const sep: integer): integer;
 begin
-  Result := DSBPAN_CENTER +
+  Result := DSBPAN_CENTER + sep; { +
     (DSBPAN_RIGHT - DSBPAN_LEFT) * (sep * sep - 128 * 128) div
-      (4 * 128 * 128);
+      (4 * 128 * 128);      }
 end;
 
 function sfx_adjust_volume(const vol: integer): integer;
@@ -286,6 +278,14 @@ begin
   channelhandles[channel] := HandleCount;
   Result := HandleCount;
   Inc(HandleCount);
+end;
+
+procedure SetSfxFormat(const sfxid: integer);
+begin
+  SFX_PARMS[sfxid].len := sound_sizes_tbl[sfxid];
+  SFX_PARMS[sfxid].freq := 8000;
+  SFX_PARMS[sfxid].samples := 8;
+  SFX_PARMS[sfxid].data := @g_res.samples[sound_offsets_tbl[sfxid]];
 end;
 
 function sfx_start_sound(id: integer; vol: integer; sep: integer): integer;
