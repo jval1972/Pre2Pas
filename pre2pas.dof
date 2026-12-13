@@ -110,10 +110,10 @@ ActiveLang=
 ProjectLang=
 RootDir=C:\Program Files (x86)\Borland\Delphi7\Bin\
 [Version Info]
-IncludeVerInfo=0
-AutoIncBuild=0
-MajorVer=0
-MinorVer=1
+IncludeVerInfo=1
+AutoIncBuild=1
+MajorVer=1
+MinorVer=0
 Release=1
 Build=1
 Debug=0
@@ -126,12 +126,12 @@ CodePage=1252
 [Version Info Keys]
 CompanyName=Jim Valavanis
 FileDescription=Prehistoric 2 (Pascal)
-FileVersion=0.1.1.1
+FileVersion=1.0.1.1
 InternalName=pre2pas
-LegalCopyright=
-LegalTrademarks=
+LegalCopyright=2026, Jim Valavanis
+LegalTrademarks=2026, Jim Valavanis
 OriginalFilename=pre2pas.exe
-ProductName=
+ProductName=pre2pas
 ProductVersion=1.0.0.0
 [HistoryLists\hlUnitAliases]
 Count=1
