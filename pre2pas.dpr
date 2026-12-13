@@ -33,7 +33,10 @@ uses
   pre2pas_res in 'pre2pas_res.pas',
   timer in 'timer.pas',
   sfx in 'sfx.pas',
-  detect in 'detect.pas';
+  detect in 'detect.pas',
+  screenshot in 'screenshot.pas',
+  pngimage in 'pngimage.pas',
+  zlibpas in 'zlib\zlibpas.pas';
 
 begin
   Pre2main;

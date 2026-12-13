@@ -90,6 +90,8 @@ procedure sdl2_sleep(duration: Integer);
 
 function sdl2_get_timestamp: uint32_t;
 
+function sdl2_takescreenshot: Boolean;
+
 procedure sdl2_start_audio(callback: sys_audio_cb_proc; param: Pointer);
 
 procedure sdl2_stop_audio;
@@ -114,7 +116,8 @@ implementation
 uses
   util,
   io,
-  game;
+  game,
+  screenshot;
 
 procedure sdl2_init;
 var
@@ -515,6 +518,8 @@ begin
   SDL_RenderSetClipRect(_renderer, nil);
 
   SDL_RenderPresent(_renderer);
+  if doscreenshot then
+    sdl2_takescreenshot;
 end;
 
 procedure sdl2_shake_screen(dx, dy: Integer);
@@ -561,6 +566,8 @@ begin
     player_input.digit2 := keydown;
   SDLK_3:
     player_input.digit3 := keydown;
+  SDLK_PRINTSCREEN:
+    doscreenshot := True;
   SDLK_p:
     if not keydown then
     begin
@@ -775,6 +782,58 @@ end;
 function sdl2_get_timestamp: uint32_t;
 begin
   Result := SDL_GetTicks;
+end;
+
+function sdl2_takescreenshot: Boolean;
+var
+  _surface: PSDL_Surface;
+  w, h: Integer;
+begin
+  _surface := nil;
+
+  SDL_GetWindowSize(_window, @w, @h);
+
+  // Create SDL_Surface with depth of 32 bits
+  _surface := SDL_CreateRGBSurface(0, w, h, 32, 0, 0, 0, 0);
+
+  // Check if the surface is created properly
+  if _surface = nil then
+  begin
+    print_warning('Cannot create SDL_Surface: %s', [SDL_GetError]);
+    Result := False;
+    Exit;
+  end;
+
+  SDL_LockSurface(_surface);
+
+  // Get data from SDL_Renderer and save them into surface
+  if SDL_RenderReadPixels(_renderer, nil, _surface.format.format, _surface.pixels, _surface.pitch) <> 0 then
+  begin
+    print_warning('Cannot read data from SDL_Renderer: %s', [SDL_GetError]);
+
+    // Don't forget to free memory
+    SDL_FreeSurface(_surface);
+    Result := False;
+    Exit;
+  end;
+
+  // Adjust lettebox/pillarbox
+  w := _surface.w;
+  h := _surface.h;
+
+  if h < w * 200 div 320 then
+    w := h * 320 div 200
+  else if h > w * 200 div 320 then
+    h := w * 200 div 320;
+
+  // Save screenshot as PNG file
+  SaveScreenShot(_surface.pixels, w, h, _surface.pitch);
+
+  SDL_UnLockSurface(_surface);
+
+  // Free memory
+  SDL_FreeSurface(_surface);
+  Result := True;
 end;
 
 procedure sdl2_start_audio(callback: sys_audio_cb_proc; param: Pointer);
