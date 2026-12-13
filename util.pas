@@ -237,4 +237,9 @@ begin
   Result := IncludeTrailingPathDelimiter(ExtractFilePath(ParamStr(0)));
 end;
 
+function pOp(const p: pointer; const offs: integer): pointer;
+begin
+  result := pointer(CPOINTER(p) + offs);
+end;
+
 end.
