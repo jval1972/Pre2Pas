@@ -115,7 +115,7 @@ procedure wait_input(timeout: Integer);
 var
   endTime: LongWord; { C variable 'end' renamed: 'end' is a reserved uint16_t in Pascal }
 begin
-  endTime := g_sys.get_timestamp + LongWord(timeout * 10);
+  endTime := g_sys.get_timestamp + LongWord(timeout);
   while g_sys.get_timestamp < endTime do
   begin
     g_sys.process_events;
@@ -147,7 +147,7 @@ begin
   video_draw_string(offset, 3, '> > > ENJOY OLDIES<<');
   g_sys.copy_bitmap(g_res.vga, 320, 200);
   g_sys.update_screen;
-  wait_input(100);
+  wait_input(1000);
   video_clear;
 end;
 
@@ -195,7 +195,7 @@ begin
     g_sys.set_screen_palette(data, 0, 256, 6);
     update_screen_img(@data[768], 0);
     g_sys.fade_in_palette;
-    wait_input(70);
+    wait_input(700);
     g_sys.fade_out_palette;
     FreeMem(data);
   end;
@@ -260,7 +260,7 @@ begin
       begin
         g_sys.set_screen_palette(@palette[0], 0, 256, 6);
         update_screen_img(@data[768], 1);
-        wait_input(10);
+        wait_input(100);
       end;
     end;
     g_sys.fade_out_palette;
@@ -280,7 +280,7 @@ begin
     update_screen_img(g_res.background, 0);
     g_sys.fade_in_palette;
     FreeMem(data);
-    wait_input(1000);
+    wait_input(10000);
   end;
 end;
 
@@ -295,7 +295,7 @@ begin
     update_screen_img(@data[768], 0);
     g_sys.fade_in_palette;
     FreeMem(data);
-    wait_input(1000);
+    wait_input(10000);
   end;
 end;
 
@@ -387,7 +387,7 @@ begin
   if False then
   begin
     do_credits;
-    wait_input(60);
+    wait_input(600);
   end;
 end;
 
@@ -402,7 +402,7 @@ begin
     update_screen_img(@data[768], 0);
     g_sys.fade_in_palette;
     FreeMem(data);
-    wait_input(1000);
+    wait_input(10000);
   end;
   if YearOf(Now) < 1994 then
     Exit;
