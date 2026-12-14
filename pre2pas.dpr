@@ -8,10 +8,10 @@ uses
   sdl2_net in 'sdl2\sdl2_net.pas',
   sdl2_ttf in 'sdl2\sdl2_ttf.pas',
   sdl2_arrays in 'sdl2\sdl2_arrays.pas',
-  DirectX in 'DirectX.pas',
-  mikmod in 'mikmod.pas',
-  mikmodlib in 'mikmodlib.pas',
-  BTMemoryModule in 'BTMemoryModule.pas',
+  DirectX in 'base\DirectX.pas',
+  mikmod in 'base\mikmod.pas',
+  mikmodlib in 'base\mikmodlib.pas',
+  BTMemoryModule in 'base\BTMemoryModule.pas',
   sys_h in 'sys_h.pas',
   sys_sdl2 in 'sys_sdl2.pas',
   sys_win in 'sys_win.pas',
@@ -35,7 +35,7 @@ uses
   sfx in 'sfx.pas',
   detect in 'detect.pas',
   screenshot in 'screenshot.pas',
-  pngimage in 'pngimage.pas',
+  pngimage in 'base\pngimage.pas',
   zlibpas in 'zlib\zlibpas.pas';
 
 begin
