@@ -2,6 +2,8 @@ unit detect;
 
 interface
 
+function get_p2_directory_local: string;
+
 function get_p2_directory_steam: string;
 
 function get_p2_directory_gog: string;
@@ -12,7 +14,8 @@ uses
   SysUtils,
   Classes,
   Registry,
-  Windows;
+  Windows,
+  util;
 
 const
   KEY_WOW64_64KEY = $100;
@@ -21,6 +24,23 @@ const
 const
   CHECK_FILE = 'ALLFONTS.SQZ';
   GAME_FOLDER = 'Prehistorik 2';
+
+function get_p2_directory_local: string;
+begin
+  Result := BaseDefault;
+  if FileExists(Result + CHECK_FILE) then
+    Exit;
+
+  Result := Result + 'Data\';
+  if FileExists(Result + CHECK_FILE) then
+    Exit;
+
+  Result := Result + 'Game\';
+  if FileExists(Result + CHECK_FILE) then
+    Exit;
+
+  Result := '';
+end;
 
 function get_p2_directory_steam: string;
 const

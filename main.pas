@@ -146,7 +146,9 @@ var
   fullscreen: Boolean;
   game: game_p;
 begin
-  data_path := get_p2_directory_steam;
+  data_path := get_p2_directory_local;
+  if data_path = '' then
+    data_path := get_p2_directory_steam;
   if data_path = '' then
     data_path := get_p2_directory_gog;
   if data_path = '' then
