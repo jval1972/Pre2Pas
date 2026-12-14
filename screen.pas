@@ -67,12 +67,12 @@ var
 
 procedure video_init;
 begin
-  if GAME_SCREEN_W > 320 then
-    _offset_x_center := (GAME_SCREEN_W - 320) div 2
+  if GAME_SCREEN_W > ORIG_W then
+    _offset_x_center := (GAME_SCREEN_W - ORIG_W) div 2
   else
     _offset_x_center := 0;
-  if GAME_SCREEN_H > 200 then
-    _offset_y_center := (GAME_SCREEN_H - 200) div 2
+  if GAME_SCREEN_H > ORIG_H then
+    _offset_y_center := (GAME_SCREEN_H - ORIG_H) div 2
   else
     _offset_y_center := 0;
 end;
@@ -165,8 +165,8 @@ var
   x, y: Integer;
 begin
   fnt := @g_res.allfonts[48 * 41 + 160 * 23];
-  y := (offset * 8) div 320 + (GAME_SCREEN_H - 200);
-  x := (offset * 8) mod 320 + (GAME_SCREEN_W - 320) div 2;
+  y := (offset * 8) div ORIG_W + (GAME_SCREEN_H - ORIG_H);
+  x := (offset * 8) mod ORIG_W + (GAME_SCREEN_W - ORIG_W) div 2;
   decode_planar(@fnt[num * 96], @g_res.vga[y * GAME_SCREEN_W + x], GAME_SCREEN_W, 16, 12, 0);
 end;
 
@@ -176,8 +176,8 @@ var
   x, y: Integer;
 begin
   fnt := @g_res.allfonts[$1C70];
-  y := (offset * 8) div 320;
-  x := (offset * 8)  mod  320;
+  y := (offset * 8) div ORIG_W;
+  x := (offset * 8) mod ORIG_W;
   decode_planar(@fnt[num * 88], @g_res.vga[y * GAME_SCREEN_W + x], GAME_SCREEN_W, 16, 11, 0);
 end;
 
@@ -193,8 +193,8 @@ procedure video_draw_character_spr(const offset: Integer; const chr: uint8_t);
 var
   x, y: Integer;
 begin
-  y := (offset * 8) div 320;
-  x := (offset * 8) mod 320;
+  y := (offset * 8) div ORIG_W;
+  x := (offset * 8) mod ORIG_W;
   video_draw_sprite(241 + chr, x, y, False);
 end;
 
@@ -219,25 +219,25 @@ end;
 
 procedure video_copy_img(const src: uint8_pa);
 begin
-  decode_planar(src, g_res.background, 320, 320, 200, $FF);
+  decode_planar(src, g_res.background, ORIG_W, ORIG_W, ORIG_H, $FF);
 end;
 
 procedure video_copy_background;
 var
   x, y: Integer;
 begin
-  if GAME_SCREEN_W * GAME_SCREEN_H = 64000 then
-    memcpy(g_res.vga, g_res.background, 320 * 200)
+  if GAME_SCREEN_W * GAME_SCREEN_H = ORIG_W * ORIG_H then
+    memcpy(g_res.vga, g_res.background, ORIG_W * ORIG_H)
   else
   begin
     memset(g_res.vga, 0, GAME_SCREEN_W * GAME_SCREEN_H);
-    for y := 0 to MinI(200, GAME_SCREEN_H) - 1 do
+    for y := 0 to MinI(ORIG_H, GAME_SCREEN_H) - 1 do
     begin
       x := 0;
       while x < GAME_SCREEN_W do
       begin
-        memcpy(@g_res.vga[y * GAME_SCREEN_W + x], @g_res.background[y * 320], MinI(320, GAME_SCREEN_W - x));
-        x := x + 320
+        memcpy(@g_res.vga[y * GAME_SCREEN_W + x], @g_res.background[y * ORIG_W], MinI(ORIG_W, GAME_SCREEN_W - x));
+        x := x + ORIG_W
       end;
     end;
   end;
@@ -248,8 +248,8 @@ var
   x, h: Integer;
 begin
   h := GAME_SCREEN_H - PANEL_H;
-  x := (GAME_SCREEN_W - 320) div 2;
-  decode_planar(src, @g_res.vga[h * GAME_SCREEN_W + x], GAME_SCREEN_W, 320, 23, $FF);
+  x := (GAME_SCREEN_W - ORIG_W) div 2;
+  decode_planar(src, @g_res.vga[h * GAME_SCREEN_W + x], GAME_SCREEN_W, ORIG_W, 23, $FF);
 end;
 
 procedure video_draw_tile(src: uint8_pa; x_offset, y_offset: Integer);

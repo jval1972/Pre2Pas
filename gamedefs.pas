@@ -14,6 +14,10 @@ const
   CHEATS_UNLIMITED_ENERGY = 4;
   CHEATS_NO_WIND = 8;
 
+const  
+  ORIG_W = 320;
+  ORIG_H = 200;
+
 const
   SPRITES_OFFSET = 53;
   CLUB_OFFSET = 0;

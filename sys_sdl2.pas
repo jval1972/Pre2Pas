@@ -821,10 +821,10 @@ begin
   w := _surface.w;
   h := _surface.h;
 
-  if h < w * 200 div 320 then
-    w := h * 320 div 200
-  else if h > w * 200 div 320 then
-    h := w * 200 div 320;
+  if h < w * ORIG_H div ORIG_W then
+    w := h * ORIG_W div ORIG_H
+  else if h > w * ORIG_H div ORIG_W then
+    h := w * ORIG_H div ORIG_W;
 
   // Save screenshot as PNG file
   SaveScreenShot(_surface.pixels, w, h, _surface.pitch);
