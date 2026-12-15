@@ -554,7 +554,9 @@ begin
     do_titus_screen;
     play_music(3);
     do_present_screen;
-  end;
+  end
+  else
+    play_music(3);
   g_sys.render_set_sprites_clipping_rect(0, 0, TILEMAP_SCREEN_W, TILEMAP_SCREEN_H);
   g_vars.randomizer.e := $1234;
   g_vars.starttime := g_sys.get_timestamp;
