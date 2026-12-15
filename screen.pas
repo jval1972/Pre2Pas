@@ -19,6 +19,8 @@ procedure video_draw_string(offset, hspace: Integer; const s: string);
 
 procedure video_copy_img(const src: uint8_pa);
 
+procedure video_copy_map(const src: uint8_pa);
+
 procedure video_copy_background;
 
 procedure video_convert_tiles(const data: uint8_pa; const len: Integer);
@@ -220,6 +222,11 @@ end;
 procedure video_copy_img(const src: uint8_pa);
 begin
   decode_planar(src, g_res.background, ORIG_W, ORIG_W, ORIG_H, $FF);
+end;
+
+procedure video_copy_map(const src: uint8_pa);
+begin
+  decode_planar(src, g_res.map, MAP_W, MAP_W, MAP_H, $FF);
 end;
 
 procedure video_copy_background;

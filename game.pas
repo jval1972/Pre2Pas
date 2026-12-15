@@ -284,6 +284,77 @@ begin
   end;
 end;
 
+procedure do_map;
+const
+  spr_pos: array[0..1] of array[0..9] of uint16_t = (
+    (53, 63,  95, 115, 106,  81,  74, 146,  76,  48),
+    (0, 80, 120, 152, 232, 328, 424, 528, 600, 600)
+  );
+var
+  pal: uint8_t;
+  spr: uint16_t;
+  data: uint8_pa;
+  dst_offset, src_offset, blank_offset: Integer;
+  pos_x, pos_y: uint16_t;
+  x, y: Integer;
+  y_offs: uint16_t;
+  pitch: uint16_t;
+  window_w: uint16_t;
+begin
+  pal := 13;
+  spr := 457;
+  data := load_file('MAP.SQZ');
+  if data <> nil then
+  begin
+    g_res.map := malloc(MAP_W * MAP_H);
+    video_copy_map(data);
+    video_clear;
+    if g_res.map <> nil then
+    begin
+      pos_y := spr_pos[0][g_vars.level_num];
+      pos_x := spr_pos[1][g_vars.level_num];
+      g_sys.set_screen_palette(palettes_tbl[pal], 0, 16, 6);
+      video_load_sprites;
+      x := 0;
+      while x < MAP_W + maxI(0, (GAME_SCREEN_W - MAP_W) div 2) do
+      begin // 640*200*4bpp pic
+        Inc(x);
+        y_offs := (GAME_SCREEN_H - ORIG_H) div 2;
+        pitch := minI(x, GAME_SCREEN_W);
+        if x < GAME_SCREEN_W then
+          window_w := 0
+        else
+          window_w := x - GAME_SCREEN_W;
+        g_sys.render_set_sprites_clipping_rect(0, 0, GAME_SCREEN_W, GAME_SCREEN_H);
+        g_sys.render_clear_sprites;
+        video_draw_sprite(spr, GAME_SCREEN_W - x + pos_x, pos_y + y_offs, False);
+        for y := 0 to MAP_H - 1 do
+        begin
+          dst_offset := (y_offs + y) * GAME_SCREEN_W + GAME_SCREEN_W - pitch;
+          src_offset := y * MAP_W + window_w;
+          blank_offset := dst_offset + MAP_W;
+          memcpy(@g_res.vga[dst_offset], @g_res.map[src_offset], pitch);
+          if x > MAP_W then
+            memset(@g_res.vga[blank_offset], 0, x mod MAP_W);
+        end;
+        g_sys.copy_bitmap(g_res.vga, ORIG_W, ORIG_H);
+        g_sys.update_screen;
+
+        wait_input(1);
+
+        if g_sys.player_input.quit or g_sys.player_input.space then
+          Break;
+
+        wait_input(10);
+      end;
+      g_sys.sleep(1000);
+      g_sys.fade_out_palette;
+      FreeMem(g_res.map);
+    end;
+    FreeMem(data);
+  end;
+end;
+
 procedure do_castle_screen;
 var
   data: uint8_pa;
@@ -515,6 +586,10 @@ begin
         do_castle_screen;
         Break;
       end;
+      if (g_vars.level_num < 10) and g_options.show_map then
+        do_map;
+      if g_sys.player_input.quit then
+        Break;
       do_level;
       print_debug(DBG_GAME, 'previous level %d current %d', [level_num, g_vars.level_num]);
     until not ((not g_res.dos_demo) and (g_vars.level_num <> level_num));

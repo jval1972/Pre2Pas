@@ -134,7 +134,8 @@ const
     '  -vga             Disable CGA colors'#13#10 +
     '  -dosscroll       Enable DOS style screen scrolling'#13#10 +
     '  -smoothscroll    Disable DOS style screen scrolling'#13#10 +
-    '  -hybrid          Enable fuchsia color as in Hybrid crack'#13#10;
+    '  -hybrid          Enable fuchsia color as in Hybrid crack'#13#10 +
+    '  -nomap           Do not scroll map before each level'#13#10;
 
 
 procedure Pre2main;
@@ -204,6 +205,7 @@ begin
     g_options.dos_scrolling := False;
   if CheckParam('-hybrid') > 0 then
     g_options.hybrid_color := True;
+  g_options.show_map := CheckParam('-nomap') <= 0;
 
   game := @game_p2;
 

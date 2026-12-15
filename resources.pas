@@ -257,6 +257,7 @@ type
 
     vga: uint8_pa;
     background: uint8_pa;
+    map: uint8_pa;
 
     level: level_t;
     restart: level_t;
@@ -426,7 +427,6 @@ end;
 
 procedure res_done;
 begin
-  freeBuf(g_res.maps);
   freeBuf(g_res.motif);
   freeBuf(g_res.allfonts);
   freeBuf(g_res.sprites);

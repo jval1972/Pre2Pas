@@ -117,6 +117,7 @@ uses
   util,
   io,
   game,
+  gamedefs,
   screenshot;
 
 procedure sdl2_init;

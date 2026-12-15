@@ -14,6 +14,10 @@ const
   CHEATS_UNLIMITED_ENERGY = 4;
   CHEATS_NO_WIND = 8;
 
+const
+  MAP_W = 640;
+  MAP_H = 200;
+
 const  
   ORIG_W = 320;
   ORIG_H = 200;
@@ -84,6 +88,7 @@ type
     cga_colors: Boolean;
     { 'p2' only options }
     hybrid_color: Boolean;
+    show_map: Boolean;
   end;
   options_p = ^options_t;
 
