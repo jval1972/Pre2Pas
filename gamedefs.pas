@@ -153,7 +153,7 @@ type
   object_data_t = packed record
     case int32_t of
       0: (p: player_t);          { objects[1] }
-      1: (c: club_projectile_t);  { objects[2..5] }
+      1: (c: club_projectile_t); { objects[2..5] }
       2: (m: monster_t);         { objects[11..22] }
       3: (t: thing_t);           { objects[23..74] }
   end;
