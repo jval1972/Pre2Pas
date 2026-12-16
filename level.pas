@@ -4868,6 +4868,8 @@ begin
 end;
 
 procedure do_gameover_animation;
+const
+  A_VELOCITIES: array[1..8] of Byte = (1, 4, 2, 5, 3, 2, 4, 1);
 var
   i: Integer;
   sgameover: string;
@@ -4890,17 +4892,15 @@ begin
   sgameover := 'GAMEOVER';
   x_pos := 44;
 
-  for i := 0 to 7 {8 - 1} do
+  for i := 1 to Length(sgameover) do
   begin
-    obj := @g_vars.objects_tbl[1 + i];
-    obj.spr_num := $B0 + Ord(sgameover[i + 1]);
+    obj := @g_vars.objects_tbl[i];
+    obj.spr_num := $B0 + Ord(sgameover[i]);
     obj.x_pos := x_pos;
     obj.y_pos := 224 - GAMEOVER_Y_OFFSET;
-    obj.data.m.y_velocity := random_get_number and 7;
-    if obj.data.m.y_velocity = 0 then
-      obj.data.m.y_velocity := 1;
+    obj.data.m.y_velocity := A_VELOCITIES[i];
     x_pos := x_pos + 24;
-    if i = 3 then
+    if i = 4 then
       x_pos := x_pos + 48;
   end;
 
