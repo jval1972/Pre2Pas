@@ -36,7 +36,8 @@ uses
   detect in 'detect.pas',
   screenshot in 'screenshot.pas',
   pngimage in 'base\pngimage.pas',
-  zlibpas in 'zlib\zlibpas.pas';
+  zlibpas in 'zlib\zlibpas.pas',
+  motif in 'motif.pas';
 
 begin
   Pre2main;

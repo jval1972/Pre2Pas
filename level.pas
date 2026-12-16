@@ -44,7 +44,6 @@ uses
 var
   _score_8_digits: Boolean = True; (* maximum score 99.999.999 *)
   _demo_inputs: Boolean = False;
-  _expert: Boolean = True;
   _redraw_panel: Boolean = True;
   _undefined: Integer = $55AA;
 
@@ -316,7 +315,7 @@ begin
   myqsort(@items_ptr_tbl[0], count, SizeOf(level_item_p), compare_level_item_x_pos);
 
   (* level password *)
-  if _expert then
+  if g_vars.expert_flag then
     r := random_get_number3(g_vars.level_num + 10)
   else
     r := random_get_number3(g_vars.level_num);
@@ -2011,7 +2010,7 @@ begin
   for i := 0 to g_res.level.monsters_count - 1 do
   begin
     m := @g_res.level.monsters_tbl[i];
-    if (m.spr_num <> $FFFF) and (m.flags and 4 = 0) and (_expert or (m.monster_type and $80 = 0)) then
+    if (m.spr_num <> $FFFF) and (m.flags and 4 = 0) and (g_vars.expert_flag or (m.monster_type and $80 = 0)) then
     begin
       mtype := m.monster_type and $7F;
       if not monster_func2(mtype, m) then

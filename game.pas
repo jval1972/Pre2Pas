@@ -73,7 +73,8 @@ uses
   screen,
   io,
   level,
-  sound;
+  sound,
+  motif;
 
 { C macro: GAME_SCREEN_W / GAME_SCREEN_H }
 function GAME_SCREEN_W: Integer;
@@ -199,6 +200,41 @@ begin
     g_sys.fade_out_palette;
     FreeMem(data);
   end;
+end;
+
+procedure do_motif_screen;
+var
+  s: string;
+begin
+  if g_res.motif = nil then
+    Exit;
+
+  video_copy_img(g_res.motif);
+  motif_init(g_res.background, 10);
+  g_sys.set_screen_palette(@motif_palette_data[0], 0, 16, 6);
+  repeat
+    update_screen_img(motif_data, 0);
+    video_load_sprites;
+    video_draw_string2(12 * ORIG_W + 7, 'MODE');
+    if g_vars.expert_flag then
+      s := 'EXPERT'
+    else
+      s := 'BEGINNER';
+    video_draw_string2(12 * ORIG_W + 16, s);
+    g_sys.update_screen;
+    wait_input(1);
+    if g_sys.player_input.direction <> 0 then
+    begin
+      g_vars.expert_flag := not g_vars.expert_flag;
+      g_sys.player_input.direction := 0;
+    end;
+    if g_sys.player_input.space then
+      Break;
+    g_sys.render_clear_sprites;
+  until not ((g_vars.player_input.key_space = 0) or (not g_sys.player_input.quit));
+  g_vars.player_input.key_space := 0;
+  g_sys.fade_out_palette;
+  motif_done;
 end;
 
 function fade_palettes(target: uint8_p; current: uint8_p): Boolean;
@@ -581,9 +617,11 @@ begin
         Break;
       end;
     end;
+    if not ((g_vars.level_num <> 0) or g_vars.expert_flag) then
+      do_motif_screen;
     repeat
       level_num := g_vars.level_num;
-      if (g_vars.level_num >= 8) and (g_vars.level_num < 10) and False then { !g_vars.level_expert_flag }
+      if (g_vars.level_num >= 8) and (g_vars.level_num < 10) and not g_vars.expert_flag then { !g_vars.level_expert_flag }
       begin
         do_castle_screen;
         Break;
