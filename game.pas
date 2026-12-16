@@ -228,10 +228,97 @@ begin
       g_vars.expert_flag := not g_vars.expert_flag;
       g_sys.player_input.direction := 0;
     end;
+    g_sys.render_clear_sprites;
     if g_sys.player_input.space then
       Break;
-    g_sys.render_clear_sprites;
   until not ((g_vars.player_input.key_space = 0) or (not g_sys.player_input.quit));
+  g_vars.player_input.key_space := 0;
+  g_sys.fade_out_palette;
+  motif_done;
+end;
+
+function check_code: Boolean;
+var
+  i: Integer;
+  icheck: uint16_t;
+  scheck: string;
+begin
+  Result := False;
+  if Length(g_sys.player_input.charseq) <> 4 then
+    Exit;
+
+  for i := 0 to 7 do
+  begin
+    icheck := random_get_number3(i);
+    scheck := IntToHex(icheck, 4);
+    if SameText(scheck, g_sys.player_input.charseq) then
+    begin
+      g_vars.level_num := i;
+      g_vars.expert_flag := False;
+      Result := True;
+      Exit;
+    end;
+
+    icheck := random_get_number3(i + 10);
+    scheck := IntToHex(icheck, 4);
+    if SameText(scheck, g_sys.player_input.charseq) then
+    begin
+      g_vars.level_num := i;
+      g_vars.expert_flag := True;
+      Result := True;
+      Exit;
+    end;
+
+  end;
+
+  if g_vars.password_flag < CODE_COUNT then
+  begin
+    if SameText(level_code[g_vars.password_flag], g_sys.player_input.charseq) then
+    begin
+      Inc(g_vars.password_flag);
+      g_sys.player_input.charseq := '';
+      Exit;
+    end;
+    g_vars.password_flag := 0;
+  end
+  else if g_vars.password_flag = CODE_COUNT then
+  begin
+    for i := 0 to NUM_CHEATPARAMS - 1 do
+      if SameText(cheat_params[i].code, g_sys.player_input.charseq) then
+      begin
+        g_vars.level_num := cheat_params[i].level;
+        g_vars.expert_flag := cheat_params[i].expert;
+        g_vars.password_flag := 0;
+        Result := True;
+        Exit;
+      end;
+  end;
+end;
+
+procedure do_code_screen;
+begin
+  if g_res.motif = nil then
+    Exit;
+
+  g_sys.player_input.charseq := '';
+  g_sys.player_input.read_input := read_code;
+  g_vars.password_flag := 0;
+
+  video_copy_img(g_res.motif);
+  motif_init(g_res.background, 10);
+  g_sys.set_screen_palette(@motif_palette_data[0], 0, 16, 6);
+  repeat
+    update_screen_img(motif_data, 0);
+    video_load_sprites;
+    video_draw_string2(12 * ORIG_W + 2, 'ENTER CODE');
+    video_draw_string2(12 * ORIG_W + 24, g_sys.player_input.charseq);
+    g_sys.update_screen;
+    wait_input(1);
+    g_sys.render_clear_sprites;
+    if g_sys.player_input.space or check_code then
+      Break;
+  until not ((g_vars.player_input.key_space = 0) or (not g_sys.player_input.quit));
+  g_sys.player_input.read_input := read_alphabetic;
   g_vars.player_input.key_space := 0;
   g_sys.fade_out_palette;
   motif_done;
@@ -440,12 +527,12 @@ begin
   end;
 end;
 
-function do_menu: Boolean;
+function do_menu: Integer;
 var
   data: uint8_pa;
   start: LongWord;
 begin
-  Result := False;
+  Result := 0;
   data := load_file('MENU.SQZ');
   if data <> nil then
   begin
@@ -461,18 +548,20 @@ begin
       begin
         g_sys.player_input.space := False;
         g_sys.fade_out_palette;
+        Result := 1;
         Break;
       end;
-      if g_sys.player_input.digit2 or (g_vars.player_input.key_down <> 0) then
+      if g_sys.player_input.digit2 then// or (g_vars.player_input.key_down <> 0) then
       begin
         g_sys.fade_out_palette;
+        Result := 2;
         Break;
       end;
       g_sys.sleep(30);
       if not g_res.dos_demo and (g_sys.get_timestamp - start >= 15 * 1000) then
       begin
         g_sys.fade_out_palette;
-        Result := True;
+        Result := 3;
         Exit;
       end;
     end;
@@ -580,6 +669,7 @@ end;
 procedure game_run;
 var
   level_num: uint8_t;
+  rc: Integer;
 begin
   video_init;
   video_convert_tiles(g_res.uniondat, g_res.unionlen);
@@ -608,9 +698,19 @@ begin
       begin
         do_demo_screen;
       end;
-      while do_menu do
+      while True do
       begin
-        do_menu2;
+        rc := do_menu;
+        if rc <= 1 then
+          Break;
+        if rc = 2 then
+        begin
+          do_code_screen;
+          if (g_vars.level_num > 0) or (g_vars.expert_flag) then
+            Break;
+        end
+        else
+          do_menu2;
       end;
       if g_sys.player_input.quit then
       begin

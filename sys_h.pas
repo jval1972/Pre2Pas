@@ -30,6 +30,9 @@ type
     digit1: Boolean;
     digit2: Boolean;
     digit3: Boolean;
+    allowpause: Boolean;
+    charseq: string255;
+    read_input: procedure(var seq: string255; const c: Char);
     quit: function: Boolean;
   end;
   player_input_p = ^player_input_t;

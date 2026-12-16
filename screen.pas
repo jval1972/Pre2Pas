@@ -209,7 +209,14 @@ begin
   begin
     chr := s[i];
     if chr <> ' ' then
-      video_draw_character_spr(offset, Ord(chr) - $41);
+    begin
+      if chr in ALPHABETIC_LO then
+        video_draw_character_spr(offset, Ord(chr) - $20)
+      else if chr in ALPHABETIC_HI then
+        video_draw_character_spr(offset, Ord(chr) - $41)
+      else if chr in NUMBERS then
+        video_draw_character_spr(offset, Ord(chr) - 6);
+    end;
     offset := offset + 2;
   end;
 end;

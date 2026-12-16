@@ -561,23 +561,199 @@ begin
   SDLK_ESCAPE:
     if keydown then
       g_sys.player_input.quit_request := True;
+  SDLK_0:
+    begin
+      if keydown then
+        g_sys.player_input.read_input(g_sys.player_input.charseq, '0');
+    end;
   SDLK_1:
-    player_input.digit1 := keydown;
+    begin
+      player_input.digit1 := keydown;
+      if keydown then
+        g_sys.player_input.read_input(g_sys.player_input.charseq, '1');
+    end;
   SDLK_2:
-    player_input.digit2 := keydown;
+    begin
+      player_input.digit2 := keydown;
+      if keydown then
+        g_sys.player_input.read_input(g_sys.player_input.charseq, '2');
+    end;
   SDLK_3:
-    player_input.digit3 := keydown;
+    begin
+      player_input.digit3 := keydown;
+      if keydown then
+        g_sys.player_input.read_input(g_sys.player_input.charseq, '3');
+    end;
+  SDLK_4:
+    begin
+      if keydown then
+        g_sys.player_input.read_input(g_sys.player_input.charseq, '4');
+    end;
+  SDLK_5:
+    begin
+      if keydown then
+        g_sys.player_input.read_input(g_sys.player_input.charseq, '5');
+    end;
+  SDLK_6:
+    begin
+      if keydown then
+        g_sys.player_input.read_input(g_sys.player_input.charseq, '6');
+    end;
+  SDLK_7:
+    begin
+      if keydown then
+        g_sys.player_input.read_input(g_sys.player_input.charseq, '7');
+    end;
+  SDLK_8:
+    begin
+      if keydown then
+        g_sys.player_input.read_input(g_sys.player_input.charseq, '8');
+    end;
+  SDLK_9:
+    begin
+      if keydown then
+        g_sys.player_input.read_input(g_sys.player_input.charseq, '9');
+    end;
+  SDLK_a:
+    begin
+      if keydown then
+        g_sys.player_input.read_input(g_sys.player_input.charseq, 'A');
+    end;
+  SDLK_b:
+    begin
+      if keydown then
+        g_sys.player_input.read_input(g_sys.player_input.charseq, 'B');
+    end;
+  SDLK_c:
+    begin
+      if keydown then
+        g_sys.player_input.read_input(g_sys.player_input.charseq, 'C');
+    end;
+  SDLK_d:
+    begin
+      if keydown then
+        g_sys.player_input.read_input(g_sys.player_input.charseq, 'D');
+    end;
+  SDLK_e:
+    begin
+      if keydown then
+        g_sys.player_input.read_input(g_sys.player_input.charseq, 'E');
+    end;
+  SDLK_f:
+    begin
+      if keydown then
+        g_sys.player_input.read_input(g_sys.player_input.charseq, 'F');
+    end;
+  SDLK_g:
+    begin
+      if keydown then
+        g_sys.player_input.read_input(g_sys.player_input.charseq, 'G');
+    end;
+  SDLK_h:
+    begin
+      if keydown then
+        g_sys.player_input.read_input(g_sys.player_input.charseq, 'H');
+    end;
+  SDLK_i:
+    begin
+      if keydown then
+        g_sys.player_input.read_input(g_sys.player_input.charseq, 'I');
+    end;
+  SDLK_j:
+    begin
+      if keydown then
+        g_sys.player_input.read_input(g_sys.player_input.charseq, 'J');
+    end;
+  SDLK_k:
+    begin
+      if keydown then
+        g_sys.player_input.read_input(g_sys.player_input.charseq, 'k');
+    end;
+  SDLK_l:
+    begin
+      if keydown then
+        g_sys.player_input.read_input(g_sys.player_input.charseq, 'L');
+    end;
+  SDLK_m:
+    begin
+      if keydown then
+        g_sys.player_input.read_input(g_sys.player_input.charseq, 'M');
+    end;
+  SDLK_n:
+    begin
+      if keydown then
+        g_sys.player_input.read_input(g_sys.player_input.charseq, 'N');
+    end;
+  SDLK_o:
+    begin
+      if keydown then
+        g_sys.player_input.read_input(g_sys.player_input.charseq, 'O');
+    end;
+  SDLK_p:
+    begin
+      if not keydown and g_sys.player_input.allowpause then
+      begin
+        paused^ :=  not paused^;
+        if paused^ then
+          g_sys.sound_pause
+        else
+          g_sys.sound_resume;
+      end;
+      if keydown then
+        g_sys.player_input.read_input(g_sys.player_input.charseq, 'P');
+    end;
+  SDLK_q:
+    begin
+      if keydown then
+        g_sys.player_input.read_input(g_sys.player_input.charseq, 'Q');
+    end;
+  SDLK_r:
+    begin
+      if keydown then
+        g_sys.player_input.read_input(g_sys.player_input.charseq, 'R');
+    end;
+  SDLK_s:
+    begin
+      if keydown then
+        g_sys.player_input.read_input(g_sys.player_input.charseq, 'S');
+    end;
+  SDLK_t:
+    begin
+      if keydown then
+        g_sys.player_input.read_input(g_sys.player_input.charseq, 'T');
+    end;
+  SDLK_u:
+    begin
+      if keydown then
+        g_sys.player_input.read_input(g_sys.player_input.charseq, 'U');
+    end;
+  SDLK_v:
+    begin
+      if keydown then
+        g_sys.player_input.read_input(g_sys.player_input.charseq, 'V');
+    end;
+  SDLK_w:
+    begin
+      if keydown then
+        g_sys.player_input.read_input(g_sys.player_input.charseq, 'W');
+    end;
+  SDLK_x:
+    begin
+      if keydown then
+        g_sys.player_input.read_input(g_sys.player_input.charseq, 'X');
+    end;
+  SDLK_y:
+    begin
+      if keydown then
+        g_sys.player_input.read_input(g_sys.player_input.charseq, 'y');
+    end;
+  SDLK_z:
+    begin
+      if keydown then
+        g_sys.player_input.read_input(g_sys.player_input.charseq, 'z');
+    end;
   SDLK_PRINTSCREEN:
     doscreenshot := True;
-  SDLK_p:
-    if not keydown then
-    begin
-      paused^ :=  not paused^;
-      if paused^ then
-        g_sys.sound_pause
-      else
-        g_sys.sound_resume;
-    end;
   end;
 end;
 
@@ -699,11 +875,14 @@ begin
     SDL_WINDOWEVENT_FOCUS_GAINED,
     SDL_WINDOWEVENT_FOCUS_LOST:
       begin
-        paused^ := (ev.window.event = SDL_WINDOWEVENT_FOCUS_LOST);
-        if paused^ then
-          g_sys.sound_pause
-        else
-          g_sys.sound_resume;
+        if g_sys.player_input.allowpause then
+        begin
+          paused^ := (ev.window.event = SDL_WINDOWEVENT_FOCUS_LOST);
+          if paused^ then
+            g_sys.sound_pause
+          else
+            g_sys.sound_resume;
+        end;
       end;
     end;
   SDL_KEYUP:

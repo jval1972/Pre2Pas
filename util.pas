@@ -5,6 +5,13 @@ interface
 uses
   SysUtils, Classes, basetypes;
 
+const
+  NUMBERS: set of char = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+  HEXNUMBERS: set of char = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'A'..'F', 'a'..'f'];
+  ALPHABETIC: set of char = ['A'..'Z', 'a'..'z'];
+  ALPHABETIC_LO: set of char = ['a'..'z'];
+  ALPHABETIC_HI: set of char = ['A'..'Z'];
+
 function minI(a: int32_t; b: int32_t): int32_t;
 function maxI(a: int32_t; b: int32_t): int32_t;
 

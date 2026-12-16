@@ -63,7 +63,6 @@ begin
     g_sys.player_input.quit_request := False;
 end;
 
-
 procedure InitSys;
 begin
   g_sys.player_input.direction := 0;
@@ -74,6 +73,9 @@ begin
   g_sys.player_input.digit1 := False;
   g_sys.player_input.digit2 := False;
   g_sys.player_input.digit3 := False;
+  g_sys.player_input.allowpause := True;
+  g_sys.player_input.charseq := '';
+  g_sys.player_input.read_input := read_alphabetic;
   g_sys.player_input.quit := confirm_quit;
   g_sys.init := sdl2_init;
   g_sys.done := sdl2_done;

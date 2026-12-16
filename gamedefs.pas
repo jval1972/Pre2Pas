@@ -223,7 +223,8 @@ type
     player_input: vars_input_t;
 
     level_num: uint8_t;
-    expert_flag: boolean;
+    expert_flag: Boolean;
+    password_flag: uint8_t;
     score: uint32_t;
     score_extra_life: uint16_t;
 

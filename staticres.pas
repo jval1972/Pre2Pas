@@ -663,6 +663,43 @@ const
     $00, $83, $00, $EE, $FF
   );
 
+  CODE_COUNT = 3;
+  level_code: array[0..CODE_COUNT - 1] of string = (
+    'DEAD', 'C0DE', 'F00D'
+  );
+
+type
+  cheatparam_t = record
+    level: uint8_t;
+    expert: Boolean;
+    code: string[4];
+  end;
+
+const
+  NUM_CHEATPARAMS = 20;
+  cheat_params: array[0..NUM_CHEATPARAMS - 1] of cheatparam_t = (
+    (level:  1; expert: False; code: '0001'),
+    (level:  1; expert: False; code: '0002'),
+    (level:  3; expert: False; code: '0003'),
+    (level:  4; expert: False; code: '0004'),
+    (level:  5; expert: False; code: '0005'),
+    (level:  6; expert: False; code: '0006'),
+    (level:  7; expert: False; code: '0007'),
+    (level:  8; expert: False; code: '0008'),
+    (level:  9; expert: False; code: '0009'),
+    (level: 10; expert: False; code: '000A'),
+    (level:  1; expert: True;  code: '000B'),
+    (level:  2; expert: True;  code: '000C'),
+    (level:  3; expert: True;  code: '000D'),
+    (level:  4; expert: True;  code: '000E'),
+    (level:  5; expert: True;  code: '000F'),
+    (level:  6; expert: True;  code: '0010'),
+    (level:  7; expert: True;  code: '0011'),
+    (level:  8; expert: True;  code: '0012'),
+    (level:  9; expert: True;  code: '0013'),
+    (level: 10; expert: True;  code: '0014')
+  );
+
 var
   palettes_tbl: packed array[0..15] of uint8_pa;
   object_anim_tbl: packed array[0..39] of uint8_pa;
