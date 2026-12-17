@@ -674,6 +674,7 @@ begin
   video_init;
   video_convert_tiles(g_res.uniondat, g_res.unionlen);
   g_vars.level_num := uint8_t(g_options.start_level);
+  g_vars.expert_flag := g_options.expert;
   do_programmed_in_1992_screen;
   if (not g_sys.player_input.space) and (not g_sys.player_input.quit) then
   begin
