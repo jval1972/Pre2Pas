@@ -136,6 +136,8 @@ const
     '  -vga             Disable CGA colors'#13#10 +
     '  -dosscroll       Enable DOS style screen scrolling'#13#10 +
     '  -smoothscroll    Disable DOS style screen scrolling'#13#10 +
+    '  -expert          Start in expert mode'#13#10 +
+    '  -beginner        Start in beginner mode'#13#10 +
     '  -hybrid          Enable fuchsia color as in Hybrid crack'#13#10 +
     '  -nomap           Do not scroll map before each level'#13#10;
 
@@ -205,6 +207,10 @@ begin
     g_options.dos_scrolling := True;
   if CheckParam('-smoothscroll') > 0 then
     g_options.dos_scrolling := False;
+  if CheckParam('-expert') > 0 then
+    g_options.expert := True;
+  if CheckParam('-beginner') > 0 then
+    g_options.expert := False;
   if CheckParam('-hybrid') > 0 then
     g_options.hybrid_color := True;
   g_options.show_map := CheckParam('-nomap') <= 0;

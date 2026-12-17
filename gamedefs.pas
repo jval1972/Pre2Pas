@@ -89,6 +89,7 @@ type
     { 'p2' only options }
     hybrid_color: Boolean;
     show_map: Boolean;
+    expert: Boolean;
   end;
   options_p = ^options_t;
 

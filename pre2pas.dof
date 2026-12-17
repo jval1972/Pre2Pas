@@ -100,7 +100,7 @@ Conditionals=
 DebugSourceDirs=
 UsePackages=0
 [Parameters]
-RunParams=
+RunParams=-level 1 -expert
 HostApplication=
 Launcher=
 UseLauncher=0
