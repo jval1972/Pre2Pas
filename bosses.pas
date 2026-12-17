@@ -970,9 +970,9 @@ var
   i: Integer;
   obj: object_p;
 begin
-  for i := 0 to 31 {32 - 1} do
+  for i := 0 to BONUSES_COUNT - 1 do
   begin
-    obj := @g_vars.objects_tbl[23 + i];
+    obj := @g_vars.objects_tbl[BONUSES_OFFSET + i];
     if obj.spr_num <> $FFFF then
       continue;
     obj.spr_num := $1CA;
@@ -992,9 +992,9 @@ var
   i: Integer;
   obj: object_p;
 begin
-  for i := 0 to 31 {32 - 1} do
+  for i := 0 to BONUSES_COUNT - 1 do
   begin
-    obj := @g_vars.objects_tbl[23 + i];
+    obj := @g_vars.objects_tbl[BONUSES_OFFSET + i];
     if obj.spr_num <> $FFFF then
       continue;
     obj.spr_num := $1CB;
@@ -1047,7 +1047,7 @@ begin
     g_vars.boss_level9.anim := @p[2];
   end;
 
-  for i := 0 to 3 {4 - 1} do
+  for i := 0 to AXE_COUNT - 1 do
   begin
     obj := @g_vars.objects_tbl[AXE_OFFSET + i];
     if obj.spr_num = $FFFF then
