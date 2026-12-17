@@ -2223,7 +2223,7 @@ begin
   g_vars.objects_tbl[PLAYER_OFFSET].x_friction := 0;
   g_vars.objects_tbl[PLAYER_OFFSET].x_pos := g_vars.objects_tbl[PLAYER_OFFSET].x_pos + g_vars.current_platform_dx;
   level_player_reset;
-  y := obj.y_pos - spr_size_tbl[(obj.spr_num) and ($1FFF) * 2 + 1];
+  y := obj.y_pos - spr_size_tbl[(obj.spr_num and $1FFF) * 2 + 1];
   if g_vars.objects_tbl[PLAYER_OFFSET].y_pos > y then
   begin
     g_vars.objects_tbl[PLAYER_OFFSET].y_pos := y + 1;
@@ -2290,7 +2290,7 @@ begin
         y := plat.type8.y_velocity;
         if y < 192 then
           plat.type8.y_velocity := plat.type8.y_velocity + 8;
-        y := RSHIFT32(Y, 4);
+        y := RSHIFT32(y, 4);
         g_vars.current_platform_dy := y;
         plat.type8.y_delta := plat.type8.y_delta + y;
         tile_x := RSHIFT32(plat.x_pos, 4);
