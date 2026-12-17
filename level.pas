@@ -501,17 +501,24 @@ begin
   video_copy_background;
   g_vars.tile_attr2_flags := 0;
   offset := (g_vars.tilemap.y shl 8) or g_vars.tilemap.x;
-  tilemap_w := (TILEMAP_SCREEN_W div 16) + 1;
-  tilemap_h := (TILEMAP_SCREEN_H div 16) + 1;
-  if g_vars.level_num = 9 then (* minotaur boss expects original screen resolution *)
+  // minotaur boss expects original screen resolution
+  if g_vars.level_num = 9 then
   begin
-    offset := 0;
-    tilemap_w := 320 div 16;
-    tilemap_h := (200 - PANEL_H) div 16;
+//    offset := 0;
+    tilemap_w := (ORIG_W div 16) + 1;
+    tilemap_h := ((ORIG_H - PANEL_H) div 16) + 1;
+  end
+  else
+  begin
+    tilemap_w := (TILEMAP_SCREEN_W div 16) + 1;
+    tilemap_h := (TILEMAP_SCREEN_H div 16) + 1;
   end;
-  for y := 0 to tilemap_h - 1 do
+//  for y := 0 to tilemap_h - 1 do
+  for y := 0 to ((TILEMAP_SCREEN_H + 15) and not 15) div 16 do
+
   begin
-    for x := 0 to tilemap_w - 1 do
+//    for x := 0 to tilemap_w - 1 do
+    for x := 0 to ((TILEMAP_SCREEN_W + 15) and not 15) div 16 do
     begin
       tile_num := level_get_tile(offset + x);
       g_vars.tile_attr2_flags := g_vars.tile_attr2_flags or g_res.level.tile_attributes2[tile_num];
