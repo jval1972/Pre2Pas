@@ -1400,7 +1400,7 @@ var
   obj: object_p;
 begin
   counter := 0;
-  for i := 0 to 31 {32 - 1} do
+  for i := 0 to BONUSES_COUNT - 1 do
   begin
     obj := @g_vars.objects_tbl[BONUSES_OFFSET + i];
     if obj.spr_num = $FFFF then
