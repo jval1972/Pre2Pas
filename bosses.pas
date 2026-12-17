@@ -822,7 +822,7 @@ begin
           leaf.y_delta := ((r and 3) + 1) shl 4;
           leaf.x_delta := 0;
           leaf.dir := 4;
-          break;
+          Break;
         end;
       end;
     end;
@@ -974,7 +974,7 @@ begin
   begin
     obj := @g_vars.objects_tbl[BONUSES_OFFSET + i];
     if obj.spr_num <> $FFFF then
-      continue;
+      Continue;
     obj.spr_num := $1CA;
     obj.x_pos := 200;
     obj.y_pos := 88;
@@ -983,7 +983,7 @@ begin
     obj.data.t.ref := nil;
     obj.x_velocity := -((random_get_number and 15) * 8);
     obj.data.t.y_velocity := 0;
-    break;
+    Break;
   end;
 end;
 
@@ -996,7 +996,7 @@ begin
   begin
     obj := @g_vars.objects_tbl[BONUSES_OFFSET + i];
     if obj.spr_num <> $FFFF then
-      continue;
+      Continue;
     obj.spr_num := $1CB;
     obj.x_pos := (random_get_number and $7F) - 16;
     obj.y_pos := 0;
@@ -1005,7 +1005,7 @@ begin
     obj.data.t.ref := nil;
     obj.x_velocity := 0;
     obj.data.t.y_velocity := 0;
-    break;
+    Break;
   end;
 end;
 
@@ -1063,7 +1063,7 @@ begin
     g_vars.boss_level9.hit_counter := g_vars.boss_level9.hit_counter and 3;
     if g_vars.boss_level9.hit_counter = 0 then
       g_vars.boss_level9.seq := @boss_minotaur_seq_data[$25];
-    break;
+    Break;
   end;
 
   b := g_vars.boss_level9.seq;
@@ -1088,7 +1088,7 @@ begin
     begin
       g_vars.boss_level9.seq := @g_vars.boss_level9.seq[1];
       level_update_boss_minotaur_set_frame(b[0]);
-      break;
+      Break;
     end
     else
     begin

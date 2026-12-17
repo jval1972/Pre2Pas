@@ -305,7 +305,7 @@ begin
     item := @g_res.level.items_tbl[i];
     num := item.spr_num - 283;
     if num > 15 then (* not 0-9A-F *)
-      continue;
+      Continue;
     items_ptr_tbl[count] := item;
     Inc(count);
   end;
@@ -344,7 +344,7 @@ begin
   begin
     column := @g_res.level.columns_tbl[i];
     if column.tilemap_pos = $FFFF then
-      continue;
+      Continue;
 
     offset := column.tilemap_pos - (column.y_target shl 8);
     h := column.y_target + column.h;
@@ -380,7 +380,7 @@ begin
     offset := READ_LE_UINT16(@p[0]);
     p := @p[2];
     if offset = $FFFF then
-      break;
+      Break;
 
     h := p[0];
     p := @p[1];
@@ -1682,7 +1682,7 @@ begin
     begin
       num := random_get_number and 7;
       if num <> 0 then
-        break;
+        Break;
     end;
     g_vars.current_bonus.spr_num := 110 + num;
     g_vars.current_bonus.y_pos := g_vars.current_bonus.y_pos - 112;
@@ -3024,7 +3024,7 @@ begin
     if num <> player_spr_num and $1FFF then
     begin
       p := @p[6];
-      continue;
+      Continue;
     end;
     x_delta := int8_t(p[4]);
     spr_num := READ_LE_UINT16(@p[2]);
@@ -4655,7 +4655,7 @@ begin
             obj.data.t.y_velocity := 0;
             Dec(g_vars.level_items_count_tbl[di]);
             Inc(di);
-            break;
+            Break;
           end;
         end;
         bp := level_completed_bonuses_animation_helper;
