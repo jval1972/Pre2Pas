@@ -3653,7 +3653,7 @@ begin
       end;
       level_clear_item(obj);
     end
-    else if (num = 458) or (num = 459) then (* boss projectiles *)
+    else if (num = 458 - SPRITES_OFFSET) or (num = 459 - SPRITES_OFFSET) then (* boss projectiles *)
     begin
       if g_options.cheats and CHEATS_UNLIMITED_ENERGY <> 0 then
         Continue;
