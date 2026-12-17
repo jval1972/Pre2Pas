@@ -503,7 +503,7 @@ begin
   offset := (g_vars.tilemap.y shl 8) or g_vars.tilemap.x;
   tilemap_w := (TILEMAP_SCREEN_W div 16) + 1;
   tilemap_h := (TILEMAP_SCREEN_H div 16) + 1;
-  if (g_vars.level_num = 9) then (* minotaur boss expects original screen resolution *)
+  if g_vars.level_num = 9 then (* minotaur boss expects original screen resolution *)
   begin
     offset := 0;
     tilemap_w := 320 div 16;
