@@ -1094,7 +1094,7 @@ begin
     begin
       if g_vars.boss_level9.seq_counter > 0 then
         Dec(g_vars.boss_level9.seq_counter);
-      b := @b[b[0]];
+      b := @b[int8_t(b[0])];
       g_vars.boss_level9.seq := b;
     end;
   end;
