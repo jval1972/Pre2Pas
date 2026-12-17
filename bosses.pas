@@ -1086,7 +1086,7 @@ begin
     end
     else if b[0] and $80 = 0 then
     begin
-      Inc(g_vars.boss_level9.seq);
+      g_vars.boss_level9.seq := @g_vars.boss_level9.seq[1];
       level_update_boss_minotaur_set_frame(b[0]);
       break;
     end
