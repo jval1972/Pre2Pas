@@ -829,6 +829,10 @@ begin
     level_update_scrolling;
     g_vars.tilemap_adjust_player_pos_flag := False;
   until g_vars.level_yscroll_center_flag or g_vars.level_xscroll_center_flag = 0;
+  if (g_vars.level_num = 9) and (GAME_SCREEN_H > ORIG_H) then
+  begin // don't scroll in boss
+    g_res.level.scrolling_mask := 0;
+  end;
   print_debug(DBG_GAME, 'init_tilemap x_pos %d y_pos %d scrolling $%x', [g_vars.tilemap.x, g_vars.tilemap.y, g_res.level.scrolling_mask]);
   if g_res.level.scrolling_mask and 2 = 0 then
   begin
