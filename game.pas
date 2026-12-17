@@ -707,7 +707,7 @@ begin
         if rc = 2 then
         begin
           do_code_screen;
-          if (g_vars.level_num > 0) or (g_vars.expert_flag) then
+          if (g_vars.level_num > 0) or g_vars.expert_flag then
             Break;
         end
         else
