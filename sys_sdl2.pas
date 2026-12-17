@@ -752,6 +752,11 @@ begin
       if keydown then
         g_sys.player_input.read_input(g_sys.player_input.charseq, 'z');
     end;
+  SDLK_BACKSPACE:
+    begin
+      if keydown then
+        g_sys.player_input.read_input(g_sys.player_input.charseq, #8);
+    end;
   SDLK_PRINTSCREEN:
     doscreenshot := True;
   end;

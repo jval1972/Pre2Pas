@@ -187,7 +187,7 @@ procedure read_alphabetic(var seq: string255; const c: Char);
 var
   i: Integer;
 begin
-  if c = #7 then
+  if c = #8 then
   begin
     if Length(seq) > 0 then
       SetLength(seq, Length(seq) - 1);
@@ -209,7 +209,7 @@ end;
 
 procedure read_code(var seq: string255; const c: Char);
 begin
-  if c = #7 then
+  if c = #8 then
   begin
     if Length(seq) > 0 then
       SetLength(seq, Length(seq) - 1);
