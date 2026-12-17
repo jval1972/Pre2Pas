@@ -504,7 +504,6 @@ begin
   // minotaur boss expects original screen resolution
   if g_vars.level_num = 9 then
   begin
-//    offset := 0;
     tilemap_w := (ORIG_W div 16) + 1;
     tilemap_h := ((ORIG_H - PANEL_H) div 16) + 1;
   end
@@ -2053,7 +2052,7 @@ var
   num: int16_t;
   anim: uint8_pa;
 begin
-  for i := 0 to 3 {4 - 1} do
+  for i := 0 to AXE_COUNT - 1 do
   begin
     obj := @g_vars.objects_tbl[AXE_OFFSET + i];
     if obj.spr_num = $FFFF then
@@ -4821,15 +4820,15 @@ var
 begin
   if g_vars.level_draw_counter and 3 = 0 then
   begin
-    spr_num := (g_vars.objects_tbl[21].spr_num and $1FFF) + 1;
+    spr_num := (g_vars.objects_tbl[MONSTERS_OFFSET + 10].spr_num and $1FFF) + 1;
     if spr_num >= 110 then
       spr_num := 104;
-    g_vars.objects_tbl[21].spr_num := spr_num;
+    g_vars.objects_tbl[MONSTERS_OFFSET + 10].spr_num := spr_num;
   end;
 
   for i := 0 to 7 {8 - 1} do
   begin
-    obj := @g_vars.objects_tbl[1 + i];
+    obj := @g_vars.objects_tbl[PLAYER_OFFSET + i];
     y_vel := obj.data.m.y_velocity + 1;
     if y_vel >= 8 then
       y_vel := 1 - y_vel;
