@@ -396,7 +396,6 @@ begin
 
   detectDosDemo;
 
-  g_res.maps := load_file('MAP.SQZ');
   g_res.motif := load_file('MOTIF.SQZ');
   g_res.allfonts := load_file('ALLFONTS.SQZ');
   g_res.sprites := load_file('SPRITES.SQZ');
