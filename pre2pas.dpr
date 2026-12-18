@@ -1,6 +1,8 @@
 program pre2pas;
 
 uses
+  FastMM4 in 'fastmm4\FastMM4.pas',
+  FastMM4Messages in 'fastmm4\FastMM4Messages.pas',
   sdl2 in 'sdl2\sdl2.pas',
   sdl2_gfx in 'sdl2\sdl2_gfx.pas',
   sdl2_image in 'sdl2\sdl2_image.pas',
