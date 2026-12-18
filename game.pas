@@ -2,10 +2,6 @@ unit game;
 
 interface
 
-{ Translation of the C source (intern.h declarations plus the game.c implementation).
-  Free Pascal, console, single file. Externals referenced by the C code but defined in
-  other C files are provided as stubs (see conversion notes). }
-
 uses
   SysUtils,
   DateUtils,
@@ -229,6 +225,22 @@ begin
   motif_done;
 end;
 
+procedure do_code_screen(const loops: Integer);
+var
+  i: Integer;
+begin
+  for i := 0 to loops - 1 do
+  begin
+    update_screen_img(motif_data, 0);
+    video_load_sprites;
+    video_draw_string2(12 * ORIG_W + 2, 'ENTER CODE');
+    video_draw_string2(12 * ORIG_W + 24, g_sys.player_input.charseq);
+    g_sys.update_screen;
+    wait_input(1);
+    g_sys.render_clear_sprites;
+  end;
+end;
+
 function check_code: Boolean;
 var
   i: Integer;
@@ -245,6 +257,7 @@ begin
     scheck := IntToHex(icheck, 4);
     if SameText(scheck, g_sys.player_input.charseq) then
     begin
+      do_code_screen(50);
       g_vars.level_num := i;
       g_vars.expert_flag := False;
       Result := True;
@@ -255,6 +268,7 @@ begin
     scheck := IntToHex(icheck, 4);
     if SameText(scheck, g_sys.player_input.charseq) then
     begin
+      do_code_screen(50);
       g_vars.level_num := i;
       g_vars.expert_flag := True;
       Result := True;
@@ -267,6 +281,7 @@ begin
   begin
     if SameText(level_code[g_vars.password_flag], g_sys.player_input.charseq) then
     begin
+      do_code_screen(50);
       Inc(g_vars.password_flag);
       g_sys.player_input.charseq := '';
       Exit;
@@ -278,6 +293,7 @@ begin
     for i := 0 to NUM_CHEATPARAMS - 1 do
       if SameText(cheat_params[i].code, g_sys.player_input.charseq) then
       begin
+        do_code_screen(50);
         g_vars.level_num := cheat_params[i].level;
         g_vars.expert_flag := cheat_params[i].expert;
         g_vars.password_flag := 0;
@@ -287,7 +303,7 @@ begin
   end;
 end;
 
-procedure do_code_screen;
+procedure do_code;
 begin
   if g_res.motif = nil then
     Exit;
@@ -296,20 +312,17 @@ begin
   g_sys.player_input.read_input := read_code;
   g_vars.password_flag := 0;
 
+  video_clear;
   video_copy_img(g_res.motif);
   motif_init(g_res.background, 10);
   g_sys.set_screen_palette(@motif_palette_data[0], 0, 16, 6);
   repeat
-    update_screen_img(motif_data, 0);
-    video_load_sprites;
-    video_draw_string2(12 * ORIG_W + 2, 'ENTER CODE');
-    video_draw_string2(12 * ORIG_W + 24, g_sys.player_input.charseq);
-    g_sys.update_screen;
-    wait_input(1);
-    g_sys.render_clear_sprites;
+    do_code_screen(1);
     if g_sys.player_input.space or check_code then
       Break;
-  until not ((g_vars.player_input.key_space = 0) or (not g_sys.player_input.quit));
+    if g_sys.player_input.quit then
+      Break;
+  until g_vars.player_input.key_space <> 0;
   g_sys.player_input.read_input := read_alphabetic;
   g_vars.player_input.key_space := 0;
   g_sys.fade_out_palette;
@@ -698,7 +711,7 @@ begin
           Break;
         if rc = 2 then
         begin
-          do_code_screen;
+          do_code;
           if (g_vars.level_num > 0) or g_vars.expert_flag then
             Break;
         end
