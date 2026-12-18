@@ -138,7 +138,7 @@ begin
   video_draw_string(offset, 1, 'PROGRAMMED IN 1992 ON AT >286 12MHZ>');
   offset := offset + $1E0;
   video_draw_string(offset, 3, '> > > ENJOY OLDIES<<');
-  g_sys.copy_bitmap(g_res.vga, 320, 200);
+  g_sys.copy_bitmap(g_res.vga, ORIG_W, ORIG_H);
   g_sys.update_screen;
   wait_input(1000);
   video_clear;
@@ -167,13 +167,13 @@ begin
   video_draw_string(offset, 2, 'CRISTELLE> GIL ESPECHE AND CORINNE>');
   offset := offset + $1E0;
   video_draw_string(offset, 0, 'SEBASTIEN BECHET AND OLIVIER AKA DELTA>');
-  g_sys.copy_bitmap(g_res.vga, 320, 200);
+  g_sys.copy_bitmap(g_res.vga, ORIG_W, ORIG_H);
   g_sys.update_screen;
 end;
 
 procedure update_screen_img(src: uint8_pa; present: Integer);
 begin
-  g_sys.copy_bitmap(src, 320, 200);
+  g_sys.copy_bitmap(src, ORIG_W, ORIG_H);
   if present <> 0 then
     g_sys.update_screen;
 end;
@@ -366,7 +366,7 @@ begin
     begin
       nblocks := 16;
       bsize := $1030;
-      memmove(@data[768], @data[bsize * nblocks], 93 * 320);
+      memmove(@data[768], @data[bsize * nblocks], 93 * ORIG_W);
       g_sys.set_screen_palette(data, 0, 256, 6);
       update_screen_img(@data[768], 0);
       g_sys.fade_in_palette;

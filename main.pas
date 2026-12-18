@@ -25,8 +25,8 @@ begin
   g_options.start_level := 0;
   g_options.start_xpos16 := -1;
   g_options.start_ypos16 := -1;
-  g_options.screen_w := 320;
-  g_options.screen_h := 200;
+  g_options.screen_w := ORIG_W;
+  g_options.screen_h := ORIG_H;
   g_options.dos_scrolling := False;
   g_options.jump_button := False;
   g_options.amiga_copper_bars := True;
@@ -194,10 +194,10 @@ begin
     g_options.screen_w := (g_options.screen_w + 15) and not 15;
     g_options.screen_h := (g_options.screen_h + 15) and not 15 + 40; // PANEL_H;
     // do not allow lower resolution than the original
-    if g_options.screen_w < 320 then
-      g_options.screen_w := 320;
-    if g_options.screen_h < 200 then
-      g_options.screen_h := 200;
+    if g_options.screen_w < ORIG_W then
+      g_options.screen_w := ORIG_W;
+    if g_options.screen_h < ORIG_H then
+      g_options.screen_h := ORIG_H;
   end;
   if CheckParam('-cga') > 0 then
     g_options.cga_colors := True;
