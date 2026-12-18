@@ -430,6 +430,7 @@ begin
   freeBuf(g_res.sprites);
   freeBuf(g_res.frontdat);
   freeBuf(g_res.uniondat);
+  freeBuf(g_res.keyb);
   freeBuf(g_res.vga);
   freeBuf(g_res.background);
   freeBuf(g_res.samples);
