@@ -1483,7 +1483,8 @@ begin
     d := d - a;
     if (g_vars.objects_tbl[PLAYER_OFFSET].data.p.y_velocity >= 128) or ((d <= RSHIFT16(b, 1)) and (si <> @g_vars.objects_tbl[PLAYER_OFFSET])) then
     begin
-      Inc(g_vars.player_jump_monster_flag);
+      if g_vars.player_jump_monster_flag < JUMP_FLAG_DELAY then
+        g_vars.player_jump_monster_flag := JUMP_FLAG_DELAY;
       g_vars.monster.collide_y_dist := d;
     end;
   end;
@@ -3080,6 +3081,9 @@ var
 
     if g_vars.player_bonus_letters_blinking_counter > 0 then
       Dec(g_vars.player_bonus_letters_blinking_counter);
+
+    if g_vars.player_jump_monster_flag > 0 then
+      Dec(g_vars.player_jump_monster_flag);
 
     if g_vars.player_hit_monster_counter > 0 then
       Dec(g_vars.player_hit_monster_counter);

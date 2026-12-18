@@ -51,6 +51,9 @@ const
   OBJECTS_COUNT = BARS_OFFSET + BARS_COUNT; // 116
 
 const
+  JUMP_FLAG_DELAY = 64;  
+
+const
   MAX_FLY = 20;
   MAX_ORB = 20;
 (*
