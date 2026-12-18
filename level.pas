@@ -4809,7 +4809,7 @@ begin
 end;
 
 const
-  GAMEOVER_Y_OFFSET = 185;
+  GAMEOVER_Y_OFFSET = 200;
 
 procedure do_gameover_animation_helper;
 var
@@ -4880,10 +4880,10 @@ end;
 
 procedure do_gameover_animation;
 const
-  A_VELOCITIES: array[1..8] of Byte = (1, 4, 2, 5, 3, 2, 4, 1);
+  A_VELOCITIES: array[1..8] of Byte = (1, 4, 2, 4, 3, 2, 4, 1);
+  S_GAMEOVER = 'GAMEOVER';
 var
   i: Integer;
-  sgameover: string;
   x_pos: int16_t;
   timer_counter: Integer;
   obj: object_p;
@@ -4900,13 +4900,12 @@ begin
   g_vars.tilemap.y := 0;
   g_vars.tilemap.scroll_dy := 0;
 
-  sgameover := 'GAMEOVER';
   x_pos := 44;
 
-  for i := 1 to Length(sgameover) do
+  for i := 1 to Length(S_GAMEOVER) do
   begin
     obj := @g_vars.objects_tbl[i];
-    obj.spr_num := $B0 + Ord(sgameover[i]);
+    obj.spr_num := $B0 + Ord(S_GAMEOVER[i]);
     obj.x_pos := x_pos;
     obj.y_pos := 224 - GAMEOVER_Y_OFFSET;
     obj.data.m.y_velocity := A_VELOCITIES[i];
