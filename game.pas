@@ -696,7 +696,7 @@ begin
   begin
     if True then
     begin
-      g_vars.player_lifes := 2;
+      g_vars.player_lives := 2;
       g_vars.player_bonus_letters_mask := 0;
       g_vars.player_club_power := 20;
       g_vars.player_club_type := 0;

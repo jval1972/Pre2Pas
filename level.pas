@@ -855,11 +855,11 @@ end;
 procedure level_player_die;
 begin
   g_vars.restart_level_flag := 2;
-  if g_vars.player_lifes <> 0 then
+  if g_vars.player_lives <> 0 then
   begin
-    if g_options.cheats and CHEATS_UNLIMITED_LIFES = 0 then
+    if g_options.cheats and CHEATS_UNLIMITED_LIVES = 0 then
     begin
-      Dec(g_vars.player_lifes);
+      Dec(g_vars.player_lives);
       g_vars.player_energy := 0;
     end;
   end
@@ -3453,7 +3453,7 @@ begin
     end
     else if num = 174 then
     begin
-      Inc(g_vars.player_lifes);
+      Inc(g_vars.player_lives);
       play_sound(4);
       level_add_object75_score(@g_vars.objects_tbl[PLAYER_OFFSET], 227);
       level_clear_item(obj);
@@ -3993,7 +3993,7 @@ var
   src: uint8_pa;
 begin
   g_vars.panel.score := $FFFFFFFF;
-  g_vars.panel.lifes := $FF;
+  g_vars.panel.lives := $FF;
   g_vars.panel.energy := $FF;
   g_vars.panel.bonus_letters_mask := $FF;
   src := @g_res.allfonts[41 * 48];
@@ -4014,10 +4014,10 @@ begin
   src := @g_res.allfonts[41 * 48];
   video_draw_panel(src);
 
-  if (g_vars.player_lifes <> g_vars.panel.lifes) or _redraw_panel then
+  if (g_vars.player_lives <> g_vars.panel.lives) or _redraw_panel then
   begin
-    g_vars.panel.lifes := g_vars.player_lifes;
-    video_draw_panel_number($1CED, MinI(g_vars.panel.lifes, 9));
+    g_vars.panel.lives := g_vars.player_lives;
+    video_draw_panel_number($1CED, MinI(g_vars.panel.lives, 9));
   end;
 
   if (g_vars.score <> g_vars.panel.score) or _redraw_panel then
@@ -4078,7 +4078,7 @@ begin
   if count <> 0 then
   begin
     g_vars.score_extra_life := g_vars.score_extra_life + count;
-    g_vars.player_lifes := g_vars.player_lifes + count;
+    g_vars.player_lives := g_vars.player_lives + count;
     level_add_object75_score(@g_vars.objects_tbl[PLAYER_OFFSET], 227);
   end;
   level_draw_panel;

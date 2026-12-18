@@ -10,7 +10,7 @@ const
   PANEL_H = 24;
   TILEMAP_SCROLL_W = 64;
   CHEATS_NO_HIT = 1;
-  CHEATS_UNLIMITED_LIFES = 2;
+  CHEATS_UNLIMITED_LIVES = 2;
   CHEATS_UNLIMITED_ENERGY = 4;
   CHEATS_NO_WIND = 8;
 
@@ -245,7 +245,7 @@ type
     shake_screen_counter: uint8_t;
     shake_screen_voffset: uint16_t;
 
-    player_lifes: uint8_t;
+    player_lives: uint8_t;
     player_energy: int8_t;
     player_death_flag: uint8_t;
     player_flying_flag: Boolean;
@@ -381,7 +381,7 @@ type
     end;
     panel: packed record
       score: uint32_t;
-      lifes: uint8_t;
+      lives: uint8_t;
       energy: uint8_t;
       bonus_letters_mask: uint8_t;
     end;
