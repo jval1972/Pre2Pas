@@ -3550,9 +3550,9 @@ begin
     end
     else if num <= 74 then
     begin
-      play_sound(8);
       if not g_vars.player_flying_flag then
       begin
+        play_sound(8);
         g_vars.player_flying_flag := True;
         g_vars.objects_tbl[PLAYER_OFFSET].data.p.current_anim_num := $FF;
         level_clear_item(obj);
@@ -3582,9 +3582,9 @@ begin
     end
     else if num = 173 then
     begin
-      play_sound(4);
       if g_vars.player_energy < 3 then
       begin
+        play_sound(4);
         Inc(g_vars.player_energy);
         level_clear_item(obj);
       end;
