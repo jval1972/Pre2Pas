@@ -3739,6 +3739,7 @@ var
   tmp: uint8_t;
   dst_pos: uint16_t;
   tilemap_x, tilemap_y: uint8_t;
+  ret: Boolean;
 begin
   if g_vars.player_action_counter = 0 then
     Exit;
@@ -3765,9 +3766,11 @@ begin
       while g_vars.tilemap.y <> tilemap_y do
       begin
         if g_vars.tilemap.y > tilemap_y then
-          level_adjust_vscroll_up(16)
+          ret := level_adjust_vscroll_up(16)
         else
-          level_adjust_vscroll_down(16);
+          ret := level_adjust_vscroll_down(16);
+        if not ret then
+          Break;
       end;
       tilemap_x := gate.tilemap_pos and 255;
       while g_vars.tilemap.x <> tilemap_x do
