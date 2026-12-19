@@ -468,8 +468,6 @@ begin
             memset(@g_res.vga[blank_offset], 0, x mod MAP_W);
         end;
         update_screen_img(g_res.vga, 1);
-{        g_sys.copy_bitmap(g_res.vga, ORIG_W, ORIG_H);
-        g_sys.update_screen;}
 
         wait_input(1);
 
