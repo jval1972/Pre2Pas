@@ -3453,7 +3453,8 @@ begin
     end
     else if num = 174 then
     begin
-      Inc(g_vars.player_lives);
+      if g_vars.player_lives < 255 then
+        Inc(g_vars.player_lives);
       play_sound(4);
       level_add_object75_score(@g_vars.objects_tbl[PLAYER_OFFSET], 227);
       level_clear_item(obj);
@@ -4080,8 +4081,8 @@ begin
   count := (g_vars.score div 25000) - g_vars.score_extra_life;
   if count <> 0 then
   begin
-    g_vars.score_extra_life := g_vars.score_extra_life + count;
-    g_vars.player_lives := g_vars.player_lives + count;
+    g_vars.score_extra_life := minI(g_vars.score_extra_life + count, 255);
+    g_vars.player_lives := minI(g_vars.player_lives + count, 255);
     level_add_object75_score(@g_vars.objects_tbl[PLAYER_OFFSET], 227);
   end;
   level_draw_panel;
