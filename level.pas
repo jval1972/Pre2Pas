@@ -3500,10 +3500,10 @@ begin
     end
     else if num <= 44 then
     begin
-      play_sound(8);
       idx := num - 39;
       if (idx >= 0) and (idx <= 4) then
       begin
+        play_sound(8);
         g_vars.player_bonus_letters_mask := g_vars.player_bonus_letters_mask or (1 shl idx);
         level_clear_item(obj);
       end;
