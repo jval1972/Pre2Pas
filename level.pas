@@ -3278,7 +3278,7 @@ const
     $FF46, $E0, $E1, $12D, $12E, $12F
   );
 var
-  obj_player, obj: object_p;
+  obj_player, obj, mobj: object_p;
   i, j: Integer;
   m: level_monster_p;
   num: int16_t;
@@ -3594,18 +3594,18 @@ begin
       play_sound(0);
       for j := 0 to MONSTERS_COUNT - 1 do
       begin
-        obj := @g_vars.objects_tbl[MONSTERS_OFFSET + j];
-        if obj.spr_num = $FFFF then
+        mobj := @g_vars.objects_tbl[MONSTERS_OFFSET + j];
+        if mobj.spr_num = $FFFF then
           Continue;
 
-        m := obj.data.m.ref;
+        m := mobj.data.m.ref;
         if m.flags and $10 <> 0 then
           Continue;
 
-        if obj.spr_num and $2000 = 0 then
+        if mobj.spr_num and $2000 = 0 then
           Continue;
 
-        level_monster_die(obj, m, obj_player);
+        level_monster_die(mobj, m, obj_player);
       end;
       g_vars.shake_screen_counter := 9;
       level_clear_item(obj);
@@ -3616,21 +3616,21 @@ begin
       play_sound(0);
       for j := 0 to MONSTERS_COUNT - 1 do
       begin
-        obj := @g_vars.objects_tbl[MONSTERS_OFFSET + j];
-        if obj.spr_num = $FFFF then
+        mobj := @g_vars.objects_tbl[MONSTERS_OFFSET + j];
+        if mobj.spr_num = $FFFF then
           Continue;
 
-        m := obj.data.m.ref;
+        m := mobj.data.m.ref;
         if m.flags and $10 <> 0 then
           Continue;
 
-        if obj.spr_num and $2000 = 0 then
+        if mobj.spr_num and $2000 = 0 then
           Continue;
 
-        g_vars.current_bonus.x_pos := obj.x_pos;
-        g_vars.current_bonus.y_pos := obj.y_pos;
-        obj.data.m.state := $FF;
-        obj.spr_num := $FFFF;
+        g_vars.current_bonus.x_pos := mobj.x_pos;
+        g_vars.current_bonus.y_pos := mobj.y_pos;
+        mobj.data.m.state := $FF;
+        mobj.spr_num := $FFFF;
         level_add_bonuses_4x;
       end;
       level_clear_item(obj);
