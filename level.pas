@@ -4135,11 +4135,58 @@ begin
   end;
 end;
 
+function level_check_cheat(const code: string): Boolean;
+var
+  i, clen, plen: Integer;
+begin
+  Result := False;
+  clen := Length(code);
+  plen := Length(g_sys.player_input.charseq);
+  if plen < clen then
+    Exit;
+
+  for i := plen - clen + 1 to plen do
+    if code[i - plen + clen] <> g_sys.player_input.charseq[i] then
+      Exit;
+
+  g_sys.player_input.charseq := ''; // eat it
+  Result := True;
+end;
+
+procedure level_change_cheat_flag(const flag: Integer);
+begin
+  if g_options.cheats and flag = 0 then
+    g_options.cheats := g_options.cheats or flag
+  else
+    g_options.cheats := g_options.cheats and not flag;
+end;
+
+procedure level_check_cheats;
+begin
+  if level_check_cheat('NOHIT') then
+    level_change_cheat_flag(CHEATS_NO_HIT)
+  else if level_check_cheat('ENERGY') then
+    level_change_cheat_flag(CHEATS_UNLIMITED_ENERGY)
+  else if level_check_cheat('LIVES') then
+    level_change_cheat_flag(CHEATS_UNLIMITED_LIVES)
+  else if level_check_cheat('NOWIND') then
+    level_change_cheat_flag(CHEATS_NO_WIND)
+  else if level_check_cheat('GOD') then
+    g_options.cheats := CHEATS_GOD
+  else if level_check_cheat('LIFE') then
+  begin
+    if g_vars.player_lives < 255 then
+      Inc(g_vars.player_lives);
+    play_sound(4);
+  end;
+end;
+
 procedure level_wait;
 var
   diff: Integer;
 begin
   update_input;
+  level_check_cheats;
   diff := (g_vars.timestamp + (1000 div 30)) - g_sys.get_timestamp;
   g_sys.sleep(MaxI(diff, 10));
   g_vars.timestamp := g_sys.get_timestamp;
