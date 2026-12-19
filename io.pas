@@ -47,9 +47,9 @@ function CheckParamOpt(const parm: string; var Value: Integer): Integer; overloa
 
 function CheckParamOpt(const parm: string; const split: Char; var Value1, Value2: Integer): Integer; overload;
 
-procedure read_alphabetic(var seq: string255; const c: Char);
+procedure read_alphabetic(var seq: string255_t; const c: Char);
 
-procedure read_code(var seq: string255; const c: Char);
+procedure read_code(var seq: string255_t; const c: Char);
 
 const
   CODE_LEN = 4;
@@ -183,7 +183,7 @@ begin
   Result := -1;
 end;
 
-procedure read_alphabetic(var seq: string255; const c: Char);
+procedure read_alphabetic(var seq: string255_t; const c: Char);
 var
   i: Integer;
 begin
@@ -207,7 +207,7 @@ begin
   end;
 end;
 
-procedure read_code(var seq: string255; const c: Char);
+procedure read_code(var seq: string255_t; const c: Char);
 begin
   if c = #8 then
   begin

@@ -33,7 +33,7 @@ type
   uint32_a = packed array[0..$FFFF] of uint32_t;
   uint32_pa = ^uint32_a;
 
-  string255 = string[255];
+  string255_t = string[255];
 
 type
   CPOINTER = Int64;
