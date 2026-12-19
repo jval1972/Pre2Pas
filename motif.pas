@@ -68,6 +68,7 @@ begin
   motif_strength := strength;
   indata := inbuf;
   outdata := malloc(ORIG_W * ORIG_H);
+  motif_update; // Initial tic
   ev_motif := pStartTimer(motif_update, 16);
 end;
 

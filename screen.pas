@@ -15,6 +15,8 @@ procedure video_init;
 
 procedure video_clear;
 
+procedure video_clear_background;
+
 procedure video_draw_string(offset, hspace: Integer; const s: string);
 
 procedure video_copy_img(const src: uint8_pa);
@@ -224,6 +226,11 @@ end;
 procedure video_clear;
 begin
   memset(g_res.vga, 0, GAME_SCREEN_W * GAME_SCREEN_H);
+end;
+
+procedure video_clear_background;
+begin
+  memset(g_res.background, 0, BACKGROUND_SIZE);
 end;
 
 procedure video_copy_img(const src: uint8_pa);

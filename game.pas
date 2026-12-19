@@ -102,7 +102,7 @@ end;
 
 procedure wait_input(timeout: Integer);
 var
-  endTime: LongWord; { C variable 'end' renamed: 'end' is a reserved uint16_t in Pascal }
+  endTime: LongWord; { C variable 'end' renamed: 'end' is a reserved word in Pascal }
 begin
   endTime := g_sys.get_timestamp + LongWord(timeout);
   while g_sys.get_timestamp < endTime do
@@ -114,6 +114,13 @@ begin
   end;
 end;
 
+procedure update_screen_img(src: uint8_pa; present: Integer);
+begin
+  g_sys.copy_bitmap(src, ORIG_W, ORIG_H);
+  if present <> 0 then
+    g_sys.update_screen;
+end;
+
 procedure do_programmed_in_1992_screen;
 var
   year: uint16_t;
@@ -123,6 +130,7 @@ begin
   year := YearOf(Now);
   if year < 1996 then { || t->tm_year + 1900 >= 2067 }
     Exit;
+    
   video_clear;
   g_sys.set_screen_palette(@credits_palette_data[0], 0, 16, 6);
   offset := $960;
@@ -134,8 +142,7 @@ begin
   video_draw_string(offset, 1, 'PROGRAMMED IN 1992 ON AT >286 12MHZ>');
   offset := offset + $1E0;
   video_draw_string(offset, 3, '> > > ENJOY OLDIES<<');
-  g_sys.copy_bitmap(g_res.vga, ORIG_W, ORIG_H);
-  g_sys.update_screen;
+  update_screen_img(g_res.vga, 1);
   wait_input(1000);
   video_clear;
 end;
@@ -163,15 +170,7 @@ begin
   video_draw_string(offset, 2, 'CRISTELLE> GIL ESPECHE AND CORINNE>');
   offset := offset + $1E0;
   video_draw_string(offset, 0, 'SEBASTIEN BECHET AND OLIVIER AKA DELTA>');
-  g_sys.copy_bitmap(g_res.vga, ORIG_W, ORIG_H);
-  g_sys.update_screen;
-end;
-
-procedure update_screen_img(src: uint8_pa; present: Integer);
-begin
-  g_sys.copy_bitmap(src, ORIG_W, ORIG_H);
-  if present <> 0 then
-    g_sys.update_screen;
+  update_screen_img(g_res.vga, 1);
 end;
 
 procedure do_titus_screen;
@@ -200,6 +199,7 @@ begin
   video_copy_img(g_res.motif);
   motif_init(g_res.background, 10);
   g_sys.set_screen_palette(@motif_palette_data[0], 0, 16, 6);
+  g_vars.player_input.key_space := 0;
   repeat
     update_screen_img(motif_data, 0);
     video_load_sprites;
@@ -219,7 +219,9 @@ begin
     g_sys.render_clear_sprites;
     if g_sys.player_input.space then
       Break;
-  until not ((g_vars.player_input.key_space = 0) or (not g_sys.player_input.quit));
+    if g_sys.player_input.quit then
+      Break;
+  until g_vars.player_input.key_space <> 0;
   g_vars.player_input.key_space := 0;
   g_sys.fade_out_palette;
   motif_done;
@@ -312,10 +314,10 @@ begin
   g_sys.player_input.read_input := read_code;
   g_vars.password_flag := 0;
 
-  video_clear;
   video_copy_img(g_res.motif);
   motif_init(g_res.background, 10);
   g_sys.set_screen_palette(@motif_palette_data[0], 0, 16, 6);
+  g_vars.player_input.key_space := 0;
   repeat
     do_code_screen(1);
     if g_sys.player_input.space or check_code then
@@ -465,8 +467,9 @@ begin
           if x > MAP_W then
             memset(@g_res.vga[blank_offset], 0, x mod MAP_W);
         end;
-        g_sys.copy_bitmap(g_res.vga, ORIG_W, ORIG_H);
-        g_sys.update_screen;
+        update_screen_img(g_res.vga, 1);
+{        g_sys.copy_bitmap(g_res.vga, ORIG_W, ORIG_H);
+        g_sys.update_screen;}
 
         wait_input(1);
 
@@ -552,24 +555,22 @@ begin
       if g_sys.player_input.digit1 or g_sys.player_input.space then
       begin
         g_sys.player_input.space := False;
-        g_sys.fade_out_palette;
         Result := 1;
         Break;
       end;
       if g_sys.player_input.digit2 then// or (g_vars.player_input.key_down <> 0) then
       begin
-        g_sys.fade_out_palette;
         Result := 2;
         Break;
       end;
       g_sys.sleep(30);
       if not g_res.dos_demo and (g_sys.get_timestamp - start >= 15 * 1000) then
       begin
-        g_sys.fade_out_palette;
         Result := 3;
-        Exit;
+        Break;
       end;
     end;
+    g_sys.fade_out_palette;
   end;
 end;
 
