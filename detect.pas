@@ -39,6 +39,10 @@ begin
   if FileExists(Result + CHECK_FILE) then
     Exit;
 
+  Result := 'C:\PRE2\';
+  if FileExists(Result + CHECK_FILE) then
+    Exit;
+
   Result := '';
 end;
 
